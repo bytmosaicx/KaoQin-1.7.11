@@ -141,7 +141,7 @@ print("Applied 1.7.60 clickable restore and legacy fallback patch")
 s = html.read_text(encoding="utf-8")
 
 # All interactive text inside the history screen is green; font sizes remain untouched.
-history_css = '<style id="history-interactive-green">#historyPicker button,#historyPicker a,#historyPicker .history-group-head,#historyPicker .history-deleted-main,#historyPicker .hist-row button{color:#16845f}</style>'
+history_css = '<style id="history-interactive-green">#history button,#history a,#history .history-group-head,#history .history-deleted-main,#history .hist-row button{color:#16845f}</style>'
 if 'history-interactive-green' not in s:
     s = s.replace('</head>', history_css + '</head>', 1)
 
@@ -154,6 +154,15 @@ if start < 0 or end < 0:
     raise SystemExit("无法定位 cloudConfigLoad 函数")
 load_fn = """function cloudConfigLoad(){let saved=localStorage.getItem(CLOUD_URL_KEY)||'';if(/\\.workers\\.dev$/i.test(saved)){saved='https://121.37.133.217';localStorage.setItem(CLOUD_URL_KEY,saved)}if($('cloudApiUrl'))$('cloudApiUrl').value=saved||'https://121.37.133.217';const code=localStorage.getItem(CLOUD_CODE_KEY)||'';if($('cloudBackupCode'))$('cloudBackupCode').value=code;const g=$('generateCloudBackupCodeBtn');if(g)g.style.display=code?'none':'';cloudStatusRefresh()}"""
 s = s[:start] + load_fn + s[end:]
+
+# Saved old codes hide the generate button immediately after manual save or first-phone setup.
+start = s.find('function saveCloudConfig(){')
+end = s.find('\\nfunction generateCloudBackupCode()', start)
+if start < 0 or end < 0:
+    raise SystemExit("无法定位 saveCloudConfig 函数")
+save_fn = """function saveCloudConfig(){const url=$('cloudApiUrl').value.trim().replace(/\\/$/,'');const code=$('cloudBackupCode').value.trim();if(!/^https:\\/\\/(?:[a-z0-9.-]+|(?:\\d{1,3}\\.){3}\\d{1,3})(?::\\d{1,5})?$/i.test(url)){alert('请填写正确的 HTTPS 云存档服务地址');return}if(!/^[A-Za-z0-9_-]{32,100}$/.test(code)){alert('请填写有效备份码，或先点击“生成备份码”');return}localStorage.setItem(CLOUD_URL_KEY,url);localStorage.setItem(CLOUD_CODE_KEY,code);const g=$('generateCloudBackupCodeBtn');if(g)g.style.display='none';cloudStatusRefresh();alert('云存档设置已保存。请妥善保存备份码。')}"""
+s = s[:start] + save_fn + s[end:]
+s = s.replace("localStorage.setItem(CLOUD_CODE_KEY,c);if($('cloudApiUrl'))", "localStorage.setItem(CLOUD_CODE_KEY,c);const g=$('generateCloudBackupCodeBtn');if(g)g.style.display='none';if($('cloudApiUrl'))", 1)
 
 # Replace the complete restore function. This version is deliberately local-only:
 # the server member lifecycle API is deferred as requested.
