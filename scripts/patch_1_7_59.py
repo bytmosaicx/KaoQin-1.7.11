@@ -68,8 +68,8 @@ s = replace_function(s, "cloudRestoreNow", restore)
 html.write_text(s, encoding="utf-8")
 
 g = gradle.read_text(encoding="utf-8")
-g, c = re.subn(r"versionCode\s+68", "versionCode 75", g, count=1)
-g, n = re.subn(r"versionName\s+'1\.7\.58'", "versionName '1.7.65'", g, count=1)
+g, c = re.subn(r"versionCode\s+75", "versionCode 76", g, count=1)
+g, n = re.subn(r"versionName\s+'1\.7\.65'", "versionName '1.7.66'", g, count=1)
 if c != 1 or n != 1:
     raise SystemExit("版本号不是预期的 1.7.58，停止修改")
 gradle.write_text(g, encoding="utf-8")
@@ -261,7 +261,7 @@ print("Applied 1.7.68 app-only restore priority, saved-code visibility, and pre-
 # way to make every screen and derived state read the restored persistent data.
 s = html.read_text(encoding="utf-8")
 restore_start = s.find("function confirmCloudRestore(){")
-restore_end = s.find("\\nasync function cloudRestoreNow()", restore_start)
+restore_end = s.find("\nasync function cloudRestoreNow()", restore_start)
 if restore_start < 0 or restore_end < 0:
     raise SystemExit("1.7.66 restore patch: cannot locate restore confirmation function")
 restore_body = s[restore_start:restore_end]
@@ -279,8 +279,8 @@ s = s[:restore_start] + restore_body + s[restore_end:]
 s = s.replace("考勤助手 · 版本 1.7.64", "考勤助手 · 版本 1.7.66")
 html.write_text(s, encoding="utf-8")
 g = gradle.read_text(encoding="utf-8")
-g, c = re.subn(r"versionCode\\s+75", "versionCode 76", g, count=1)
-g, n = re.subn(r"versionName\\s+'1\\.7\\.65'", "versionName '1.7.66'", g, count=1)
+g, c = re.subn(r"versionCode\s+75", "versionCode 76", g, count=1)
+g, n = re.subn(r"versionName\s+'1\.7\.65'", "versionName '1.7.66'", g, count=1)
 if c != 1 or n != 1:
     raise SystemExit("1.7.66 version bump failed")
 gradle.write_text(g, encoding="utf-8")
