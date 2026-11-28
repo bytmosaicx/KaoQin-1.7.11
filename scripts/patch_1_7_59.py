@@ -215,5 +215,12 @@ restore_fn = r"""async function confirmCloudRestore(){
  }
 }"""
 s = s[:start] + restore_fn + s[end:]
+# Show the restore-priority rules before the user confirms the restore.
+modal_start = s.find('<div class="cloud-restore-overlay" id="cloudRestoreDialog"')
+modal_end = s.find('</body></html>', modal_start)
+if modal_start < 0 or modal_end < 0:
+    raise SystemExit("无法定位云恢复确认弹窗")
+restore_modal = """<div class="cloud-restore-overlay" id="cloudRestoreDialog" onclick="if(event.target===this)closeCloudRestoreDialog()"><div class="cloud-restore-dialog" role="dialog" aria-modal="true" aria-labelledby="cloudRestoreTitle"><h3 class="cloud-restore-title" id="cloudRestoreTitle">恢复前请确认</h3><div class="cloud-restore-time" id="cloudRestoreTime">备份名称和时间</div><div class="cloud-restore-warning" style="text-align:left;line-height:1.65">• 本机当前所有未删除成员优先保留，包括停用成员。<br>• 备份中其他成员按备份里的删除状态恢复。<br>• 已删除成员的删除时间和保留倒计时以备份记录为准；旧备份可能不包含服务器后来发生的变更。<br>• 删除满1个月后可手动永久删除，满3个月后按本机记录时间自动永久删除。<br><span style="color:#16845f;font-weight:700">请确认备份内容正确，再继续恢复。</span></div><div class="cloud-restore-actions"><button class="light" onclick="closeCloudRestoreDialog()">取消</button><button onclick="confirmCloudRestore()">我知道了，继续恢复</button></div></div></div>"""
+s = s[:modal_start] + restore_modal + s[modal_end:]
 html.write_text(s, encoding="utf-8")
-print("Applied 1.7.68 app-only restore priority and saved-code button visibility")
+print("Applied 1.7.68 app-only restore priority, saved-code visibility, and pre-restore warning")
