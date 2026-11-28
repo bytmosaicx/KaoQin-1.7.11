@@ -26,7 +26,7 @@ public class MonitorWorker extends Worker {
             String event=time+"  "+(online?"服务器恢复正常":"服务器异常")+"（"+reason+"）\n";
             String previous=c.getSharedPreferences(MainActivity.PREF,0).getString("history","");
             c.getSharedPreferences(MainActivity.PREF,0).edit().putString("history",(event+previous).substring(0,Math.min(2500,(event+previous).length()))).putString("last_state",now).apply();
-            if(!"unknown".equals(old)) {
+            if(!"unknown".equals(old) || !online) {
                 Notification n=new NotificationCompat.Builder(c,"cloud_alerts").setSmallIcon(android.R.drawable.stat_notify_error)
                     .setContentTitle(online?"云备份服务器已恢复":"云备份服务器异常").setContentText(online?"服务器健康接口已恢复响应":reason)
                     .setPriority(NotificationCompat.PRIORITY_HIGH).setAutoCancel(true).build();
