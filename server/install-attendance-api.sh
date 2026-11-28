@@ -188,10 +188,20 @@ class Handler(BaseHTTPRequestHandler):
                     # 仅对备份中已删除且当前不正常的成员做合并；
                     # 已有服务器删除时间绝不被旧备份覆盖。
                     for item in backup_members:
-                        if not isinstance(item, dict) or not item.get("deleted"):
+                        if not isinstance(item, dict):
                             continue
                         member_id = str(item.get("memberId") or "").strip()
                         if not member_id or len(member_id) > 128 or member_id in normal_ids:
+                            continue
+                        if not item.get("deleted"):
+                            # Backup says this member is active: backup state wins
+                            # unless the member was already in the pre-restore normal set.
+                            c.execute("""INSERT INTO member_status
+                                (code_hash, member_id, is_deleted, deleted_at, updated_at)
+                                VALUES (?, ?, 0, NULL, ?)
+                                ON CONFLICT(code_hash, member_id) DO UPDATE SET
+                                  is_deleted=0, deleted_at=NULL, updated_at=excluded.updated_at""",
+                                (h, member_id, stamp))
                             continue
                         old = c.execute("""SELECT is_deleted FROM member_status
                             WHERE code_hash=? AND member_id=?""", (h, member_id)).fetchone()
