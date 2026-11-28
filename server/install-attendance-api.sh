@@ -106,11 +106,25 @@ class Handler(BaseHTTPRequestHandler):
                 name = data.get("name") or data.get("backupName") or (datetime.now().strftime("%Y年%m月") + "考勤备份")
                 name = str(name)[:100]
                 stamp = now()
+                replace_id = data.get("replaceId")
                 with LOCK, connect() as c:
+                    existing = c.execute("SELECT id,name,created_at FROM backup_history WHERE code_hash=? ORDER BY id DESC LIMIT 5", (h,)).fetchall()
+                    if len(existing) >= 5:
+                        if replace_id in (None, ""):
+                            items = [{"id":r["id"],"name":r["name"],"createdAt":r["created_at"]} for r in existing]
+                            return self.send_json(409, {"success":False,"error":"BACKUP_LIMIT","message":"已有五条备份，请选择一条替换","backups":items})
+                        try:
+                            replace_id = int(replace_id)
+                        except (TypeError, ValueError):
+                            return self.send_json(400, {"success":False,"error":"INVALID_REPLACE_ID"})
+                        owned = c.execute("SELECT id FROM backup_history WHERE code_hash=? AND id=?", (h,replace_id)).fetchone()
+                        if not owned:
+                            return self.send_json(404, {"success":False,"error":"REPLACE_NOT_FOUND"})
+                        c.execute("DELETE FROM backup_history WHERE code_hash=? AND id=?", (h,replace_id))
+                    elif replace_id not in (None, ""):
+                        return self.send_json(409, {"success":False,"error":"REPLACEMENT_NOT_NEEDED"})
                     c.execute("INSERT INTO backup_history(code_hash,name,encrypted_data,created_at) VALUES(?,?,?,?)", (h,name,payload,stamp))
                     new_id = c.execute("SELECT last_insert_rowid()").fetchone()[0]
-                    c.execute("""DELETE FROM backup_history WHERE code_hash=? AND id NOT IN
-                               (SELECT id FROM backup_history WHERE code_hash=? ORDER BY id DESC LIMIT 5)""", (h,h))
                     c.commit()
                 return self.send_json(200, {"success": True, "id": new_id, "name": name, "createdAt": stamp})
             if path == "/backups":
