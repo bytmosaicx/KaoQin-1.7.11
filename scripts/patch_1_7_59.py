@@ -98,8 +98,8 @@ print("Added prominent, concise cross-phone restore warning")
 
 # Add a live one-month manual-delete countdown that alternates with its eligibility label.
 s = html.read_text(encoding="utf-8")
-old_btn_attr = 'data-manual-delete-after="\${deletedManualDeleteTimestamp(p.deletedAt)||0}"'
-new_btn_attr = 'data-manual-delete-after="\${deletedManualDeleteTimestamp(p.deletedAt)||0}" data-manual-delete-countdown="\${esc(p.deletedAt||\'\')}"'
+old_btn_attr = 'data-manual-delete-after="${deletedManualDeleteTimestamp(p.deletedAt)||0}"'
+new_btn_attr = 'data-manual-delete-after="${deletedManualDeleteTimestamp(p.deletedAt)||0}" data-manual-delete-countdown="${esc(p.deletedAt||\'\')}"'
 if s.count(old_btn_attr) < 2:
     raise SystemExit("未找到历史记录和已删除人员列表中的删除按钮，停止修改")
 s = s.replace(old_btn_attr, new_btn_attr)
