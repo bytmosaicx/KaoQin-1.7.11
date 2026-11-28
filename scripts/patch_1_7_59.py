@@ -157,7 +157,7 @@ s = s[:start] + load_fn + s[end:]
 
 # Replace the complete restore function. This version is deliberately local-only:
 # the server member lifecycle API is deferred as requested.
-start = s.find('async function confirmCloudRestore(){')
+start = s.find('function confirmCloudRestore(){')
 end = s.find('\nasync function cloudRestoreNow()', start)
 if start < 0 or end < 0:
     raise SystemExit("无法定位完整的 confirmCloudRestore 函数")
