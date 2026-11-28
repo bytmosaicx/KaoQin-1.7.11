@@ -25,8 +25,6 @@ function cloudPickModal(title, message, buttons) {
     panel.append(h,p,actions);overlay.appendChild(panel);document.body.appendChild(overlay);
   });
 }
-"""
-
 
 function cloudFirstRestoreSetup() {
   return new Promise(resolve => {
@@ -47,6 +45,7 @@ function cloudFirstRestoreSetup() {
     panel.prepend(desc);panel.prepend(title);panel.appendChild(actions);overlay.appendChild(panel);document.body.appendChild(overlay);
   });
 }
+"""
 
 backup = r"""async function cloudBackupNow(){let cfg;try{cfg=cloudGetConfig()}catch(e){alert(e.message);return}const defaultName=new Date().toLocaleDateString('zh-CN',{year:'numeric',month:'2-digit'})+'考勤备份';let name=prompt('请为本次云备份命名：',defaultName);if(name===null)return;name=name.trim();if(!name||name.length>40){alert('备份名称不能为空且不能超过40个字符');return}let replaceId=null;try{const lr=await fetch(cfg.url+'/backups',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:cfg.code})});const lo=await lr.json();if(!lr.ok||!(lo.ok||lo.success))throw new Error(lo.message||lo.error||'读取现有备份记录失败');const rows=Array.isArray(lo.backups)?lo.backups:[];if(rows.length>=5){const options=rows.map((r,i)=>({text:'替换：'+(r.name||'未命名备份')+' · '+(r.createdAt?new Date(r.createdAt).toLocaleString('zh-CN',{hour12:false}):'时间未知'),value:String(i),color:'#c47a24'}));options.push({text:'取消，不进行备份',value:'cancel',color:'#78827e'});const picked=await cloudPickModal('备份已满（5/5）','请选择一条旧备份，由本次新备份替换。未选中的四条会保留：',options);if(picked==='cancel'||picked===null)return;const selected=rows[Number(picked)];if(!selected||selected.id==='legacy'){alert('这条旧版备份暂不支持替换，请先保留它并联系维护人员。');return}if(!confirm('确定用本次新备份替换这条记录吗？\n'+(selected.name||'未命名备份')+'\n'+(selected.createdAt||'')+'\n其他四条备份不会改变。'))return;replaceId=selected.id}}catch(e){alert('读取备份列表失败，已取消本次备份：'+(e.message||e));return}if(!confirm('即将把本机考勤数据加密后上传云端。继续吗？'))return;try{const snapshot={format:'kaoqin-cloud-backup-v1',createdAt:new Date().toISOString(),appVersion:'1.7.65',storage:{}};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&!k.startsWith('jigong_cloud_'))snapshot.storage[k]=localStorage.getItem(k)}const encryptedData=await cloudEncrypt(snapshot,cfg.code);const body={code:cfg.code,encryptedData,name};if(replaceId!==null)body.replaceId=replaceId;const res=await fetch(cfg.url+'/backup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const out=await res.json();if(!res.ok||!(out.ok||out.success))throw new Error(out.message||out.error||'云端备份失败');localStorage.setItem(CLOUD_TIME_KEY,String(Date.now()));cloudStatusRefresh();alert('云备份成功！\n备份名称：'+name)}catch(e){alert('备份失败：'+(e.message||e))}}"""
 
