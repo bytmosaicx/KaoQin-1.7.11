@@ -157,7 +157,7 @@ s = s[:start] + load_fn + s[end:]
 
 # Saved old codes hide the generate button immediately after manual save or first-phone setup.
 start = s.find('function saveCloudConfig(){')
-end = s.find('\\nfunction generateCloudBackupCode()', start)
+end = s.find('\nfunction generateCloudBackupCode()', start)
 if start < 0 or end < 0:
     raise SystemExit("无法定位 saveCloudConfig 函数")
 save_fn = """function saveCloudConfig(){const url=$('cloudApiUrl').value.trim().replace(/\\/$/,'');const code=$('cloudBackupCode').value.trim();if(!/^https:\\/\\/(?:[a-z0-9.-]+|(?:\\d{1,3}\\.){3}\\d{1,3})(?::\\d{1,5})?$/i.test(url)){alert('请填写正确的 HTTPS 云存档服务地址');return}if(!/^[A-Za-z0-9_-]{32,100}$/.test(code)){alert('请填写有效备份码，或先点击“生成备份码”');return}localStorage.setItem(CLOUD_URL_KEY,url);localStorage.setItem(CLOUD_CODE_KEY,code);const g=$('generateCloudBackupCodeBtn');if(g)g.style.display='none';cloudStatusRefresh();alert('云存档设置已保存。请妥善保存备份码。')}"""
