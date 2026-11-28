@@ -27,7 +27,7 @@ function cloudPickModal(title, message, buttons) {
 }
 """
 
-backup = r"""async function cloudBackupNow(){let cfg;try{cfg=cloudGetConfig()}catch(e){alert(e.message);return}const defaultName=new Date().toLocaleDateString('zh-CN',{year:'numeric',month:'2-digit'})+'考勤备份';let name=prompt('请为本次云备份命名：',defaultName);if(name===null)return;name=name.trim();if(!name||name.length>40){alert('备份名称不能为空且不能超过40个字符');return}if(!confirm('即将把本机考勤数据加密后上传云端。继续吗？'))return;try{const snapshot={format:'kaoqin-cloud-backup-v1',createdAt:new Date().toISOString(),appVersion:'1.7.62',storage:{}};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&!k.startsWith('jigong_cloud_'))snapshot.storage[k]=localStorage.getItem(k)}const encryptedData=await cloudEncrypt(snapshot,cfg.code);const res=await fetch(cfg.url+'/backup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:cfg.code,encryptedData,name})});const out=await res.json();if(!res.ok||!out.ok)throw new Error(out.message||out.error||'云端备份失败');localStorage.setItem(CLOUD_TIME_KEY,String(Date.now()));cloudStatusRefresh();alert('云备份成功！\n备份名称：'+name)}catch(e){alert('备份失败：'+(e.message||e))}}"""
+backup = r"""async function cloudBackupNow(){let cfg;try{cfg=cloudGetConfig()}catch(e){alert(e.message);return}const defaultName=new Date().toLocaleDateString('zh-CN',{year:'numeric',month:'2-digit'})+'考勤备份';let name=prompt('请为本次云备份命名：',defaultName);if(name===null)return;name=name.trim();if(!name||name.length>40){alert('备份名称不能为空且不能超过40个字符');return}if(!confirm('即将把本机考勤数据加密后上传云端。继续吗？'))return;try{const snapshot={format:'kaoqin-cloud-backup-v1',createdAt:new Date().toISOString(),appVersion:'1.7.63',storage:{}};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&!k.startsWith('jigong_cloud_'))snapshot.storage[k]=localStorage.getItem(k)}const encryptedData=await cloudEncrypt(snapshot,cfg.code);const res=await fetch(cfg.url+'/backup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:cfg.code,encryptedData,name})});const out=await res.json();if(!res.ok||!out.ok)throw new Error(out.message||out.error||'云端备份失败');localStorage.setItem(CLOUD_TIME_KEY,String(Date.now()));cloudStatusRefresh();alert('云备份成功！\n备份名称：'+name)}catch(e){alert('备份失败：'+(e.message||e))}}"""
 
 restore = r"""async function cloudRestoreNow(){let cfg;try{cfg=cloudGetConfig()}catch(e){alert(e.message);return}const choice=await cloudPickModal('选择恢复方式','请选择如何处理本机现有考勤数据。',[{text:'备份当前数据（推荐）',value:'backup',color:'#16856d'},{text:'直接覆盖恢复（不备份本机）',value:'overwrite',color:'#c7473d'},{text:'取消',value:'cancel',color:'#78827e'}]);if(choice==='cancel'||!choice)return;if(choice==='overwrite'&&!confirm('警告：直接覆盖后，本机当前考勤数据将被云端数据替换，且不会先备份本机数据。确定继续吗？'))return;if(choice==='backup'){let name=prompt('请为恢复前的本机备份命名：',new Date().toLocaleDateString('zh-CN',{year:'numeric',month:'2-digit'})+'恢复前备份');if(name===null)return;name=name.trim();if(!name||name.length>40){alert('备份名称不能为空且不能超过40个字符');return}try{const snapshot={format:'kaoqin-cloud-backup-v1',createdAt:new Date().toISOString(),appVersion:'1.7.60',storage:{}};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&!k.startsWith('jigong_cloud_'))snapshot.storage[k]=localStorage.getItem(k)}const encryptedData=await cloudEncrypt(snapshot,cfg.code);const br=await fetch(cfg.url+'/backup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:cfg.code,encryptedData,name})});const bo=await br.json();if(!br.ok||!bo.ok)throw new Error(bo.message||bo.error||'当前数据备份失败');localStorage.setItem(CLOUD_TIME_KEY,String(Date.now()));cloudStatusRefresh()}catch(e){alert('当前数据备份失败，已停止恢复：'+(e.message||e));return}}try{let rows=[],legacyData=null;const lr=await fetch(cfg.url+'/backups',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:cfg.code})});let lo={};try{lo=await lr.json()}catch(e){}if(lr.ok&&lo.ok&&Array.isArray(lo.backups)){rows=lo.backups.slice(0,5)}else if(lr.status===404||String(lo.error||lo.message||'').includes('NOT_FOUND')){const rr=await fetch(cfg.url+'/restore',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:cfg.code})});let ro={};try{ro=await rr.json()}catch(e){}if(!rr.ok||!ro.ok)throw new Error(ro.message||ro.error||'旧版云端备份接口也无法读取，请检查云存档地址');legacyData=ro;rows=[{id:'__legacy__',name:'原有云端备份',createdAt:null}]}else{throw new Error(lo.message||lo.error||'云端历史备份读取失败')}if(!rows.length)throw new Error('没有可恢复的云端备份');const opts=rows.map((r,i)=>({text:(r.name||'未命名备份')+'  ·  '+(r.createdAt?new Date(r.createdAt).toLocaleString('zh-CN',{hour12:false}):'原有备份'),value:String(i),color:'#16856d'}));opts.push({text:'取消',value:'cancel',color:'#78827e'});const picked=await cloudPickModal('选择云端备份','点击一条记录即可选择恢复：',opts);if(picked==='cancel'||picked===null)return;const selected=rows[Number(picked)];let ro;if(selected.id==='__legacy__'){ro=legacyData}else{const rr=await fetch(cfg.url+'/restore',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:cfg.code,id:selected.id})});ro=await rr.json();if(!rr.ok||!ro.ok)throw new Error(ro.message||ro.error||'读取所选备份失败')}const encrypted=ro.encryptedData||ro.data;if(typeof encrypted!=='string')throw new Error('云端返回的数据格式不正确');const snapshot=await cloudDecrypt(encrypted,cfg.code);if(!snapshot||snapshot.format!=='kaoqin-cloud-backup-v1'||!snapshot.storage)throw new Error('备份内容校验失败');pendingCloudRestoreSnapshot=snapshot;const rawTime=snapshot.createdAt||selected.createdAt;let backupTime='云端未提供备份时间';if(rawTime){const d=new Date(rawTime);if(!Number.isNaN(d.getTime()))backupTime=d.toLocaleString('zh-CN',{hour12:false})}$('cloudRestoreTime').textContent='备份名称：'+(selected.name||'原有云端备份')+'\n备份时间：'+backupTime;$('cloudRestoreDialog').style.display='flex'}catch(e){alert('读取云端备份失败：'+(e.message||e))}}"""
 
@@ -48,8 +48,8 @@ s = replace_function(s, "cloudRestoreNow", restore)
 html.write_text(s, encoding="utf-8")
 
 g = gradle.read_text(encoding="utf-8")
-g, c = re.subn(r"versionCode\s+68", "versionCode 72", g, count=1)
-g, n = re.subn(r"versionName\s+'1\.7\.58'", "versionName '1.7.62'", g, count=1)
+g, c = re.subn(r"versionCode\s+68", "versionCode 73", g, count=1)
+g, n = re.subn(r"versionName\s+'1\.7\.58'", "versionName '1.7.63'", g, count=1)
 if c != 1 or n != 1:
     raise SystemExit("版本号不是预期的 1.7.58，停止修改")
 gradle.write_text(g, encoding="utf-8")
@@ -74,7 +74,7 @@ html.write_text(s, encoding="utf-8")
 
 # Correct visible release metadata and migrate the previously persisted Cloudflare URL.
 s = html.read_text(encoding="utf-8")
-s = s.replace("考勤助手 · 版本 1.7.58", "考勤助手 · 版本 1.7.62")
+s = s.replace("考勤助手 · 版本 1.7.58", "考勤助手 · 版本 1.7.63")
 s = s.replace("请填写正确的 Cloudflare Workers 服务地址（https://xxx.workers.dev）", "请填写正确的 HTTPS 云存档服务地址")
 s = s.replace("请先填写正确的 Worker 地址和备份码，并保存设置", "请先填写正确的云存档服务器地址和备份码，并保存设置")
 s = s.replace("placeholder=\"https://121.37.133.217\"", "placeholder=\"https://121.37.133.217\"")
@@ -93,7 +93,24 @@ if s.count(old_cloud_code) != 1:
     raise SystemExit("未找到唯一备份码输入区域，停止修改")
 s = s.replace(old_cloud_code, new_cloud_code)
 html.write_text(s, encoding="utf-8")
+
 print("Added prominent, concise cross-phone restore warning")
+
+# Add a live one-month manual-delete countdown that alternates with its eligibility label.
+s = html.read_text(encoding="utf-8")
+old_btn_attr = 'data-manual-delete-after="\${deletedManualDeleteTimestamp(p.deletedAt)||0}"'
+new_btn_attr = 'data-manual-delete-after="\${deletedManualDeleteTimestamp(p.deletedAt)||0}" data-manual-delete-countdown="\${esc(p.deletedAt||\'\')}"'
+if s.count(old_btn_attr) < 2:
+    raise SystemExit("未找到历史记录和已删除人员列表中的删除按钮，停止修改")
+s = s.replace(old_btn_attr, new_btn_attr)
+old_refresh = """function refreshDeletedCountdowns(){document.querySelectorAll('[data-deleted-countdown]').forEach(el=>{el.textContent=deletedCountdownText(el.getAttribute('data-deleted-countdown'))});document.querySelectorAll('[data-manual-delete-after]').forEach(btn=>{const allowed=Date.now()>=Number(btn.getAttribute('data-manual-delete-after'));btn.disabled=!allowed;btn.textContent=allowed?'永久删除':'满1个月后可删'})}"""
+new_refresh = """function manualDeleteCountdownText(value){const ts=deletedManualDeleteTimestamp(value);if(ts===null)return '时间未记录';let ms=Math.max(0,ts-Date.now());const days=Math.floor(ms/86400000);ms%=86400000;const hours=Math.floor(ms/3600000);ms%=3600000;const minutes=Math.floor(ms/60000);const seconds=Math.floor(ms%60000/1000);return '还需'+days+'天 '+String(hours).padStart(2,'0')+':'+String(minutes).padStart(2,'0')+':'+String(seconds).padStart(2,'0')}function refreshDeletedCountdowns(){document.querySelectorAll('[data-deleted-countdown]').forEach(el=>{el.textContent=deletedCountdownText(el.getAttribute('data-deleted-countdown'))});document.querySelectorAll('[data-manual-delete-after]').forEach(btn=>{const ts=Number(btn.getAttribute('data-manual-delete-after'));const allowed=Date.now()>=ts;btn.disabled=!allowed;if(allowed){btn.textContent='永久删除';btn.style.opacity='1'}else{const countdown=manualDeleteCountdownText(btn.getAttribute('data-manual-delete-countdown'));const showCountdown=Math.floor(Date.now()/1500)%2===1;btn.textContent=showCountdown?countdown:'满1个月后可删';btn.style.opacity=showCountdown?'1':'.62'}})}"""
+if old_refresh not in s:
+    raise SystemExit("未找到倒计时刷新函数，停止修改")
+s = s.replace(old_refresh, new_refresh)
+html.write_text(s, encoding="utf-8")
+print("Added alternating one-month manual-delete countdown")
+
 print("Applied Huawei Cloud URL and API success-field compatibility patch")
 
 print("Applied 1.7.60 clickable restore and legacy fallback patch")
