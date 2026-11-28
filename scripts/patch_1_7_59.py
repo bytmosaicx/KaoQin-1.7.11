@@ -68,6 +68,7 @@ if validation_count < 2:
 s = s.replace("!out.ok", "!(out.ok||out.success)")
 s = s.replace("!bo.ok", "!(bo.ok||bo.success)")
 s = s.replace("!lo.ok", "!(lo.ok||lo.success)")
+s = s.replace("&&lo.ok", "&&(lo.ok||lo.success)")
 s = s.replace("!ro.ok", "!(ro.ok||ro.success)")
 html.write_text(s, encoding="utf-8")
 print("Applied Huawei Cloud URL and API success-field compatibility patch")
