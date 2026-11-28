@@ -134,3 +134,55 @@ print("Added alternating one-month manual-delete countdown")
 print("Applied Huawei Cloud URL and API success-field compatibility patch")
 
 print("Applied 1.7.60 clickable restore and legacy fallback patch")
+
+
+# 1.7.66: server-backed member lifecycle, restore priority, and history interaction styling.
+s = html.read_text(encoding="utf-8")
+# Hide code generation once an existing code is saved; never expose a casual regeneration action.
+s = s.replace('<button class="light" onclick="generateCloudBackupCode()">生成备份码</button>',
+              '<button class="light" id="generateCloudBackupCodeBtn" onclick="generateCloudBackupCode()">生成备份码</button>')
+old_load = "function cloudConfigLoad(){"
+if old_load in s:
+    s = s.replace("cloudStatusRefresh()}\nfunction saveCloudConfig",
+                  "cloudStatusRefresh();const g=$('generateCloudBackupCodeBtn');if(g)g.style.display=localStorage.getItem(CLOUD_CODE_KEY)?'none':''}\nfunction saveCloudConfig", 1)
+s = s.replace("localStorage.setItem(CLOUD_CODE_KEY,code);cloudStatusRefresh();alert('云存档设置已保存。",
+              "localStorage.setItem(CLOUD_CODE_KEY,code);const g=$('generateCloudBackupCodeBtn');if(g)g.style.display='none';cloudStatusRefresh();alert('云存档设置已保存。", 1)
+# History interactive text green; retain existing font sizes.
+style = '<style id="history-interactive-green">#history button[onclick],#history a,#history .history-deleted-main,#history .history-group-head{color:#16845f}#history .history-event[onclick] .history-event-top b,#history .history-event[onclick] .history-event-detail{color:#16845f}</style>'
+if 'history-interactive-green' not in s:
+    s = s.replace('</head>', style + '</head>', 1)
+
+# Server-backed restore merge. Preserve current normal people before replacing local storage.
+restore_fn = r"""async function confirmCloudRestore(){
+ if(!pendingCloudRestoreSnapshot)return;
+ const snapshot=pendingCloudRestoreSnapshot;
+ try{
+   const cfg=cloudGetConfig();
+   const currentNormal=people.filter(p=>!p.deleted&&p.active!==false).map(p=>JSON.parse(JSON.stringify(p)));
+   const currentNormalIds=currentNormal.map(p=>String(p.id));
+   const key='jigong_records_v1';
+   let backupPeople=[];
+   try{backupPeople=JSON.parse(snapshot.storage[key]||'[]')}catch(e){backupPeople=[]}
+   if(!Array.isArray(backupPeople))backupPeople=[];
+   const backupMembers=backupPeople.map(p=>({memberId:String(p.id),deleted:!!p.deleted,deletedAt:p.deletedAt||null}));
+   const mr=await fetch(cfg.url+'/members/merge',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:cfg.code,currentNormalIds,backupMembers})});
+   const mo=await mr.json();
+   if(!mr.ok||!mo.success||!Array.isArray(mo.members))throw new Error(mo.message||mo.error||'服务器成员状态合并失败，已停止恢复以保护删除时间');
+   const status=new Map(mo.members.map(x=>[String(x.memberId),x]));
+   const restored=new Map(backupPeople.map(p=>[String(p.id),p]));
+   currentNormal.forEach(p=>{p.deleted=false;p.active=true;delete p.deletedAt;delete p.deletedReminder48h;restored.set(String(p.id),p)});
+   restored.forEach((p,id)=>{
+     const st=status.get(id);
+     if(st){p.deleted=!!st.deleted;if(st.deleted){p.deletedAt=st.deletedAt}else{delete p.deletedAt;delete p.deletedReminder48h}}
+   });
+   snapshot.storage[key]=JSON.stringify(Array.from(restored.values()));
+   for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&!k.startsWith('jigong_cloud_'))localStorage.removeItem(k)}
+   for(const [k,v] of Object.entries(snapshot.storage)){if(typeof v==='string')localStorage.setItem(k,v)}
+   closeCloudRestoreDialog();alert('云端数据恢复成功，已优先保留恢复前正常成员，并同步服务器删除状态。应用即将重新加载。');location.reload()
+ }catch(e){closeCloudRestoreDialog();alert('恢复未执行：'+(e.message||e))}
+}"""
+s, n = re.subn(r"function confirmCloudRestore\(\)\{.*?\n?\}", lambda _: restore_fn, s, count=1, flags=re.S)
+if n != 1:
+    raise SystemExit("未能安全替换 confirmCloudRestore")
+html.write_text(s, encoding="utf-8")
+print("Applied 1.7.66 server-backed restore priority and history styling")
