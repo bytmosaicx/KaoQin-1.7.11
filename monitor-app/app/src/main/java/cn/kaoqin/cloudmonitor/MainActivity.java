@@ -36,7 +36,8 @@ public class MainActivity extends Activity {
         status=card(root,"服务器状态","正在检测…");
         detail=card(root,"检测详情","连接华为云 HTTPS 健康接口");
         TextView backupTitle=new TextView(this); backupTitle.setText("云端备份详情"); backupTitle.setTextSize(20); backupTitle.setTypeface(null,Typeface.BOLD); backupTitle.setPadding(0,24,0,8); root.addView(backupTitle);
-        refreshed=new TextView(this); refreshed.setText("更新时间：正在获取"); refreshed.setTextSize(12); refreshed.setTextColor(0xff667085); refreshed.setPadding(2,6,2,0); root.addView(refreshed);\n        backups=card(root,"备份列表","正在自动读取云端备份记录…");
+        refreshed=new TextView(this); refreshed.setText("更新时间：正在获取"); refreshed.setTextSize(12); refreshed.setTextColor(0xff667085); refreshed.setPadding(2,6,2,0); root.addView(refreshed);
+        backups=card(root,"备份列表","正在自动读取云端备份记录…");
         Button refresh=new Button(this); refresh.setText("立即检测服务器和备份"); root.addView(refresh);
         TextView histTitle=new TextView(this); histTitle.setText("异常记录"); histTitle.setTextSize(19); histTitle.setTypeface(null,Typeface.BOLD); histTitle.setPadding(0,24,0,8); root.addView(histTitle);
         history=new TextView(this); history.setTextSize(13); history.setTextColor(0xff344054); root.addView(history);
@@ -65,13 +66,14 @@ public class MainActivity extends Activity {
                 int statusCode=c.getResponseCode();InputStream is=statusCode>=200&&statusCode<300?c.getInputStream():c.getErrorStream();ByteArrayOutputStream bos=new ByteArrayOutputStream();byte[] buf=new byte[4096];int n;while((n=is.read(buf))!=-1)bos.write(buf,0,n);
                 JSONObject data=new JSONObject(new String(bos.toByteArray(),StandardCharsets.UTF_8));
                 if(statusCode!=200||!data.optBoolean("success"))throw new Exception(data.optString("message",data.optString("error","查询失败")));
-                JSONArray arr=data.optJSONArray("backups");StringBuilder sb=new StringBuilder("备份总数量："+data.optInt("total",arr==null?0:arr.length())+" 条\\n");
+                JSONArray arr=data.optJSONArray("backups");StringBuilder sb=new StringBuilder("备份总数量："+data.optInt("total",arr==null?0:arr.length())+" 条\n");
                 if(arr==null||arr.length()==0)sb.append("\n暂无云端备份记录");else{sb.append("\n");for(int i=0;i<arr.length();i++){JSONObject item=arr.getJSONObject(i);sb.append(i+1).append(". ").append(item.optString("name","未命名备份")).append("\n备份时间：").append(item.optString("createdAt","时间未知")).append("\n\n");}}
                 output=sb.toString();
-            }catch(Exception e){output="云端备份详情\\n读取失败："+e.getMessage();}finally{if(c!=null)c.disconnect();}
+            }catch(Exception e){output="云端备份详情\n读取失败："+e.getMessage();}finally{if(c!=null)c.disconnect();}
             final String text=output;runOnUiThread(()->{backups.setText(text); if(refreshed!=null)refreshed.setText("最近更新："+new java.text.SimpleDateFormat("HH:mm:ss",java.util.Locale.getDefault()).format(new java.util.Date()));});
         }).start();
     }
-    @Override protected void onResume(){super.onResume();if(history!=null){showHistory();checkNow();loadBackups();handler.removeCallbacks(liveRefresh);handler.postDelayed(liveRefresh,60000);}}\n    @Override protected void onPause(){super.onPause();handler.removeCallbacks(liveRefresh);}
+    @Override protected void onResume(){super.onResume();if(history!=null){showHistory();checkNow();loadBackups();handler.removeCallbacks(liveRefresh);handler.postDelayed(liveRefresh,60000);}}
+    @Override protected void onPause(){super.onPause();handler.removeCallbacks(liveRefresh);}
     void showHistory(){history.setText(getSharedPreferences(PREF,0).getString("history","暂无异常记录"));}
 }
