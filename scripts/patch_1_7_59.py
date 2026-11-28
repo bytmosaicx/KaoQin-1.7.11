@@ -71,6 +71,19 @@ s = s.replace("!lo.ok", "!(lo.ok||lo.success)")
 s = s.replace("&&lo.ok", "&&(lo.ok||lo.success)")
 s = s.replace("!ro.ok", "!(ro.ok||ro.success)")
 html.write_text(s, encoding="utf-8")
+
+# Correct visible release metadata and migrate the previously persisted Cloudflare URL.
+s = html.read_text(encoding="utf-8")
+s = s.replace("考勤助手 · 版本 1.7.58", "考勤助手 · 版本 1.7.60")
+s = s.replace("请填写正确的 Cloudflare Workers 服务地址（https://xxx.workers.dev）", "请填写正确的 HTTPS 云存档服务地址")
+s = s.replace("请先填写正确的 Worker 地址和备份码，并保存设置", "请先填写正确的云存档服务器地址和备份码，并保存设置")
+s = s.replace("placeholder=\"https://121.37.133.217\"", "placeholder=\"https://121.37.133.217\"")
+cloud_load = r"""function cloudConfigLoad(){let saved=localStorage.getItem(CLOUD_URL_KEY)||'';if(/\.workers\.dev$/i.test(saved)){saved='https://121.37.133.217';localStorage.setItem(CLOUD_URL_KEY,saved)}if($('cloudApiUrl'))$('cloudApiUrl').value=saved||'https://121.37.133.217';if($('cloudBackupCode'))$('cloudBackupCode').value=localStorage.getItem(CLOUD_CODE_KEY)||'';cloudStatusRefresh()}"""
+s, cloud_load_count = re.subn(r"function cloudConfigLoad\(\)\{.*?\}", lambda _: cloud_load, s, count=1)
+if cloud_load_count != 1:
+    raise SystemExit("未找到唯一 cloudConfigLoad，停止构建")
+html.write_text(s, encoding="utf-8")
+print("Applied visible version, Huawei endpoint migration, and Cloudflare validation text fix")
 print("Applied Huawei Cloud URL and API success-field compatibility patch")
 
 print("Applied 1.7.60 clickable restore and legacy fallback patch")
