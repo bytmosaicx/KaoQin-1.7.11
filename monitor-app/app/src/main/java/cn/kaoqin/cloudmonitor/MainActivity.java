@@ -37,6 +37,7 @@ public class MainActivity extends Activity {
         history=new TextView(this); history.setTextSize(13); history.setTextColor(0xff344054); root.addView(history);
         ScrollView scroll=new ScrollView(this); scroll.addView(root); setContentView(scroll);
         refresh.setOnClickListener(v->checkNow());
+        WorkManager.getInstance(this).enqueueUniqueWork("cloud-monitor-first-check",ExistingWorkPolicy.REPLACE, new OneTimeWorkRequest.Builder(MonitorWorker.class).build());
         WorkManager.getInstance(this).enqueueUniquePeriodicWork("cloud-monitor",ExistingPeriodicWorkPolicy.UPDATE,
             new PeriodicWorkRequest.Builder(MonitorWorker.class,15,TimeUnit.MINUTES).build());
         showHistory(); checkNow();
@@ -58,5 +59,6 @@ public class MainActivity extends Activity {
             runOnUiThread(()->{ status.setText("服务器状态\n"+(h==200?"● 在线":"● 异常")); detail.setText("检测详情\n"+r+"\n接口：https://121.37.133.217/health"); });
         }).start();
     }
+    @Override protected void onResume(){ super.onResume(); if(history!=null) showHistory(); }
     void showHistory(){ history.setText(getSharedPreferences(PREF,0).getString("history","暂无异常记录")); }
 }
