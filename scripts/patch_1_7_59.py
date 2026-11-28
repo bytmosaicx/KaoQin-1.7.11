@@ -155,6 +155,18 @@ if start < 0 or end < 0:
 load_fn = """function cloudConfigLoad(){let saved=localStorage.getItem(CLOUD_URL_KEY)||'';if(/\\.workers\\.dev$/i.test(saved)){saved='https://121.37.133.217';localStorage.setItem(CLOUD_URL_KEY,saved)}if($('cloudApiUrl'))$('cloudApiUrl').value=saved||'https://121.37.133.217';const code=localStorage.getItem(CLOUD_CODE_KEY)||'';if($('cloudBackupCode'))$('cloudBackupCode').value=code;const g=$('generateCloudBackupCodeBtn');if(g)g.style.display=code?'none':'';cloudStatusRefresh()}"""
 s = s[:start] + load_fn + s[end:]
 
+# Add an explicit copy action beside the backup code input (works in Android WebView).
+old_code_field = '<input id="cloudBackupCode" type="text" autocomplete="off" placeholder="输入原备份码；首次使用再生成"></div>'
+new_code_field = '<div style="display:flex;gap:8px;align-items:stretch;margin-top:7px"><input id="cloudBackupCode" type="text" autocomplete="off" placeholder="输入原备份码；首次使用再生成" style="flex:1;min-width:0"><button type="button" class="light" onclick="copyCloudBackupCode()" style="white-space:nowrap;min-width:82px">复制</button></div></div>'
+if old_code_field not in s:
+    raise SystemExit("无法定位备份码输入框，停止添加复制按钮")
+s = s.replace(old_code_field, new_code_field, 1)
+copy_fn = """function copyCloudBackupCode(){const el=$('cloudBackupCode');const code=el?el.value.trim():'';if(!code){alert('当前没有可复制的备份码');return}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(code).then(()=>alert('备份码已复制')).catch(()=>fallbackCopyCloudCode(code));return}fallbackCopyCloudCode(code)}function fallbackCopyCloudCode(code){const t=document.createElement('textarea');t.value=code;t.setAttribute('readonly','');t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}t.remove();alert(ok?'备份码已复制':'复制失败，请长按备份码输入框并选择复制')}"""
+if 'function copyCloudBackupCode()' not in s:
+    s=s.replace("function saveCloudConfig(){", copy_fn+"\\nfunction saveCloudConfig(){", 1)
+# Keep an explicit save-settings action in the cloud settings panel, and make its label clear.
+s=s.replace('onclick="saveCloudConfig()">保存设置</button>', 'onclick="saveCloudConfig()">保存设置</button>', 1)
+
 # Saved old codes hide the generate button immediately after manual save or first-phone setup.
 start = s.find('function saveCloudConfig(){')
 end = s.find('\nfunction generateCloudBackupCode()', start)
