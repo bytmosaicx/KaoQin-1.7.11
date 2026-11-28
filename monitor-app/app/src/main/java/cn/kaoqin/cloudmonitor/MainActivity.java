@@ -37,7 +37,6 @@ public class MainActivity extends Activity {
         TextView histTitle=new TextView(this); histTitle.setText("异常记录"); histTitle.setTextSize(19); histTitle.setTypeface(null,Typeface.BOLD); histTitle.setPadding(0,24,0,8); root.addView(histTitle);
         history=new TextView(this); history.setTextSize(13); history.setTextColor(0xff344054); root.addView(history);
         ScrollView scroll=new ScrollView(this); scroll.addView(root); setContentView(scroll);
-        query.setOnClickListener(v->{String code=codeInput.getText().toString().trim(); if(code.isEmpty()){toast("请先输入备份识别码");return;} getPreferences(0).edit().putString("backup_code",code).apply(); loadBackups(code);});
         refresh.setOnClickListener(v->{checkNow(); loadBackups();});
         WorkManager.getInstance(this).enqueueUniqueWork("cloud-monitor-first-check",ExistingWorkPolicy.REPLACE,new OneTimeWorkRequest.Builder(MonitorWorker.class).build());
         WorkManager.getInstance(this).enqueueUniquePeriodicWork("cloud-monitor",ExistingPeriodicWorkPolicy.UPDATE,new PeriodicWorkRequest.Builder(MonitorWorker.class,15,TimeUnit.MINUTES).build());
