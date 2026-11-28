@@ -163,7 +163,7 @@ if old_code_field not in s:
 s = s.replace(old_code_field, new_code_field, 1)
 copy_fn = """function copyCloudBackupCode(){const el=$('cloudBackupCode');const code=el?el.value.trim():'';if(!code){alert('当前没有可复制的备份码');return}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(code).then(()=>alert('备份码已复制')).catch(()=>fallbackCopyCloudCode(code));return}fallbackCopyCloudCode(code)}function fallbackCopyCloudCode(code){const t=document.createElement('textarea');t.value=code;t.setAttribute('readonly','');t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}t.remove();alert(ok?'备份码已复制':'复制失败，请长按备份码输入框并选择复制')}"""
 if 'function copyCloudBackupCode()' not in s:
-    s=s.replace("function saveCloudConfig(){", copy_fn+"\\nfunction saveCloudConfig(){", 1)
+    s=s.replace("function saveCloudConfig(){", copy_fn+"\nfunction saveCloudConfig(){", 1)
 # Keep an explicit save-settings action in the cloud settings panel, and make its label clear.
 s=s.replace('onclick="saveCloudConfig()">保存设置</button>', 'onclick="saveCloudConfig()">保存设置</button>', 1)
 
