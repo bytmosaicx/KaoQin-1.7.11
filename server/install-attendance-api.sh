@@ -1,0 +1,208 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+# 考勤助手云备份 API 一键安装器
+# Ubuntu 22.04/24.04, Python stdlib + SQLite + Nginx + existing Let's Encrypt IP cert
+
+IP="121.37.133.217"
+APP_DIR="/opt/kaoqin-cloud"
+DB_DIR="/var/lib/kaoqin-cloud"
+SERVICE="/etc/systemd/system/kaoqin-cloud.service"
+NGINX="/etc/nginx/sites-available/default"
+CERT_DIR="/etc/letsencrypt/live/attendance-prod"
+
+if [[ "$(id -u)" -ne 0 ]]; then
+  echo "请使用 root 账号运行"; exit 1
+fi
+if [[ ! -s "$CERT_DIR/fullchain.pem" || ! -s "$CERT_DIR/privkey.pem" ]]; then
+  echo "未找到 HTTPS 证书：$CERT_DIR"; exit 1
+fi
+
+apt-get update -y
+apt-get install -y python3 nginx
+
+install -d -m 0750 "$APP_DIR" "$DB_DIR"
+cat > "$APP_DIR/server.py" <<'PY'
+#!/usr/bin/env python3
+import hashlib, json, os, re, sqlite3, threading
+from datetime import datetime, timezone
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+DB = "/var/lib/kaoqin-cloud/backups.sqlite3"
+LOCK = threading.RLock()
+MAX_BODY = 60 * 1024 * 1024
+
+def now():
+    return datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds")
+
+def connect():
+    c = sqlite3.connect(DB, timeout=30)
+    c.row_factory = sqlite3.Row
+    return c
+
+def init_db():
+    with LOCK, connect() as c:
+        c.execute("""CREATE TABLE IF NOT EXISTS backup_history (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          code_hash TEXT NOT NULL,
+          name TEXT NOT NULL,
+          encrypted_data TEXT NOT NULL,
+          created_at TEXT NOT NULL
+        )""")
+        c.execute("CREATE INDEX IF NOT EXISTS idx_history_code ON backup_history(code_hash, id DESC)")
+        # Keep an old-format table as a compatibility landing zone; do not delete it.
+        c.execute("""CREATE TABLE IF NOT EXISTS backups (
+          code_hash TEXT PRIMARY KEY,
+          encrypted_data TEXT NOT NULL,
+          created_at TEXT,
+          updated_at TEXT
+        )""")
+        c.commit()
+
+def code_hash(code):
+    if not isinstance(code, str) or not code.strip() or len(code) > 256:
+        raise ValueError("无效的备份识别码")
+    return hashlib.sha256(code.strip().encode("utf-8")).hexdigest()
+
+class Handler(BaseHTTPRequestHandler):
+    server_version = "KaoQinCloud/1.0"
+    def log_message(self, fmt, *args):
+        print("%s - %s" % (self.client_address[0], fmt % args), flush=True)
+    def send_json(self, status, data):
+        raw = json.dumps(data, ensure_ascii=False).encode()
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(raw)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(raw)
+    def read_body(self):
+        try: n = int(self.headers.get("Content-Length", "0"))
+        except ValueError: n = 0
+        if n <= 0 or n > MAX_BODY: raise ValueError("请求内容为空或超过 60MB")
+        obj = json.loads(self.rfile.read(n).decode("utf-8"))
+        if not isinstance(obj, dict): raise ValueError("请求格式错误")
+        return obj
+    def do_GET(self):
+        if self.path.rstrip("/") in ("", "/health"):
+            return self.send_json(200, {"success": True, "service": "考勤助手云服务", "https": "由 Nginx 提供"})
+        return self.send_json(404, {"success": False, "error": "NOT_FOUND"})
+    def do_POST(self):
+        try:
+            data = self.read_body()
+            h = code_hash(data.get("code"))
+            path = self.path.split("?", 1)[0].rstrip("/")
+            if path == "/backup":
+                payload = data.get("encryptedData", data.get("encrypted_data"))
+                if not isinstance(payload, str) or not payload:
+                    raise ValueError("缺少 encryptedData")
+                name = data.get("name") or data.get("backupName") or (datetime.now().strftime("%Y年%m月") + "考勤备份")
+                name = str(name)[:100]
+                stamp = now()
+                with LOCK, connect() as c:
+                    c.execute("INSERT INTO backup_history(code_hash,name,encrypted_data,created_at) VALUES(?,?,?,?)", (h,name,payload,stamp))
+                    new_id = c.execute("SELECT last_insert_rowid()").fetchone()[0]
+                    c.execute("""DELETE FROM backup_history WHERE code_hash=? AND id NOT IN
+                               (SELECT id FROM backup_history WHERE code_hash=? ORDER BY id DESC LIMIT 5)""", (h,h))
+                    c.commit()
+                return self.send_json(200, {"success": True, "id": new_id, "name": name, "createdAt": stamp})
+            if path == "/backups":
+                with LOCK, connect() as c:
+                    rows = c.execute("SELECT id,name,created_at FROM backup_history WHERE code_hash=? ORDER BY id DESC LIMIT 5", (h,)).fetchall()
+                    # Include a legacy single backup in the list if no history has been created yet.
+                    legacy = c.execute("SELECT encrypted_data,created_at,updated_at FROM backups WHERE code_hash=?", (h,)).fetchone()
+                items = [{"id":r["id"],"name":r["name"],"createdAt":r["created_at"]} for r in rows]
+                if not items and legacy:
+                    items = [{"id":"legacy","name":"原有云端备份","createdAt":legacy["updated_at"] or legacy["created_at"] or ""}]
+                return self.send_json(200, {"success": True, "backups": items, "items": items})
+            if path == "/restore":
+                backup_id = data.get("backupId", data.get("backup_id", data.get("id")))
+                with LOCK, connect() as c:
+                    if backup_id not in (None, "", "legacy"):
+                        row = c.execute("SELECT id,name,encrypted_data,created_at FROM backup_history WHERE code_hash=? AND id=?", (h,int(backup_id))).fetchone()
+                    elif backup_id == "legacy":
+                        row = None
+                    else:
+                        row = c.execute("SELECT id,name,encrypted_data,created_at FROM backup_history WHERE code_hash=? ORDER BY id DESC LIMIT 1", (h,)).fetchone()
+                    if row:
+                        result = {"success":True,"id":row["id"],"name":row["name"],"encryptedData":row["encrypted_data"],"createdAt":row["created_at"]}
+                    else:
+                        legacy = c.execute("SELECT encrypted_data,created_at,updated_at FROM backups WHERE code_hash=?", (h,)).fetchone()
+                        if legacy:
+                            result = {"success":True,"name":"原有云端备份","encryptedData":legacy["encrypted_data"],"createdAt":legacy["updated_at"] or legacy["created_at"] or ""}
+                        else:
+                            return self.send_json(404, {"success":False,"error":"NOT_FOUND","message":"没有找到云端备份"})
+                return self.send_json(200, result)
+            return self.send_json(404, {"success":False,"error":"NOT_FOUND"})
+        except (ValueError, TypeError, UnicodeDecodeError, json.JSONDecodeError) as e:
+            return self.send_json(400, {"success":False,"error":str(e)})
+        except Exception as e:
+            print("API error:", repr(e), flush=True)
+            return self.send_json(500, {"success":False,"error":"SERVER_ERROR"})
+    def do_OPTIONS(self):
+        self.send_response(204); self.send_header("Content-Length","0"); self.end_headers()
+
+if __name__ == "__main__":
+    init_db()
+    ThreadingHTTPServer(("127.0.0.1", 8787), Handler).serve_forever()
+PY
+chmod 0750 "$APP_DIR/server.py"
+
+cat > "$SERVICE" <<'UNIT'
+[Unit]
+Description=KaoQin Cloud Backup API
+After=network.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/opt/kaoqin-cloud
+ExecStart=/usr/bin/python3 /opt/kaoqin-cloud/server.py
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ReadWritePaths=/var/lib/kaoqin-cloud
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+
+cat > "$NGINX" <<EOF
+server {
+    listen 80;
+    server_name $IP;
+    return 301 https://\$host\$request_uri;
+}
+server {
+    listen 443 ssl;
+    server_name $IP;
+    ssl_certificate $CERT_DIR/fullchain.pem;
+    ssl_certificate_key $CERT_DIR/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    client_max_body_size 60m;
+    location / {
+        proxy_pass http://127.0.0.1:8787;
+        proxy_http_version 1.1;
+        proxy_set_header Host \$host;
+        proxy_set_header X-Real-IP \$remote_addr;
+        proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+    }
+}
+EOF
+
+systemctl daemon-reload
+systemctl enable --now kaoqin-cloud
+nginx -t
+systemctl reload nginx
+sleep 2
+echo
+echo "=== 服务检查 ==="
+systemctl is-active kaoqin-cloud
+systemctl is-active nginx
+curl -fsS "https://$IP/health"
+echo
+echo "=== 安装完成：HTTPS + 考勤备份 API ==="
+echo "API 地址：https://$IP"
+echo "接口：POST /backup、POST /backups、POST /restore"
