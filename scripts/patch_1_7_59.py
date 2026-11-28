@@ -230,9 +230,15 @@ restore_fn = r"""async function confirmCloudRestore(){
      if(typeof v==='string'&&!k.startsWith('jigong_cloud_'))localStorage.setItem(k,v);
    }
    for(const [k,v] of Object.entries(keepCloud))localStorage.setItem(k,v);
+   // Apply restored storage to live JavaScript state immediately; WebView reload alone is unreliable.
+   people=Array.isArray(multiData.people)?multiData.people:[];
+   settings=read(SK,{wage:0});
+   eventLog=read(EVENTS,[]);
+   if(typeof activeId!=='undefined'&&!people.some(p=>p.id===activeId))activeId=people.find(p=>!p.deleted)?.id||people[0]?.id||null;
+   if(typeof renderPeople==='function')renderPeople();
+   if(typeof renderPerson==='function'&&typeof activeId!=='undefined'&&activeId)renderPerson();
    closeCloudRestoreDialog();
-   alert('云端数据恢复成功。已优先保留恢复前所有未删除成员（包括停用成员），并保留备份中的其他成员状态。应用即将重新加载。');
-   location.reload();
+   alert('云端数据已应用到当前程序。已优先保留恢复前所有未删除成员（包括停用成员），其他成员按备份状态恢复。');
  }catch(e){
    closeCloudRestoreDialog();
    alert('恢复未执行：'+(e.message||e));
