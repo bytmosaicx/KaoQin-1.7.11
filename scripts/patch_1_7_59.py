@@ -53,4 +53,24 @@ g, n = re.subn(r"versionName\s+'1\.7\.58'", "versionName '1.7.60'", g, count=1)
 if c != 1 or n != 1:
     raise SystemExit("版本号不是预期的 1.7.58，停止修改")
 gradle.write_text(g, encoding="utf-8")
+
+# Huawei Cloud compatibility patch for the 1.7.58 source line.
+# The API returns {success:true}; older UI code expected {ok:true}.
+s = html.read_text(encoding="utf-8")
+s = s.replace("Cloudflare 云存档", "华为云服务器云存档")
+s = s.replace("https://你的Worker.workers.dev", "https://121.37.133.217")
+s = s.replace("localStorage.getItem(CLOUD_URL_KEY)||''", "localStorage.getItem(CLOUD_URL_KEY)||'https://121.37.133.217'")
+old_validation = r"/^https:\/\/[a-z0-9.-]+\.workers\.dev$/i.test(url)"
+new_validation = r"/^https:\/\/(?:[a-z0-9.-]+|(?:\\d{1,3}\\.){3}\\d{1,3})(?::\\d{1,5})?$/i.test(url)"
+s, validation_count = s.replace(old_validation, new_validation), s.count(old_validation)
+if validation_count < 2:
+    raise SystemExit("Huawei patch stopped: expected both cloud URL validators, found " + str(validation_count))
+s = s.replace("!out.ok", "!(out.ok||out.success)")
+s = s.replace("!bo.ok", "!(bo.ok||bo.success)")
+s = s.replace("!lo.ok", "!(lo.ok||lo.success)")
+s = s.replace("!ro.ok", "!(ro.ok||ro.success)")
+s = s.replace("!Cloudflare", "!Cloudflare")
+html.write_text(s, encoding="utf-8")
+print("Applied Huawei Cloud URL and API success-field compatibility patch")
+
 print("Applied 1.7.60 clickable restore and legacy fallback patch")
