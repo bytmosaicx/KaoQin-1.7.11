@@ -50,6 +50,15 @@ def init_db():
           created_at TEXT NOT NULL
         )""")
         c.execute("CREATE INDEX IF NOT EXISTS idx_history_code ON backup_history(code_hash, id DESC)")
+        c.execute("""CREATE TABLE IF NOT EXISTS member_status (
+          code_hash TEXT NOT NULL,
+          member_id TEXT NOT NULL,
+          is_deleted INTEGER NOT NULL DEFAULT 0,
+          deleted_at TEXT,
+          updated_at TEXT NOT NULL,
+          PRIMARY KEY (code_hash, member_id)
+        )""")
+        c.execute("CREATE INDEX IF NOT EXISTS idx_member_status_code ON member_status(code_hash, is_deleted, deleted_at)")
         # Keep an old-format table as a compatibility landing zone; do not delete it.
         c.execute("""CREATE TABLE IF NOT EXISTS backups (
           code_hash TEXT PRIMARY KEY,
@@ -58,6 +67,23 @@ def init_db():
           updated_at TEXT
         )""")
         c.commit()
+
+def deletion_deadlines(deleted_at):
+    if not deleted_at:
+        return {"manualDeleteAllowed": False, "permanentDeleteAllowed": False,
+                "manualDeleteAt": None, "permanentDeleteAt": None}
+    deleted = datetime.fromisoformat(deleted_at.replace("Z", "+00:00"))
+    if deleted.tzinfo is None:
+        deleted = deleted.replace(tzinfo=timezone.utc)
+    current = datetime.now(timezone.utc)
+    manual_at = deleted + __import__("datetime").timedelta(days=30)
+    permanent_at = deleted + __import__("datetime").timedelta(days=90)
+    return {
+        "manualDeleteAllowed": current >= manual_at,
+        "permanentDeleteAllowed": current >= permanent_at,
+        "manualDeleteAt": manual_at.isoformat(),
+        "permanentDeleteAt": permanent_at.isoformat()
+    }
 
 def code_hash(code):
     if not isinstance(code, str) or not code.strip() or len(code) > 256:
@@ -99,6 +125,99 @@ class Handler(BaseHTTPRequestHandler):
             data = self.read_body()
             h = code_hash(data.get("code"))
             path = self.path.split("?", 1)[0].rstrip("/")
+            if path == "/member/delete":
+                member_id = str(data.get("memberId") or "").strip()
+                if not member_id or len(member_id) > 128:
+                    raise ValueError("无效的成员ID")
+                stamp = now()
+                with LOCK, connect() as c:
+                    old = c.execute(
+                        "SELECT is_deleted, deleted_at FROM member_status WHERE code_hash=? AND member_id=?",
+                        (h, member_id)
+                    ).fetchone()
+                    if old and old["is_deleted"]:
+                        deleted_at = old["deleted_at"]
+                    else:
+                        deleted_at = stamp
+                        c.execute("""INSERT INTO member_status
+                            (code_hash, member_id, is_deleted, deleted_at, updated_at)
+                            VALUES (?, ?, 1, ?, ?)
+                            ON CONFLICT(code_hash, member_id) DO UPDATE SET
+                              is_deleted=1, deleted_at=excluded.deleted_at,
+                              updated_at=excluded.updated_at""",
+                            (h, member_id, deleted_at, stamp))
+                    c.commit()
+                return self.send_json(200, {
+                    "success": True, "memberId": member_id,
+                    "deletedAt": deleted_at, "serverTime": stamp,
+                    **deletion_deadlines(deleted_at)
+                })
+
+            if path == "/members/status":
+                with LOCK, connect() as c:
+                    rows = c.execute("""SELECT member_id, is_deleted, deleted_at
+                        FROM member_status WHERE code_hash=?""", (h,)).fetchall()
+                members = []
+                for row in rows:
+                    item = {"memberId": row["member_id"],
+                            "deleted": bool(row["is_deleted"]),
+                            "deletedAt": row["deleted_at"]}
+                    item.update(deletion_deadlines(row["deleted_at"]))
+                    members.append(item)
+                return self.send_json(200, {
+                    "success": True, "serverTime": now(), "members": members
+                })
+
+            if path == "/members/merge":
+                normal_ids = data.get("currentNormalIds", [])
+                backup_members = data.get("backupMembers", [])
+                if not isinstance(normal_ids, list) or not isinstance(backup_members, list):
+                    raise ValueError("成员列表格式错误")
+                normal_ids = {str(x).strip() for x in normal_ids
+                              if isinstance(x, (str, int)) and str(x).strip()}
+                stamp = now()
+                with LOCK, connect() as c:
+                    # 当前正常成员优先：服务器标记为正常
+                    for member_id in normal_ids:
+                        c.execute("""INSERT INTO member_status
+                            (code_hash, member_id, is_deleted, deleted_at, updated_at)
+                            VALUES (?, ?, 0, NULL, ?)
+                            ON CONFLICT(code_hash, member_id) DO UPDATE SET
+                              is_deleted=0, deleted_at=NULL, updated_at=excluded.updated_at""",
+                            (h, member_id, stamp))
+                    # 仅对备份中已删除且当前不正常的成员做合并；
+                    # 已有服务器删除时间绝不被旧备份覆盖。
+                    for item in backup_members:
+                        if not isinstance(item, dict) or not item.get("deleted"):
+                            continue
+                        member_id = str(item.get("memberId") or "").strip()
+                        if not member_id or len(member_id) > 128 or member_id in normal_ids:
+                            continue
+                        old = c.execute("""SELECT is_deleted FROM member_status
+                            WHERE code_hash=? AND member_id=?""", (h, member_id)).fetchone()
+                        if old and old["is_deleted"]:
+                            continue
+                        c.execute("""INSERT INTO member_status
+                            (code_hash, member_id, is_deleted, deleted_at, updated_at)
+                            VALUES (?, ?, 1, ?, ?)
+                            ON CONFLICT(code_hash, member_id) DO UPDATE SET
+                              is_deleted=1, deleted_at=excluded.deleted_at,
+                              updated_at=excluded.updated_at""",
+                            (h, member_id, stamp, stamp))
+                    c.commit()
+                    rows = c.execute("""SELECT member_id, is_deleted, deleted_at
+                        FROM member_status WHERE code_hash=?""", (h,)).fetchall()
+                members = []
+                for row in rows:
+                    item = {"memberId": row["member_id"],
+                            "deleted": bool(row["is_deleted"]),
+                            "deletedAt": row["deleted_at"]}
+                    item.update(deletion_deadlines(row["deleted_at"]))
+                    members.append(item)
+                return self.send_json(200, {
+                    "success": True, "serverTime": stamp, "members": members
+                })
+
             if path == "/backup":
                 payload = data.get("encryptedData", data.get("encrypted_data"))
                 if not isinstance(payload, str) or not payload:
