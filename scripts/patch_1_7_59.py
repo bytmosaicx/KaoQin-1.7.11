@@ -254,3 +254,34 @@ restore_modal = """<div class="cloud-restore-overlay" id="cloudRestoreDialog" on
 s = s[:modal_start] + restore_modal + s[modal_end:]
 html.write_text(s, encoding="utf-8")
 print("Applied 1.7.68 app-only restore priority, saved-code visibility, and pre-restore warning")
+
+
+# 1.7.66: force a clean app re-initialization after applying restored local storage.
+# The live-render helper names differ across source revisions; reload is the reliable
+# way to make every screen and derived state read the restored persistent data.
+s = html.read_text(encoding="utf-8")
+restore_start = s.find("function confirmCloudRestore(){")
+restore_end = s.find("\\nasync function cloudRestoreNow()", restore_start)
+if restore_start < 0 or restore_end < 0:
+    raise SystemExit("1.7.66 restore patch: cannot locate restore confirmation function")
+restore_body = s[restore_start:restore_end]
+old_live = """   if(typeof renderPeople==='function')renderPeople();
+   if(typeof renderPerson==='function'&&typeof activeId!=='undefined'&&activeId)renderPerson();
+   closeCloudRestoreDialog();
+   alert('云端数据已应用到当前程序。已优先保留恢复前所有未删除成员（包括停用成员），其他成员按备份状态恢复。');"""
+new_live = """   closeCloudRestoreDialog();
+   alert('云端数据已写入本机，程序即将重新加载并应用恢复结果。');
+   location.reload();"""
+if old_live not in restore_body:
+    raise SystemExit("1.7.66 restore patch: expected live-render block not found")
+restore_body = restore_body.replace(old_live, new_live, 1)
+s = s[:restore_start] + restore_body + s[restore_end:]
+s = s.replace("考勤助手 · 版本 1.7.64", "考勤助手 · 版本 1.7.66")
+html.write_text(s, encoding="utf-8")
+g = gradle.read_text(encoding="utf-8")
+g, c = re.subn(r"versionCode\\s+75", "versionCode 76", g, count=1)
+g, n = re.subn(r"versionName\\s+'1\\.7\\.65'", "versionName '1.7.66'", g, count=1)
+if c != 1 or n != 1:
+    raise SystemExit("1.7.66 version bump failed")
+gradle.write_text(g, encoding="utf-8")
+print("Applied 1.7.66 restore reload and version bump")
