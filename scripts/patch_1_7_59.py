@@ -155,6 +155,18 @@ if start < 0 or end < 0:
 load_fn = """function cloudConfigLoad(){let saved=localStorage.getItem(CLOUD_URL_KEY)||'';if(/\\.workers\\.dev$/i.test(saved)){saved='https://121.37.133.217';localStorage.setItem(CLOUD_URL_KEY,saved)}if($('cloudApiUrl'))$('cloudApiUrl').value=saved||'https://121.37.133.217';const code=localStorage.getItem(CLOUD_CODE_KEY)||'';if($('cloudBackupCode'))$('cloudBackupCode').value=code;const g=$('generateCloudBackupCodeBtn');if(g)g.style.display=code?'none':'';cloudStatusRefresh()}"""
 s = s[:start] + load_fn + s[end:]
 
+# History screen: keep the top-left Back control high-contrast and make touch actions obvious.
+old_css = "#history button,#history a,#history .history-group-head,#history .history-deleted-main,#history .hist-row button{color:#16845f}"
+new_css = "#history button:not(.screenhead button),#history a,#history .history-group-head,#history .history-deleted-main,#history .hist-row button{color:#16845f}#history .screenhead button{color:#fff!important;background:rgba(255,255,255,.14);border-radius:12px;padding:10px 16px}#history .history-group-head{border:1px solid #d8e9e0;border-radius:12px;padding:14px 16px;font-weight:700}#history .history-person-card,#history .history-deleted-main{cursor:pointer;position:relative}#history .history-person-card:after{content:'点击查看 ›';font-size:13px;color:#16845f;margin-left:10px}#history .history-deleted-main small{display:block}#history .history-footer-hint{padding:12px;border-radius:10px;background:#edf7f1;color:#286b50;font-size:14px;text-align:center}"
+if old_css not in s:
+    raise SystemExit("无法定位历史记录绿色样式")
+s=s.replace(old_css,new_css,1)
+old_groups = "$('historyList').innerHTML=group('active','在职人员',active,cards(active))+group('inactive','停用人员',inactive,cards(inactive))+group('deleted','已删除人员',deleted,deletedCards(deleted))"
+new_groups = "$('historyList').innerHTML='<div class=\\\"history-footer-hint\\\" style=\\\"margin-bottom:12px\\\">操作提示：点击人员姓名可查看个人历史；点击分组标题可展开或收起；已删除人员可点击恢复或永久删除。</div>'+group('active','在职人员',active,cards(active))+group('inactive','停用人员',inactive,cards(inactive))+group('deleted','已删除人员',deleted,deletedCards(deleted))"
+if old_groups not in s:
+    raise SystemExit("无法定位历史记录分组渲染位置")
+s=s.replace(old_groups,new_groups,1)
+
 # Add an explicit copy action beside the backup code input (works in Android WebView).
 old_code_field = '<input id="cloudBackupCode" type="text" autocomplete="off" placeholder="输入原备份码；首次使用再生成"></div>'
 new_code_field = '<div style="display:flex;gap:8px;align-items:stretch;margin-top:7px"><input id="cloudBackupCode" type="text" autocomplete="off" placeholder="输入原备份码；首次使用再生成" style="flex:1;min-width:0"><button type="button" class="light" onclick="copyCloudBackupCode()" style="white-space:nowrap;min-width:82px">复制</button></div></div>'
