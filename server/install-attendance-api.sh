@@ -117,6 +117,26 @@ class Handler(BaseHTTPRequestHandler):
         if not isinstance(obj, dict): raise ValueError("请求格式错误")
         return obj
     def do_GET(self):
+        path = self.path.split("?", 1)[0].rstrip("/")
+        if path == "/monitor/backups":
+            expected = "kqm_7c91e5a2b8d34f60_monitor_readonly_2026"
+            supplied = self.headers.get("X-Monitor-Token", "")
+            if not __import__("hmac").compare_digest(supplied, expected):
+                return self.send_json(401, {"success": False, "error": "UNAUTHORIZED"})
+            with LOCK, connect() as c:
+                rows = c.execute("""SELECT name, created_at FROM backup_history
+                    ORDER BY created_at DESC, id DESC LIMIT 100""").fetchall()
+                total = c.execute("SELECT COUNT(*) AS n FROM backup_history").fetchone()["n"]
+                legacy_rows = c.execute("""SELECT updated_at, created_at FROM backups
+                    WHERE encrypted_data IS NOT NULL AND encrypted_data != ''""").fetchall()
+            items = [{"name": r["name"], "createdAt": r["created_at"]} for r in rows]
+            for r in legacy_rows:
+                stamp = r["updated_at"] or r["created_at"] or ""
+                if stamp and not any(x["createdAt"] == stamp for x in items):
+                    items.append({"name": "原有云端备份", "createdAt": stamp})
+            items.sort(key=lambda x: x["createdAt"], reverse=True)
+            return self.send_json(200, {"success": True, "total": int(total) + len(legacy_rows),
+                "backups": items[:100], "serverTime": now()})
         if self.path.rstrip("/") in ("", "/health"):
             return self.send_json(200, {"success": True, "service": "考勤助手云服务", "https": "由 Nginx 提供"})
         return self.send_json(404, {"success": False, "error": "NOT_FOUND"})
