@@ -153,7 +153,7 @@ s = s.replace("localStorage.setItem(CLOUD_CODE_KEY,code);cloudStatusRefresh();al
               "localStorage.setItem(CLOUD_CODE_KEY,code);const g=$('generateCloudBackupCodeBtn');if(g)g.style.display='none';cloudStatusRefresh();alert('云存档设置已保存。", 1)
 
 # Replace the entire function by slicing to the next top-level function boundary.
-start = s.find("async function confirmCloudRestore(){")
+start = s.find("function confirmCloudRestore(){")
 end = s.find("async function cloudRestoreNow()", start)
 if start < 0 or end < 0:
     raise SystemExit("无法定位完整的 confirmCloudRestore 函数边界")
