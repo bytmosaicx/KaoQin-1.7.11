@@ -16,17 +16,18 @@ if "PAYROLL_HISTORY_SYNC_172" not in s:
 const globalEventsBefore72=globalEvents;
 globalEvents=function(){
   const base=globalEventsBefore72();
-  const live=[];
+  const live=[];let changed=false;
   (people||[]).forEach(p=>{
     (p.payments||[]).forEach((x,index)=>{
       const pid=x.id!==undefined&&x.id!==null?String(x.id):null;
       const date=String(x.paidAt||x.date||'');
       let old=pid!==null?eventLog.find(e=>e.type==='工资发放'&&e.personId===p.id&&String(e.paymentId)===pid):null;
-      if(!old)old=eventLog.find(e=>e.type==='工资发放'&&e.personId===p.id&&!live.includes(e.id)&&String(e.paymentDate||e.date||'')===String(x.date||x.paidAt||'')&&String(e.amount)===String(x.amount));
+      if(!old)old=eventLog.find(e=>e.type==='工资发放'&&e.personId===p.id&&!live.includes(e.id)&&String(e.paymentDate||e.date||'')===String(x.date||x.paidAt||''));
       if(!old){
         old={id:uid(),type:'工资发放',name:p.name,personId:p.id,date,paymentId:pid||undefined,paymentDate:x.date||date,amount:x.amount,method:x.method,note:x.note};
-        eventLog.push(old);
+        eventLog.push(old);changed=true;
       }else{
+        if(old.name!==p.name||old.date!==date||old.paymentDate!==(x.date||date)||String(old.amount)!==String(x.amount)||old.method!==x.method||old.note!==x.note)changed=true;
         old.name=p.name;old.date=date;old.paymentDate=x.date||date;old.amount=x.amount;old.method=x.method;old.note=x.note;
         if(pid!==null)old.paymentId=pid;
       }
@@ -34,7 +35,7 @@ globalEvents=function(){
     });
   });
   const stale=eventLog.filter(e=>e.type==='工资发放'&&!live.includes(e.id));
-  if(stale.length){
+  if(stale.length){changed=true;
     const gone=new Set(stale.map(e=>e.id));
     eventLog=eventLog.filter(e=>!gone.has(e.id));
     try{
@@ -44,7 +45,7 @@ globalEvents=function(){
       localStorage.setItem(key,JSON.stringify(read));
     }catch(_){}
   }
-  if(stale.length||live.length!==base.filter(e=>e.type==='工资发放').length)persist();
+  if(changed||live.length!==base.filter(e=>e.type==='工资发放').length)persist();
   return eventLog.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
 };
 function formatServerBeijingTime72(value){
@@ -55,7 +56,7 @@ function formatServerBeijingTime72(value){
   const v={};parts.forEach(p=>v[p.type]=p.value);
   return v.year+'-'+v.month+'-'+v.day+' '+v.hour+':'+v.minute+':'+v.second;
 }
-function showGlobalPaymentDetail71(id){
+function showGlobalPaymentDetail72(id){
   const e=globalEvents().find(x=>x.id===id);
   if(!e)return;
   markGlobalEventRead71(id);
@@ -79,7 +80,7 @@ function renderGlobalEventHistory(){
   const all=globalEvents(),read=globalEventReadMap71(),u=all.filter(isGlobalEventInteractive71).filter(e=>!read[e.id]).length;
   const sz=20,pages=Math.max(1,Math.ceil(all.length/sz));globalEventPage71=Math.min(globalEventPage71,pages);
   const page=all.slice((globalEventPage71-1)*sz,globalEventPage71*sz);
-  const normal=page.filter(e=>e.type!=='删除人员'),deleted=page.filter(e=>e.type==='删除人员');
+  const normal=page.filter(e=>!['删除人员','永久删除人员'].includes(e.type)),deleted=page.filter(e=>['删除人员','永久删除人员'].includes(e.type));
   function row(e){
     let when='时间未记录';
     if(e.type==='工资发放')when=formatServerBeijingTime72(e.date||e.paymentDate);
