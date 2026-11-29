@@ -98,7 +98,8 @@ jobs:
           blocks=re.findall(r"<script(?:\s[^>]*)?>(.*?)</script>",h,re.S|re.I)
           Path("/tmp/kaoqin-inline.js").write_text("\n".join(blocks),encoding="utf-8")
           PY
-          node --check /tmp/kaoqin-inline.js
+          echo "Checking inline JavaScript blocks: $(wc -c < /tmp/kaoqin-inline.js) bytes"
+          node --check /tmp/kaoqin-inline.js 2>&1 || { echo "::error::Inline JavaScript syntax check failed"; nl -ba /tmp/kaoqin-inline.js | tail -n 100; exit 1; }
 
 
       - name: Decode and verify signing key
