@@ -135,6 +135,10 @@ g = re.sub(r"versionName\s+['\"][^'\"][^'\"]*['\"]", "versionName '1.7.69'", g, 
 if "versionCode 79" not in g or "versionName '1.7.69'" not in g:
     raise SystemExit("Could not set Android version 1.7.69")
 gradle.write_text(g, encoding="utf-8")
+if "function cloudPickModal(" not in s:
+    insert_at = s.find("async function cloudBackupNow")
+    if insert_at < 0: raise SystemExit("Could not locate backup handler for modal helper")
+    s = s[:insert_at] + picker + "\\n" + s[insert_at:]
 html.write_text(s, encoding="utf-8")
 
 # Structural checks; JavaScript syntax is checked in a separate build step.
