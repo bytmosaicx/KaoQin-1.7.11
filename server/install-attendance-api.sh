@@ -275,7 +275,6 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         try:
             data = self.read_body()
-            h = code_hash(data.get("code"))
             path = self.path.split("?", 1)[0].rstrip("/")
             if path == "/recovery/register":
                 recovery_code = data.get("recoveryCode")
@@ -309,6 +308,8 @@ class Handler(BaseHTTPRequestHandler):
                 if not row:
                     return self.send_json(404, {"success":False,"error":"RECOVERY_NOT_FOUND","message":"恢复码不存在或尚未在旧设备完成云端备份"})
                 return self.send_json(200, {"success":True,"verified":True,"serverTime":stamp})
+
+            h = code_hash(data.get("code"))
 
             if path == "/member/delete":
                 member_id = str(data.get("memberId") or "").strip()
