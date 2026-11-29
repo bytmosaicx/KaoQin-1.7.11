@@ -34,7 +34,11 @@ s,n=re.subn(pat,"const picked=await cloudBackupChooser(rows,cfg);if(picked===nul
 if n!=1:raise SystemExit("backup list chooser not found for replacement")
 if 'onclick="saveCloudConfig()"' in s:raise SystemExit("save settings button still present")
 if "function cloudPickModal(" not in s:raise SystemExit("cloudPickModal missing")
-gtext=g.read_text(encoding="utf-8");gtext=re.sub(r"versionCode\s*=?\s*\d+","80",gtext,count=1);gtext=re.sub(r"versionName\s+['\"][^'\"]+['\"]","versionName '1.7.70'",gtext,count=1);g.write_text(gtext,encoding="utf-8")
+gtext=g.read_text(encoding="utf-8");gtext=re.sub(r"versionCode\s*=?\s*\d+","versionCode 80",gtext,count=1)
+if not re.search(r"versionCode\s*=?\s*80",gtext):
+ gtext,n=re.subn(r"(defaultConfig\s*\{)","\\1\\n        versionCode 80",gtext,count=1)
+ if n!=1: raise SystemExit("defaultConfig block missing; cannot set versionCode")
+gtext=re.sub(r"versionName\s+['\"][^'\"]+['\"]","versionName '1.7.70'",gtext,count=1);g.write_text(gtext,encoding="utf-8")
 s=s.replace("考勤助手 · 版本 1.7.69","考勤助手 · 版本 1.7.70").replace("appVersion:'1.7.69'","appVersion:'1.7.70'")
 h.write_text(s,encoding="utf-8")
 print("Applied 1.7.70 UI patch")
