@@ -118,6 +118,67 @@ class Handler(BaseHTTPRequestHandler):
         return obj
     def do_GET(self):
         path = self.path.split("?", 1)[0].rstrip("/")
+        if path == "/monitor/traffic":
+            expected = "kqm_7c91e5a2b8d34f60_monitor_readonly_2026"
+            supplied = self.headers.get("X-Monitor-Token", "")
+            if not __import__("hmac").compare_digest(supplied, expected):
+                return self.send_json(401, {"success": False, "error": "UNAUTHORIZED"})
+            import time, datetime
+            rx = tx = 0
+            with open("/proc/net/dev", "r", encoding="utf-8") as f:
+                for line in f.readlines()[2:]:
+                    if ":" not in line: continue
+                    iface, values = line.split(":", 1)
+                    iface = iface.strip()
+                    if iface == "lo": continue
+                    fields = values.split()
+                    if len(fields) >= 9:
+                        rx += int(fields[0]); tx += int(fields[8])
+            stamp = now()
+            day_key = datetime.datetime.now().astimezone().strftime("%Y-%m-%d")
+            month_key = datetime.datetime.now().astimezone().strftime("%Y-%m")
+            current_ts = time.time()
+            with LOCK, connect() as c:
+                c.execute("""CREATE TABLE IF NOT EXISTS monitor_traffic_state (
+                    id INTEGER PRIMARY KEY CHECK(id=1), last_rx INTEGER NOT NULL,
+                    last_tx INTEGER NOT NULL, last_ts REAL NOT NULL,
+                    day_key TEXT NOT NULL, month_key TEXT NOT NULL,
+                    day_rx INTEGER NOT NULL DEFAULT 0, day_tx INTEGER NOT NULL DEFAULT 0,
+                    month_rx INTEGER NOT NULL DEFAULT 0, month_tx INTEGER NOT NULL DEFAULT 0,
+                    tracked_rx INTEGER NOT NULL DEFAULT 0, tracked_tx INTEGER NOT NULL DEFAULT 0
+                )""")
+                row = c.execute("SELECT * FROM monitor_traffic_state WHERE id=1").fetchone()
+                if row is None:
+                    c.execute("""INSERT INTO monitor_traffic_state
+                        (id,last_rx,last_tx,last_ts,day_key,month_key)
+                        VALUES (1,?,?,?,?,?)""", (rx,tx,current_ts,day_key,month_key))
+                    delta_rx = delta_tx = elapsed = 0
+                    day_rx = day_tx = month_rx = month_tx = tracked_rx = tracked_tx = 0
+                else:
+                    delta_rx = max(0, rx - row["last_rx"])
+                    delta_tx = max(0, tx - row["last_tx"])
+                    elapsed = max(0.001, current_ts - row["last_ts"])
+                    day_rx = (row["day_rx"] if row["day_key"] == day_key else 0) + delta_rx
+                    day_tx = (row["day_tx"] if row["day_key"] == day_key else 0) + delta_tx
+                    month_rx = (row["month_rx"] if row["month_key"] == month_key else 0) + delta_rx
+                    month_tx = (row["month_tx"] if row["month_key"] == month_key else 0) + delta_tx
+                    tracked_rx = row["tracked_rx"] + delta_rx
+                    tracked_tx = row["tracked_tx"] + delta_tx
+                    c.execute("""UPDATE monitor_traffic_state SET last_rx=?,last_tx=?,last_ts=?,
+                        day_key=?,month_key=?,day_rx=?,day_tx=?,month_rx=?,month_tx=?,
+                        tracked_rx=?,tracked_tx=? WHERE id=1""",
+                        (rx,tx,current_ts,day_key,month_key,day_rx,day_tx,month_rx,month_tx,tracked_rx,tracked_tx))
+                c.commit()
+            return self.send_json(200, {"success": True, "serverTime": stamp,
+                "interfaceRxBytesSinceBoot": rx, "interfaceTxBytesSinceBoot": tx,
+                "sampleRxBytes": delta_rx, "sampleTxBytes": delta_tx,
+                "rxBytesPerSecond": round(delta_rx / elapsed, 1) if elapsed else 0,
+                "txBytesPerSecond": round(delta_tx / elapsed, 1) if elapsed else 0,
+                "dayRxBytesObserved": day_rx, "dayTxBytesObserved": day_tx,
+                "monthRxBytesObserved": month_rx, "monthTxBytesObserved": month_tx,
+                "trackedRxBytes": tracked_rx, "trackedTxBytes": tracked_tx,
+                "trackingNote": "按监控采样期间网卡计数器增量累计；首次采样前及采样间隔外的历史不可追溯",
+                "billing": {"available": False, "message": "尚未配置华为云账单 API 授权；网卡流量不等于账单计费流量"}})
         if path == "/monitor/resources":
             expected = "kqm_7c91e5a2b8d34f60_monitor_readonly_2026"
             supplied = self.headers.get("X-Monitor-Token", "")
