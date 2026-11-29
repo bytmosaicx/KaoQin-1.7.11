@@ -98,7 +98,7 @@ s = s.replace(marker, helpers + marker, 1)
 
 # The first-time new-phone flow asks for ONLY the original 48-hex recovery code.
 a = s.find("function cloudFirstRestoreSetup")
-b = s.find("\\nasync function cloudBackupNow", a)
+b = s.find("async function cloudBackupNow", a)
 if a < 0 or b < 0: raise SystemExit("Could not locate first-restore dialog")
 first_restore = """function cloudFirstRestoreSetup(){return new Promise(resolve=>{const code=prompt('请输入旧手机保存的48位恢复码。无需填写服务器地址。');if(!code){resolve(false);return}const value=code.trim();if(!/^[a-f0-9]{48}$/i.test(value)){alert('恢复码格式不正确，应为48位字符。');resolve(false);return}localStorage.setItem(CLOUD_URL_KEY,CLOUD_API_URL);localStorage.setItem(CLOUD_CODE_KEY,value);if($('cloudBackupCode'))$('cloudBackupCode').value=value;resolve(true)})}
 """
