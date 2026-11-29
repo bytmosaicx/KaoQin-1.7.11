@@ -32,7 +32,7 @@ public class MainActivity extends Activity {
     LinearLayout root, content, nav;
     ScrollView scroll;
     TextView serverState, updateTime, resourceText, trafficText, backupText, eventText, expiryText;
-    TextView cpuValue, memValue, diskValue, billingValue, downloadSpeed, uploadSpeed;
+    TextView cpuValue, memValue, diskValue, billingValue, downloadSpeed, uploadSpeed, userStatsText, userEventsText;
     ProgressBar cpuBar, memBar, diskBar;
     final android.os.Handler handler=new android.os.Handler(android.os.Looper.getMainLooper());
     final Runnable autoRefresh=new Runnable(){ public void run(){ if(!isFinishing()){ refreshAll(false); handler.postDelayed(this,60000); } } };
@@ -53,6 +53,7 @@ public class MainActivity extends Activity {
         buildBackups();
         buildExpiry();
         buildEvents();
+        buildUsers();
         buildBottomNav();
         setContentView(root);
         WorkManager.getInstance(this).enqueueUniqueWork("cloud-monitor-first-check",ExistingWorkPolicy.KEEP,new OneTimeWorkRequest.Builder(MonitorWorker.class).build());
@@ -145,15 +146,25 @@ public class MainActivity extends Activity {
         content.addView(box,sectionMargin());
     }
 
+    void buildUsers(){
+        LinearLayout box=card();sectionTitle(box,"用户与账号","USER ACCOUNTS");
+        userStatsText=text("正在读取用户统计…",13,INK,true);box.addView(userStatsText);
+        userEventsText=text("正在读取注册、绑定和恢复事件…",12,MUTED,false);userEventsText.setLineSpacing(dp(4),1f);
+        LinearLayout.LayoutParams ep=new LinearLayout.LayoutParams(-1,-2);ep.topMargin=dp(10);box.addView(userEventsText,ep);
+        Button refresh=action("刷新用户事件",0xffeaf2ff,BLUE);LinearLayout.LayoutParams rp=new LinearLayout.LayoutParams(-1,dp(42));rp.topMargin=dp(10);box.addView(refresh,rp);refresh.setOnClickListener(v->loadUsers());
+        content.addView(box,sectionMargin());
+    }
+    void loadUsers(){new Thread(()->{String stats,events;try{JSONObject data=new JSONObject(request("/monitor/users"));if(!data.optBoolean("success"))throw new Exception("读取失败");stats="累计注册："+data.optInt("registeredUsers")+"    已绑定手机："+data.optInt("boundUsers")+"\n今日注册："+data.optInt("todayRegistered")+"    今日恢复成功："+data.optInt("todayRestores");JSONArray a=data.optJSONArray("events");StringBuilder b=new StringBuilder();if(a==null||a.length()==0)b.append("暂无用户事件");else for(int i=0;i<a.length();i++){JSONObject e=a.getJSONObject(i);b.append("\n").append(e.optString("createdAt")).append("  ").append(e.optString("label")).append("  ").append(e.optString("status")).append("\n用户：").append(e.optString("userRef"));if(!e.optString("phone").isEmpty())b.append("  手机：").append(e.optString("phone"));if(!e.optString("detail").isEmpty())b.append("\n").append(e.optString("detail"));b.append("\n");}events=b.toString();}catch(Exception ex){stats="用户统计暂不可用："+ex.getMessage();events="事件记录暂不可用";}final String st=stats,ev=events;runOnUiThread(()->{userStatsText.setText(st);userEventsText.setText(ev);});}).start();}
+
     void buildBottomNav(){
         nav=new LinearLayout(this);nav.setBackgroundColor(WHITE);nav.setElevation(dp(10));nav.setPadding(dp(5),dp(7),dp(5),dp(7));
-        String[] labels={"总览","备份","流量","事件","我的"};int[] targets={-1,1,2,4,5};
+        String[] labels={"总览","备份","流量","用户","我的"};int[] targets={-1,1,2,4,5};
         for(int i=0;i<labels.length;i++){final int idx=i;Button b=navButton(labels[i],i==0);nav.addView(b,new LinearLayout.LayoutParams(0,dp(48),1));b.setOnClickListener(v->{if(idx==4)showSettings();else if(idx==0)scroll.smoothScrollTo(0,0);else goSection(targets[idx]);});}
         root.addView(nav,new LinearLayout.LayoutParams(-1,-2));
     }
 
-    void goSection(int i){View target;switch(i){case 0:target=cpuValue;break;case 1:target=backupText;break;case 2:target=trafficText;break;case 3:target=expiryText;break;default:target=eventText;break;}final View section=target;scroll.post(()->{int[] scrollPos=new int[2];int[] targetPos=new int[2];scroll.getLocationOnScreen(scrollPos);section.getLocationOnScreen(targetPos);int y=scroll.getScrollY()+targetPos[1]-scrollPos[1]-dp(90);scroll.smoothScrollTo(0,Math.max(0,y));});}
-    void refreshAll(boolean manual){if(manual)updateTime.setText("正在刷新全部数据…");checkNow();loadResources();loadTraffic();loadBackups();showEvents();}
+    void goSection(int i){View target;switch(i){case 0:target=cpuValue;break;case 1:target=backupText;break;case 2:target=trafficText;break;case 3:target=expiryText;break;case 4:target=userStatsText;break;default:target=eventText;break;}final View section=target;scroll.post(()->{int[] scrollPos=new int[2];int[] targetPos=new int[2];scroll.getLocationOnScreen(scrollPos);section.getLocationOnScreen(targetPos);int y=scroll.getScrollY()+targetPos[1]-scrollPos[1]-dp(90);scroll.smoothScrollTo(0,Math.max(0,y));});}
+    void refreshAll(boolean manual){if(manual)updateTime.setText("正在刷新全部数据…");checkNow();loadResources();loadTraffic();loadBackups();loadUsers();showEvents();}
     void checkNow(){new Thread(()->{String result;int code=-1;try{HttpURLConnection c=(HttpURLConnection)new URL("https://121.37.133.217/health").openConnection();c.setConnectTimeout(8000);c.setReadTimeout(8000);code=c.getResponseCode();result=code==200?"服务运行正常":"HTTP "+code;c.disconnect();}catch(Exception e){result="连接失败："+e.getClass().getSimpleName();}
         final String r=result;final int h=code;runOnUiThread(()->{serverState.setText((h==200?"●  ":"●  ")+r);serverState.setTextColor(h==200?0xff75e2b2:0xffff9b9b);updateTime.setText("最近更新："+new SimpleDateFormat("MM-dd HH:mm:ss",Locale.getDefault()).format(new Date()));});}).start();}
 
