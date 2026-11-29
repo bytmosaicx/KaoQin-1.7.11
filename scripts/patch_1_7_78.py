@@ -14,6 +14,11 @@ s=s.replace('<div class="retention-sep"></div><div class="retention-item manual"
 s=s.replace('提示：已删除人员保留3个月，删除满1个月后可手动永久删除；满3个月后自动永久删除。保留期限从删除当天开始计算。','删除人员保留90天，期间可以随时恢复；满90天后自动永久删除。')
 s=s.replace('已删除人员可恢复或永久删除','已删除人员可在90天内恢复')
 
+# Remove the obsolete per-second updater that still queried manual-delete buttons.
+start=s.find("function refreshDeletedCountdowns(){")
+end=s.find("\\nlet deletedCountdownTimer",start)
+if start<0 or end<0: raise SystemExit('1.7.78: cannot locate legacy countdown updater')
+s=s[:start]+"function refreshDeletedCountdowns(){document.querySelectorAll('[data-deleted-countdown]').forEach(el=>{el.textContent=deletedCountdownText(el.getAttribute('data-deleted-countdown'))})}"+s[end:]
 # Remove obsolete manual-delete permission and handler functions if still present.
 s=re.sub(r'function deletedManualDeleteTimestamp\(value\)\{.*?\}\s*function deletedManualDeleteAllowed\(value\)\{.*?\}', '', s, flags=re.S)
 s=re.sub(r'function permanentlyDeletePerson\(id\)\{.*?\}(?=function |\\n)', '', s, flags=re.S)
