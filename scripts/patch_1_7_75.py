@@ -6,6 +6,14 @@ html = root / "app/src/main/assets/index.html"
 gradle = root / "app/build.gradle"
 s = html.read_text(encoding="utf-8")
 
+# Use exact 30-day and 90-day retention windows, matching the server's
+# timedelta(days=30/90) rules; calendar-month arithmetic drifts by month length.
+old_expiry = """function deletedExpiryTimestamp(value,months=3){if(!value||!/\\d{4}-\\d{2}-\\d{2}/.test(String(value)))return null;const raw=String(value);const start=new Date(raw.includes('T')?raw:raw.slice(0,10)+'T00:00:00');if(Number.isNaN(start.getTime()))return null;const day=start.getDate();start.setDate(1);start.setMonth(start.getMonth()+months);const lastDay=new Date(start.getFullYear(),start.getMonth()+1,0).getDate();start.setDate(Math.min(day,lastDay));return start.getTime()}"""
+new_expiry = """function deletedExpiryTimestamp(value,months=3){if(!value||!/\\d{4}-\\d{2}-\\d{2}/.test(String(value)))return null;const raw=String(value);const start=new Date(raw.includes('T')?raw:raw.slice(0,10)+'T00:00:00');if(Number.isNaN(start.getTime()))return null;return start.getTime()+(months===1?30:90)*86400000}"""
+if old_expiry not in s:
+    raise SystemExit("Cannot locate deleted retention calculation")
+s = s.replace(old_expiry, new_expiry, 1)
+
 old_attr = """data-manual-delete-after="'+(deletedManualDeleteTimestamp(p.deletedAt)||0)+'" """
 new_attr = """data-manual-delete-after="'+(deletedManualDeleteTimestamp(p.deletedAt)||0)+'" data-manual-delete-countdown="'+esc(p.deletedAt||'')+'" """
 if old_attr not in s:
