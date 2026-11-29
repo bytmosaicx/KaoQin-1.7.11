@@ -2,6 +2,11 @@ name: Huawei Cloud deployment connection test
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - .github/workflows/deploy-cloud.yml
 
 permissions:
   contents: read
@@ -14,13 +19,11 @@ jobs:
         shell: bash
         env:
           HUAWEI_HOST: ${{ secrets.HUAWEI_HOST }}
-          HUAWEI_USER: ${{ secrets.HUAWEI_USER }}
           HUAWEI_SSH_KEY: ${{ secrets.HUAWEI_SSH_KEY }}
           HUAWEI_PORT: ${{ secrets.HUAWEI_PORT }}
         run: |
           set -euo pipefail
           test -n "$HUAWEI_HOST" || { echo "::error::Missing HUAWEI_HOST"; exit 1; }
-          test -n "$HUAWEI_USER" || { echo "::error::Missing HUAWEI_USER"; exit 1; }
           test -n "$HUAWEI_SSH_KEY" || { echo "::error::Missing HUAWEI_SSH_KEY"; exit 1; }
           echo "Secrets are present."
 
@@ -28,27 +31,25 @@ jobs:
         shell: bash
         env:
           HUAWEI_HOST: ${{ secrets.HUAWEI_HOST }}
-          HUAWEI_USER: ${{ secrets.HUAWEI_USER }}
           HUAWEI_SSH_KEY: ${{ secrets.HUAWEI_SSH_KEY }}
           HUAWEI_PORT: ${{ secrets.HUAWEI_PORT }}
         run: |
           set -euo pipefail
           install -d -m 700 ~/.ssh
-          printf '%s\n' "$HUAWEI_SSH_KEY" > ~/.ssh/kaoqin_deploy
+          printf '%s\\n' "$HUAWEI_SSH_KEY" > ~/.ssh/kaoqin_deploy
           chmod 600 ~/.ssh/kaoqin_deploy
           PORT="${HUAWEI_PORT:-22}"
           ssh-keyscan -p "$PORT" -H "$HUAWEI_HOST" >> ~/.ssh/known_hosts 2>/dev/null
           echo "SSH_KEY=$HOME/.ssh/kaoqin_deploy" >> "$GITHUB_ENV"
           echo "SSH_PORT=$PORT" >> "$GITHUB_ENV"
 
-      - name: Verify SSH login and inspect service (read-only)
+      - name: Verify root SSH login and inspect service (read-only)
         shell: bash
         env:
           HUAWEI_HOST: ${{ secrets.HUAWEI_HOST }}
-          HUAWEI_USER: ${{ secrets.HUAWEI_USER }}
         run: |
           set -euo pipefail
-          ssh -i "$SSH_KEY" -p "$SSH_PORT" -o BatchMode=yes -o StrictHostKeyChecking=yes "$HUAWEI_USER@$HUAWEI_HOST" '
+          ssh -i "$SSH_KEY" -p "$SSH_PORT" -o BatchMode=yes -o StrictHostKeyChecking=yes "root@$HUAWEI_HOST" '
             echo "SSH connection successful"
             id
             systemctl is-active kaoqin-cloud
