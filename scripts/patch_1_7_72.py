@@ -68,7 +68,7 @@ function showGlobalPaymentDetail71(id){
 # Replace the history renderer to split deleted-person records into their own section,
 # shrink typography by about two points, and use red unread indicators.
 a = s.find("function renderGlobalEventHistory(){")
-b = s.find("\nfunction showHistoryPaymentDetail", a)
+b = s.find("\nfunction showGlobalPaymentDetail71", a)
 if a < 0 or b < 0:
     # 1.7.71 script ends the renderer immediately before the legacy payment detail function.
     b = s.find("\nfunction showGlobalPaymentDetail71", a)
@@ -99,6 +99,11 @@ function renderGlobalEventHistory(){
 }
 """
 s = s[:a] + renderer + s[b:]
+if "PAYROLL_HISTORY_SYNC_172" not in s:
+    marker = "function showGlobalPaymentDetail71(id)"
+    if marker not in s:
+        raise SystemExit("1.7.71 payroll detail handler missing after renderer replacement")
+    s = s.replace(marker, sync + "\n" + marker, 1)
 
 css = r"""<style id="history-event-feed-172">
 #history .history-event-summary>b{font-size:16px}
