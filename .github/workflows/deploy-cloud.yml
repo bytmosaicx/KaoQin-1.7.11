@@ -41,7 +41,15 @@ jobs:
           set -euo pipefail
           install -d -m 700 ~/.ssh
           if [[ -n "$HUAWEI_SSH_KEY_B64" ]]; then
-            printf '%s' "$HUAWEI_SSH_KEY_B64" | base64 --decode > ~/.ssh/kaoqin_deploy
+            KEY_B64="$(printf '%s' "$HUAWEI_SSH_KEY_B64" | tr -d '[:space:]')"
+            if [[ ! "$KEY_B64" =~ ^[A-Za-z0-9+/]*={0,2}$ ]]; then
+              echo "::error::HUAWEI_SSH_KEY_B64 contains characters outside the Base64 alphabet. Re-copy the single-line output only."
+              exit 1
+            fi
+            if ! printf '%s' "$KEY_B64" | base64 --decode > ~/.ssh/kaoqin_deploy 2>/dev/null; then
+              echo "::error::HUAWEI_SSH_KEY_B64 is not valid Base64. Re-copy the output of base64 -w 0 /root/.ssh/kaoqin_deploy."
+              exit 1
+            fi
           else
             printf '%s\n' "$HUAWEI_SSH_KEY" | tr -d '\r' > ~/.ssh/kaoqin_deploy
           fi
