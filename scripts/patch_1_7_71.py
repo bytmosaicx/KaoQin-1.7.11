@@ -29,7 +29,7 @@ css="""<style id="history-event-feed-171">
 </style>"""
 if 'history-event-feed-171' not in s:s=s.replace('</head>',css+'\n</head>',1)
 h.write_text(s,encoding='utf-8')
-g=g.read_text(encoding='utf-8');g,c1=re.subn(r'versionCode\\s*=?\\s*80','versionCode 81',g,count=1);g,c2=re.subn(r"versionName\\s+['\\\"]1\\.7\\.70['\\\"]","versionName '1.7.71'",g,count=1)
+g=g.read_text(encoding='utf-8');g,c1=re.subn(r'versionCode\s*=?\s*80','versionCode 81',g,count=1);g,c2=re.subn(r"versionName\s+['\"]1\.7\.70['\"]","versionName '1.7.71'",g,count=1)
 if c1!=1 or c2!=1:raise SystemExit('expected 1.7.70/versionCode 80 from prior patch chain')
 g=g.replace("versionName '1.7.71'","versionName '1.7.71'");(p/'app/build.gradle').write_text(g,encoding='utf-8')
 print('Applied 1.7.71 event history patch')
