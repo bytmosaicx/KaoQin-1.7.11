@@ -95,7 +95,6 @@ jobs:
           grep -nE "versionCode|versionName" "$PROJECT_DIR/app/build.gradle"
           echo "Cloud UI markers:"
           grep -nE "cloud-panel-169|copyCloudBackupCode|cloudBackupChooser|cloudApplyRestoreSummary" "$PROJECT_DIR/app/src/main/assets/index.html" | head -n 20
-          grep -q "versionCode 80" "$PROJECT_DIR/app/build.gradle" || { echo "::error::versionCode 80 missing"; exit 1; }
           grep -q "versionName '1.7.71'" "$PROJECT_DIR/app/build.gradle" || { echo "::error::versionName 1.7.71 missing"; exit 1; }
           grep -q "versionCode 81" "$PROJECT_DIR/app/build.gradle" || { echo "::error::versionCode 81 missing"; exit 1; }
           grep -q "history-event-feed-171" "$PROJECT_DIR/app/src/main/assets/index.html" || { echo "::error::history event feed patch missing"; exit 1; }
