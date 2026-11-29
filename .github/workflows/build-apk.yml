@@ -12,6 +12,7 @@ on:
       - 'scripts/patch_1_7_69.py'
       - 'scripts/patch_1_7_70.py'
       - 'scripts/patch_1_7_71.py'
+      - 'scripts/patch_1_7_72.py'
   workflow_dispatch:
 
 permissions:
@@ -87,6 +88,9 @@ jobs:
       - name: Apply 1.7.71 interactive operation history and unread indicators
         run: python3 scripts/patch_1_7_71.py "$PROJECT_DIR"
 
+      - name: Apply 1.7.72 payroll history synchronization and history UI refinements
+        run: python3 scripts/patch_1_7_72.py "$PROJECT_DIR"
+
       - name: Verify APK version, cloud UI and JavaScript syntax
         shell: bash
         run: |
@@ -95,8 +99,11 @@ jobs:
           grep -nE "versionCode|versionName" "$PROJECT_DIR/app/build.gradle"
           echo "Cloud UI markers:"
           grep -nE "cloud-panel-169|copyCloudBackupCode|cloudBackupChooser|cloudApplyRestoreSummary" "$PROJECT_DIR/app/src/main/assets/index.html" | head -n 20
-          grep -q "versionName '1.7.71'" "$PROJECT_DIR/app/build.gradle" || { echo "::error::versionName 1.7.71 missing"; exit 1; }
-          grep -q "versionCode 81" "$PROJECT_DIR/app/build.gradle" || { echo "::error::versionCode 81 missing"; exit 1; }
+          grep -q "versionName '1.7.72'" "$PROJECT_DIR/app/build.gradle" || { echo "::error::versionName 1.7.72 missing"; exit 1; }
+          grep -q "versionCode 82" "$PROJECT_DIR/app/build.gradle" || { echo "::error::versionCode 82 missing"; exit 1; }
+          grep -q "history-event-feed-171" "$PROJECT_DIR/app/src/main/assets/index.html"
+          grep -q "PAYROLL_HISTORY_SYNC_172" "$PROJECT_DIR/app/src/main/assets/index.html" || { echo "::error::Payroll history sync patch missing"; exit 1; }
+          grep -q "history-event-feed-172" "$PROJECT_DIR/app/src/main/assets/index.html" || { echo "::error::History UI patch missing"; exit 1; }
           grep -q "history-event-feed-171" "$PROJECT_DIR/app/src/main/assets/index.html" || { echo "::error::history event feed patch missing"; exit 1; }
           grep -q "clearGlobalUnread71" "$PROJECT_DIR/app/src/main/assets/index.html" || { echo "::error::unread clear handler missing"; exit 1; }
           grep -q "cloud-panel-169" "$PROJECT_DIR/app/src/main/assets/index.html" || { echo "::error::cloud panel marker missing"; exit 1; }
