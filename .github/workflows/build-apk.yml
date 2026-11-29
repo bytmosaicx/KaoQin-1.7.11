@@ -8,6 +8,7 @@ on:
       - '.github/workflows/build-apk.yml'
       - 'scripts/patch_1_7_59.py'
       - 'scripts/patch_1_7_67.py'
+      - 'scripts/patch_1_7_68.py'
   workflow_dispatch:
 
 permissions:
@@ -71,6 +72,18 @@ jobs:
       - name: Apply 1.7.67 cross-phone recovery code flow
         run: python3 scripts/patch_1_7_67.py "$PROJECT_DIR"
 
+      - name: Apply 1.7.68 cloud archive UI redesign
+        run: python3 scripts/patch_1_7_68.py "$PROJECT_DIR"
+
+      - name: Verify APK version and cloud UI source
+        shell: bash
+        run: |
+          set -euo pipefail
+          grep -q "versionCode 78" "$PROJECT_DIR/app/build.gradle"
+          grep -q "versionName '1.7.68'" "$PROJECT_DIR/app/build.gradle"
+          grep -q "cloud-panel-168" "$PROJECT_DIR/app/src/main/assets/index.html"
+          grep -q "toggleCloudCodeVisibility" "$PROJECT_DIR/app/src/main/assets/index.html"
+
       - name: Decode and verify signing key
         shell: bash
         env:
@@ -132,6 +145,6 @@ jobs:
       - name: Upload signed APK
         uses: actions/upload-artifact@v4
         with:
-          name: KaoQin-1.7.67-release-apk
+          name: KaoQin-1.7.68-release-apk
           path: '**/build/outputs/apk/release/*.apk'
           if-no-files-found: error
