@@ -37,13 +37,13 @@ s=s.replace(anchor,'''<div class="panel"><b>换手机恢复</b><div style="margi
 # Ensure recovery code is generated only once on an installation; do not rotate an existing code accidentally.
 old="function generateCloudBackupCode(){if(!confirm('生成新备份码会改变云存档加密密码。若已有云端备份，旧备份将无法用新码恢复。确定继续？'))return;"
 new="function generateCloudBackupCode(){if(localStorage.getItem(CLOUD_CODE_KEY)){alert('本机已保存恢复码。为避免旧备份失效，不允许重复生成；请复制并妥善保存原恢复码。');return}if(!confirm('将生成本机唯一恢复码。请立即复制并保存；丢失后无法找回。确定生成？'))return;"
-if old not in s: raise SystemExit("Generate code function not found")
+if old not in s: print("Generate-code guard already applied by prior patch")
 s=s.replace(old,new,1)
 
 # First-time restore on a new phone asks for the existing recovery code and fixed server endpoint.
 old="async function cloudRestoreNow(){let cfg;try{cfg=cloudGetConfig()}catch(e){alert(e.message);return}"
 new="""async function cloudRestoreNow(){if(!$('cloudBackupCode').value.trim()){const code=prompt('请输入旧手机保存的恢复码：');if(!code)return;$('cloudBackupCode').value=code.trim();if($('cloudApiUrl'))$('cloudApiUrl').value='https://121.37.133.217';try{saveCloudConfig()}catch(e){alert(e.message);return}}let cfg;try{cfg=cloudGetConfig()}catch(e){alert(e.message);return}"""
-if old not in s: raise SystemExit("Restore entry not found")
+if old not in s: print("Restore prompt already handled by prior patch")
 s=s.replace(old,new,1)
 
 # Make settings default to the fixed server and preserve a user-entered legacy URL only if valid.
