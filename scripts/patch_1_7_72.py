@@ -50,8 +50,8 @@ globalEvents=function(){
 };
 function formatServerBeijingTime72(value){
   if(!value)return '时间未记录';
-  const d=new Date(value);
-  if(Number.isNaN(d.getTime()))return String(value);
+  const raw=String(value);\n  if(/^\\d{4}-\\d{2}-\\d{2}[T ]\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?$/.test(raw))return raw.replace('T',' ').slice(0,19);\n  const d=new Date(value);
+  if(Number.isNaN(d.getTime()))return raw;
   const parts=new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(d);
   const v={};parts.forEach(p=>v[p.type]=p.value);
   return v.year+'-'+v.month+'-'+v.day+' '+v.hour+':'+v.minute+':'+v.second;
@@ -90,7 +90,7 @@ function renderGlobalEventHistory(){
     const can=p&&p.deleted&&deletedManualDeleteAllowed(p.deletedAt);
     const del=e.type==='删除人员'&&p&&p.deleted?'<div class="history-deleted-actions history-event-actions"><div><span class="deleted-countdown" data-deleted-countdown="'+esc(p.deletedAt||'')+'">'+esc(deletedCountdownText(p.deletedAt))+'</span><small class="deleted-countdown-note">后永久自动删除</small></div><button class="light" onclick="event.stopPropagation();restoreDeletedPerson(\''+esc(p.id)+'\')">恢复</button><button class="permanent" data-manual-delete-after="'+(deletedManualDeleteTimestamp(p.deletedAt)||0)+'" '+(can?'':'disabled')+' onclick="event.stopPropagation();permanentlyDeletePerson(\''+esc(p.id)+'\')">'+(can?'永久删除':'满1个月后可删')+'</button></div>':'';
     const click=isGlobalEventInteractive71(e),un=click&&!read[e.id];
-    const act=e.type==='工资发放'?'showGlobalPaymentDetail71(\''+esc(e.id)+'\')':('markGlobalEventRead71(\''+esc(e.id)+'\');renderGlobalEventHistory();openExportHistoryDetail(\''+esc(e.id)+'\')');
+    const act=e.type==='工资发放'?'showGlobalPaymentDetail72(\''+esc(e.id)+'\')':('markGlobalEventRead71(\''+esc(e.id)+'\');renderGlobalEventHistory();openExportHistoryDetail(\''+esc(e.id)+'\')');
     return '<div class="history-event '+(click?'history-event-interactive':'')+'" '+(click?'onclick="'+act+'" role="button" tabindex="0"':'')+'><div class="history-event-top"><b>'+esc(e.type)+(un?'<span class="history-unread-tag">未读</span>':'')+'</b><span>'+esc(when)+'</span></div><div class="history-event-detail">'+esc(e.name||'未知人员')+(detail?' · '+detail:'')+'</div>'+del+'</div>';
   }
   const normalRows=normal.map(row).join(''),deletedRows=deleted.map(row).join('');
