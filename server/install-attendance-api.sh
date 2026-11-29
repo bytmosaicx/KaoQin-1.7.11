@@ -297,9 +297,12 @@ class Handler(BaseHTTPRequestHandler):
                 ip = self.client_address[0]
                 stamp = now()
                 with LOCK, connect() as c:
-                    attempts = c.execute("SELECT COUNT(*) FROM recovery_attempts WHERE ip=? AND attempted_at > datetime('now','-15 minutes')", (ip,)).fetchone()[0]
+                    # Parse ISO timestamps numerically; lexical comparison against SQLite datetime text is unsafe.
+                    c.execute("DELETE FROM recovery_attempts WHERE julianday(attempted_at) <= julianday('now','-15 minutes')")
+                    attempts = c.execute("SELECT COUNT(*) FROM recovery_attempts WHERE ip=? AND julianday(attempted_at) > julianday('now','-15 minutes')", (ip,)).fetchone()[0]
                     if attempts >= 12:
-                        return self.send_json(429, {"success":False,"error":"RATE_LIMIT","message":"尝试次数过多，请 15 分钟后再试"})
+                        c.commit()
+                        return self.send_json(429, {"success":False,"error":"RATE_LIMIT","message":"验证次数较多，请稍后重试","retryAfterSeconds":900})
                     c.execute("INSERT INTO recovery_attempts(ip,attempted_at) VALUES(?,?)", (ip,stamp))
                     row = c.execute("SELECT code_hash FROM recovery_accounts WHERE code_hash=?", (rh,)).fetchone()
                     if row:
