@@ -27,7 +27,7 @@ if 'deleted-retention-modal-177' not in s or 'showDeletedRetentionDetail' not in
 
 gt=g.read_text(encoding='utf-8')
 gt,a=re.subn(r'versionCode\s+87','versionCode 88',gt,count=1)
-gt,b=re.subn(r"versionName\s+['\\"]1\\.7\\.77['\\"]","versionName '1.7.78'",gt,count=1)
+gt=gt.replace("versionName '1.7.77'","versionName '1.7.78'"); b=1 if "versionName '1.7.78'" in gt else 0
 if a!=1 or b!=1: raise SystemExit('1.7.78: expected 1.7.77 / versionCode 87 base')
 g.write_text(gt,encoding='utf-8'); h.write_text(s,encoding='utf-8')
 print('1.7.78 removed all manual-delete controls and one-month rules')
