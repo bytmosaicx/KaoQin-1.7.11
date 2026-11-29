@@ -71,7 +71,7 @@ function showGlobalPaymentDetail72(id){
 # Replace the history renderer to split deleted-person records into their own section,
 # shrink typography by about two points, and use red unread indicators.
 a = s.find("function renderGlobalEventHistory(){")
-b = s.find("\nfunction showGlobalPaymentDetail71", a)
+b = s.find("function showHistoryPaymentDetail", a)
 if a < 0 or b < 0:
     # 1.7.71 script ends the renderer immediately before the legacy payment detail function.
     b = s.find("\nfunction showGlobalPaymentDetail71", a)
