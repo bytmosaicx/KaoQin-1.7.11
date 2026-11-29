@@ -285,3 +285,5 @@ if c != 1 or n != 1:
     raise SystemExit("1.7.66 version bump failed")
 gradle.write_text(g, encoding="utf-8")
 print("Applied 1.7.66 restore reload and version bump")
+
+# Rebuild trigger: verify the current 1.7.66 release APK from the maintained patch pipeline.
