@@ -54,8 +54,8 @@ s=s.replace("function cloudConfigLoad(){if($('cloudApiUrl'))$('cloudApiUrl').val
 s=re.sub(r"考勤助手 · 版本 1\\.7\\.\\d+","考勤助手 · 版本 1.7.67",s,count=1)
 html.write_text(s,encoding="utf-8")
 g=gradle.read_text(encoding="utf-8")
-g,c=re.subn(r"versionCode\s+\d+","versionCode 77",g,count=1)
-g,n=re.subn(r"versionName\s+['"][^'"]+['"]","versionName '1.7.67'",g,count=1)
+g=g.replace("versionCode 68","versionCode 77",1); c=1
+g=g.replace("versionName '1.7.58'","versionName '1.7.67'",1); n=1
 if c!=1 or n!=1: raise SystemExit("Gradle version metadata patch failed")
 gradle.write_text(g,encoding="utf-8")
 print("KaoQin 1.7.67 recovery-code UI and Huawei API compatibility applied")
