@@ -82,7 +82,7 @@ public class MainActivity extends Activity {
     void buildQuickActions(){
         LinearLayout card=card();LinearLayout row=new LinearLayout(this);row.setGravity(Gravity.CENTER);
         String[] names={"资源监控","云端备份","网络流量","到期信息","异常记录"};String[] icons={"▤","☁","⇅","▣","♧"};int[] colors={0xff1677f2,0xff8855d8,0xff10a878,0xffe89a25,0xffd84d5a};
-        for(int i=0;i<names.length;i++){final int target=i;LinearLayout item=new LinearLayout(this);item.setOrientation(LinearLayout.VERTICAL);item.setGravity(Gravity.CENTER);TextView ic=text(icons[i],22,colors[i],true);ic.setGravity(Gravity.CENTER);ic.setBackground(round(0xffedf4ff,30));item.addView(ic,new LinearLayout.LayoutParams(dp(44),dp(44)));TextView label=text(names[i],10,INK,true);label.setGravity(Gravity.CENTER);LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.topMargin=dp(6);item.addView(label,lp);row.addView(item,new LinearLayout.LayoutParams(0,-2,1));item.setOnClickListener(v->goSection(target));}
+        for(int i=0;i<names.length;i++){final int target=i;LinearLayout item=new LinearLayout(this);item.setOrientation(LinearLayout.VERTICAL);item.setGravity(Gravity.CENTER);TextView ic=text(icons[i],22,colors[i],true);ic.setGravity(Gravity.CENTER);ic.setBackground(round(0xffedf4ff,30));item.addView(ic,new LinearLayout.LayoutParams(dp(44),dp(44)));TextView label=text(names[i],10,INK,true);label.setGravity(Gravity.CENTER);LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.topMargin=dp(6);item.addView(label,lp);row.addView(item,new LinearLayout.LayoutParams(0,-2,1));item.setClickable(true);item.setFocusable(true);item.setOnClickListener(v->goSection(target));}
         card.addView(row);content.addView(card,sectionMargin());
     }
 
@@ -152,7 +152,7 @@ public class MainActivity extends Activity {
         root.addView(nav,new LinearLayout.LayoutParams(-1,-2));
     }
 
-    void goSection(int i){View target;switch(i){case 0:target=cpuValue;break;case 1:target=backupText;break;case 2:target=trafficText;break;case 3:target=expiryText;break;default:target=eventText;break;}scroll.post(()->scroll.smoothScrollTo(0,Math.max(0,target.getTop()-dp(90))));}
+    void goSection(int i){View target;switch(i){case 0:target=cpuValue;break;case 1:target=backupText;break;case 2:target=trafficText;break;case 3:target=expiryText;break;default:target=eventText;break;}final View section=target;scroll.post(()->{int[] scrollPos=new int[2];int[] targetPos=new int[2];scroll.getLocationOnScreen(scrollPos);section.getLocationOnScreen(targetPos);int y=scroll.getScrollY()+targetPos[1]-scrollPos[1]-dp(90);scroll.smoothScrollTo(0,Math.max(0,y));});}
     void refreshAll(boolean manual){if(manual)updateTime.setText("正在刷新全部数据…");checkNow();loadResources();loadTraffic();loadBackups();showEvents();}
     void checkNow(){new Thread(()->{String result;int code=-1;try{HttpURLConnection c=(HttpURLConnection)new URL("https://121.37.133.217/health").openConnection();c.setConnectTimeout(8000);c.setReadTimeout(8000);code=c.getResponseCode();result=code==200?"服务运行正常":"HTTP "+code;c.disconnect();}catch(Exception e){result="连接失败："+e.getClass().getSimpleName();}
         final String r=result;final int h=code;runOnUiThread(()->{serverState.setText((h==200?"●  ":"●  ")+r);serverState.setTextColor(h==200?0xff75e2b2:0xffff9b9b);updateTime.setText("最近更新："+new SimpleDateFormat("MM-dd HH:mm:ss",Locale.getDefault()).format(new Date()));});}).start();}
