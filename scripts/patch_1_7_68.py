@@ -18,7 +18,7 @@ if s.find(start_token, start + 1) >= 0:
 panel = """<div class="panel cloud-panel-168">
   <div class="cloud-head"><div><b>云存档</b><p class="muted">将本机考勤数据加密备份至华为云，更换手机后可使用原恢复码找回数据。</p></div><span class="cloud-secure-tag">加密存储</span></div>
   <div class="field"><label for="cloudApiUrl">云服务器地址</label><input id="cloudApiUrl" type="url" value="https://121.37.133.217" placeholder="https://121.37.133.217" autocomplete="url"></div>
-  <div class="cloud-recovery-card">
+  <div class="cloud-recovery-card" id="cloudRecovery">
     <div class="cloud-recovery-title"><b>恢复码</b><span>换手机时必须使用原恢复码</span></div>
     <div class="cloud-code-row"><input id="cloudBackupCode" type="password" autocomplete="off" placeholder="输入或粘贴原恢复码"><button type="button" class="light cloud-mini-btn" onclick="toggleCloudCodeVisibility()" id="cloudCodeVisibilityBtn">显示</button><button type="button" class="light cloud-mini-btn" onclick="copyCloudBackupCode()">复制</button></div>
     <div class="cloud-code-hint">恢复码用于加密和解密云端数据。请妥善保存；丢失后无法找回，切勿在原手机重新生成。</div>
@@ -90,9 +90,9 @@ s=s.replace("appVersion:'1.7.67'","appVersion:'1.7.68'")
 html.write_text(s, encoding="utf-8")
 
 g=gradle.read_text(encoding="utf-8")
-if not re.search(r"versionCode\\s+78",g) or not re.search(r"versionName\\s+['\\\"]1\\.7\\.68['\\\"]",g):
-    g=re.sub(r"versionCode\\s+\\d+","versionCode 78",g,count=1)
-    g=re.sub(r"versionName\\s+['\\\"][^'\\\"]+['\\\"]","versionName '1.7.68'",g,count=1)
+if not re.search(r"versionCode\s+78",g) or not re.search(r"versionName\s+['\\\"]1\\.7\\.68['\\\"]",g):
+    g=re.sub(r"versionCode\s+\d+","versionCode 78",g,count=1)
+    g=re.sub(r"versionName\s+['\\\"][^'\\\"]+['\\\"]","versionName '1.7.68'",g,count=1)
 if "versionCode 78" not in g or "versionName '1.7.68'" not in g:
     raise SystemExit("1.7.68 UI patch: failed to set Android version metadata")
 gradle.write_text(g, encoding="utf-8")
