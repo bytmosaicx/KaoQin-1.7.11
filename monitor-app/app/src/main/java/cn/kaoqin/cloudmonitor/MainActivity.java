@@ -35,7 +35,7 @@ public class MainActivity extends Activity {
     TextView cpuValue, memValue, diskValue, billingValue;
     ProgressBar cpuBar, memBar, diskBar;
     final android.os.Handler handler=new android.os.Handler(android.os.Looper.getMainLooper());
-    final Runnable autoRefresh=()->{ if(!isFinishing()){ refreshAll(false); handler.postDelayed(autoRefresh,60000); } };
+    final Runnable autoRefresh=new Runnable(){ public void run(){ if(!isFinishing()){ refreshAll(false); handler.postDelayed(this,60000); } } };
 
     @Override public void onCreate(Bundle state){
         super.onCreate(state); createChannel();
@@ -165,7 +165,7 @@ public class MainActivity extends Activity {
     void loadBackups(){new Thread(()->{String result;try{JSONObject data=new JSONObject(request("/monitor/backups"));if(!data.optBoolean("success"))throw new Exception("读取失败");JSONArray arr=data.optJSONArray("backups");StringBuilder b=new StringBuilder("共 "+data.optInt("total",arr==null?0:arr.length())+" 条备份记录");if(arr==null||arr.length()==0)b.append("\n暂无云端备份");else for(int i=0;i<Math.min(arr.length(),5);i++){JSONObject it=arr.getJSONObject(i);b.append("\n\n✓  ").append(it.optString("name","未命名备份")).append("\n    ").append(formatDate(it.optString("createdAt","时间未知")));}result=b.toString();}catch(Exception e){result="备份列表暂不可用："+e.getMessage();}
         final String r=result;runOnUiThread(()->backupText.setText(r));}).start();}
 
-    String formatDate(String s){try{java.time.OffsetDateTime d=java.time.OffsetDateTime.parse(s);return d.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));}catch(Exception e){return s.replace("T"," ").replace("+08:00","");}}
+    String formatDate(String s){try{java.text.SimpleDateFormat in=new java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssXXX",Locale.getDefault());java.util.Date d=in.parse(s);return new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss",Locale.getDefault()).format(d);}catch(Exception e){return s.replace("T"," ").replace("+08:00","");}}
     String formatBytes(long n){if(n<1024)return n+" B";double v=n/1024.0;String[] u={"KB","MB","GB","TB"};int i=0;while(v>=1024&&i<u.length-1){v/=1024;i++;}return String.format(Locale.getDefault(),"%.1f %s",v,u[i]);}
     void chooseExpiry(){Calendar c=Calendar.getInstance();long saved=getPreferences(0).getLong("expiry_date",0);if(saved>0)c.setTimeInMillis(saved);DatePickerDialog d=new DatePickerDialog(this,(v,y,m,day)->{Calendar x=Calendar.getInstance();x.set(y,m,day,23,59,0);getPreferences(0).edit().putLong("expiry_date",x.getTimeInMillis()).apply();updateExpiry();},c.get(Calendar.YEAR),c.get(Calendar.MONTH),c.get(Calendar.DAY_OF_MONTH));d.setTitle("设置云服务器到期日期");d.show();}
     void updateExpiry(){long t=getPreferences(0).getLong("expiry_date",0);if(t==0){expiryText.setText("尚未设置服务器到期日期");return;}long days=(t-System.currentTimeMillis())/86400000L;String date=new SimpleDateFormat("yyyy-MM-dd",Locale.getDefault()).format(new Date(t));expiryText.setText(days>=0?"到期日期  "+date+"\n剩余 "+days+" 天":"到期日期  "+date+"\n已过期 "+(-days)+" 天");}
