@@ -32,7 +32,7 @@ public class MainActivity extends Activity {
     LinearLayout root, content, nav;
     ScrollView scroll;
     TextView serverState, updateTime, resourceText, trafficText, backupText, eventText, expiryText;
-    TextView cpuValue, memValue, diskValue, billingValue;
+    TextView cpuValue, memValue, diskValue, billingValue, downloadSpeed, uploadSpeed;
     ProgressBar cpuBar, memBar, diskBar;
     final android.os.Handler handler=new android.os.Handler(android.os.Looper.getMainLooper());
     final Runnable autoRefresh=new Runnable(){ public void run(){ if(!isFinishing()){ refreshAll(false); handler.postDelayed(this,60000); } } };
@@ -120,7 +120,7 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(-1,-2);bp.topMargin=dp(12);box.addView(bill,bp);
         content.addView(box,sectionMargin());
     }
-    LinearLayout speedTile(String label,String value,int color){LinearLayout c=new LinearLayout(this);c.setOrientation(LinearLayout.VERTICAL);c.setGravity(Gravity.CENTER);TextView v=text(value,20,color,true);c.addView(v);TextView l=text(label,10,MUTED,false);c.addView(l);return c;}
+    LinearLayout speedTile(String label,String value,int color){LinearLayout c=new LinearLayout(this);c.setOrientation(LinearLayout.VERTICAL);c.setGravity(Gravity.CENTER);TextView v=text(value,20,color,true);if(label.contains("下载"))downloadSpeed=v;else if(label.contains("上传"))uploadSpeed=v;c.addView(v);TextView l=text(label,10,MUTED,false);c.addView(l);return c;}
 
     void buildBackups(){
         LinearLayout box=card();sectionTitle(box,"云端备份","CLOUD BACKUPS");
@@ -161,7 +161,7 @@ public class MainActivity extends Activity {
     void loadResources(){new Thread(()->{String result;JSONObject data=null;try{data=new JSONObject(request("/monitor/resources"));if(!data.optBoolean("success"))throw new Exception(data.optString("error","读取失败"));JSONObject m=data.getJSONObject("memory"),d=data.getJSONObject("disk");long up=data.optLong("uptimeSeconds",0);result="内存 "+formatBytes(m.optLong("usedBytes"))+" / "+formatBytes(m.optLong("totalBytes"))+"   ·   磁盘剩余 "+formatBytes(d.optLong("freeBytes"))+"\n服务器运行 "+(up/86400)+" 天 "+((up%86400)/3600)+" 小时";}catch(Exception e){result="资源数据暂不可用："+e.getMessage();}
         final String r=result;final JSONObject x=data;runOnUiThread(()->{resourceText.setText(r);if(x!=null){try{JSONObject m=x.getJSONObject("memory"),d=x.getJSONObject("disk");int cpu=(int)Math.round(x.optDouble("cpuPercent",0)),mp=(int)Math.round(m.optDouble("usedPercent",0)),dp=(int)Math.round(d.optDouble("usedPercent",0));cpuValue.setText(cpu+"%");memValue.setText(mp+"%");diskValue.setText(dp+"%");cpuBar.setProgress(cpu);memBar.setProgress(mp);diskBar.setProgress(dp);}catch(Exception ignored){}}});}).start();}
     void loadTraffic(){new Thread(()->{String result;JSONObject data=null;try{data=new JSONObject(request("/monitor/traffic"));if(!data.optBoolean("success"))throw new Exception("读取失败");JSONObject bill=data.optJSONObject("billing");result="今日  ↓ "+formatBytes(data.optLong("dayRxBytesObserved"))+"    ↑ "+formatBytes(data.optLong("dayTxBytesObserved"))+"\n本月  ↓ "+formatBytes(data.optLong("monthRxBytesObserved"))+"    ↑ "+formatBytes(data.optLong("monthTxBytesObserved"))+"\n网卡累计  ↓ "+formatBytes(data.optLong("interfaceRxBytesSinceBoot"))+"    ↑ "+formatBytes(data.optLong("interfaceTxBytesSinceBoot"))+"\n\n华为云账单："+(bill!=null&&bill.optBoolean("available")?"已连接":bill==null?"暂不可用":bill.optString("message","尚未配置授权"));}catch(Exception e){result="流量数据暂不可用："+e.getMessage();}
-        final String r=result;final JSONObject x=data;runOnUiThread(()->{trafficText.setText(r);if(x!=null){trafficText.setText("下载速度  "+formatBytes((long)x.optDouble("rxBytesPerSecond",0))+"/秒     上传速度  "+formatBytes((long)x.optDouble("txBytesPerSecond",0))+"/秒\n"+r);JSONObject b=x.optJSONObject("billing");billingValue.setText(b!=null&&b.optBoolean("available")?b.toString():b==null?"账单数据暂不可用":b.optString("message","尚未配置华为云账单 API 授权"));}});}).start();}
+        final String r=result;final JSONObject x=data;runOnUiThread(()->{trafficText.setText(r);if(x!=null){if(downloadSpeed!=null)downloadSpeed.setText(formatBytes((long)x.optDouble("rxBytesPerSecond",0))+"/秒");if(uploadSpeed!=null)uploadSpeed.setText(formatBytes((long)x.optDouble("txBytesPerSecond",0))+"/秒");JSONObject b=x.optJSONObject("billing");billingValue.setText(b!=null&&b.optBoolean("available")?b.toString():b==null?"账单数据暂不可用":b.optString("message","尚未配置华为云账单 API 授权"));}else{if(downloadSpeed!=null)downloadSpeed.setText("--");if(uploadSpeed!=null)uploadSpeed.setText("--");}});}).start();}
     void loadBackups(){new Thread(()->{String result;try{JSONObject data=new JSONObject(request("/monitor/backups"));if(!data.optBoolean("success"))throw new Exception("读取失败");JSONArray arr=data.optJSONArray("backups");StringBuilder b=new StringBuilder("共 "+data.optInt("total",arr==null?0:arr.length())+" 条备份记录");if(arr==null||arr.length()==0)b.append("\n暂无云端备份");else for(int i=0;i<Math.min(arr.length(),5);i++){JSONObject it=arr.getJSONObject(i);b.append("\n\n✓  ").append(it.optString("name","未命名备份")).append("\n    ").append(formatDate(it.optString("createdAt","时间未知")));}result=b.toString();}catch(Exception e){result="备份列表暂不可用："+e.getMessage();}
         final String r=result;runOnUiThread(()->backupText.setText(r));}).start();}
 
