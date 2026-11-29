@@ -42,6 +42,8 @@ def connect():
 
 def init_db():
     with LOCK, connect() as c:
+        c.execute("""CREATE TABLE IF NOT EXISTS user_events (id INTEGER PRIMARY KEY AUTOINCREMENT, event_type TEXT NOT NULL, user_ref TEXT NOT NULL DEFAULT '', phone_masked TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT '', detail TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL)""")
+        c.execute("CREATE INDEX IF NOT EXISTS idx_user_events_created ON user_events(id DESC)")
         c.execute("""CREATE TABLE IF NOT EXISTS backup_history (
           id INTEGER PRIMARY KEY AUTOINCREMENT,
           code_hash TEXT NOT NULL,
@@ -242,6 +244,21 @@ class Handler(BaseHTTPRequestHandler):
             items.sort(key=lambda x: x["createdAt"], reverse=True)
             return self.send_json(200, {"success": True, "total": int(total) + len(legacy_rows),
                 "backups": items[:100], "serverTime": now()})
+        if path == "/monitor/users":
+            expected = "kqm_7c91e5a2b8d34f60_monitor_readonly_2026"
+            supplied = self.headers.get("X-Monitor-Token", "")
+            if not __import__("hmac").compare_digest(supplied, expected):
+                return self.send_json(401, {"success": False, "error": "UNAUTHORIZED"})
+            with LOCK, connect() as c:
+                total = c.execute("SELECT COUNT(DISTINCT user_ref) AS n FROM user_events WHERE event_type='register' AND user_ref!=''").fetchone()["n"]
+                bound = c.execute("SELECT COUNT(DISTINCT user_ref) AS n FROM user_events WHERE event_type='phone_bound' AND status='success' AND user_ref!=''").fetchone()["n"]
+                today = datetime.now().astimezone().date().isoformat()
+                today_new = c.execute("SELECT COUNT(DISTINCT user_ref) AS n FROM user_events WHERE event_type='register' AND substr(created_at,1,10)=?", (today,)).fetchone()["n"]
+                restored = c.execute("SELECT COUNT(*) AS n FROM user_events WHERE event_type='restore' AND status='success' AND substr(created_at,1,10)=?", (today,)).fetchone()["n"]
+                rows = c.execute("SELECT event_type,user_ref,phone_masked,status,detail,created_at FROM user_events ORDER BY id DESC LIMIT 100").fetchall()
+            labels = {"register":"用户注册","phone_bound":"手机号绑定","phone_changed":"手机号更换","sms_sent":"短信发送","sms_verified":"短信验证","restore":"云端恢复","recovery_code_created":"恢复码生成","recovery_code_rotated":"恢复码轮换"}
+            items = [{"type":r["event_type"],"label":labels.get(r["event_type"],r["event_type"]),"userRef":r["user_ref"],"phone":r["phone_masked"],"status":r["status"],"detail":r["detail"],"createdAt":r["created_at"]} for r in rows]
+            return self.send_json(200, {"success":True,"registeredUsers":int(total),"boundUsers":int(bound),"todayRegistered":int(today_new),"todayRestores":int(restored),"events":items,"serverTime":now()})
         if self.path.rstrip("/") in ("", "/health"):
             return self.send_json(200, {"success": True, "service": "考勤助手云服务", "https": "由 Nginx 提供"})
         return self.send_json(404, {"success": False, "error": "NOT_FOUND"})
