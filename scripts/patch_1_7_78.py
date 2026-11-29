@@ -16,7 +16,7 @@ while True:
     sep=s.rfind('<div class="retention-sep"></div>',0,pos)
     if sep>=0 and pos-sep<100: pos=sep
     depth=0; finish=None
-    for m in re.finditer(r'</?div\\b[^>]*>',s[pos:]):
+    for m in re.finditer(r'</?div\b[^>]*>',s[pos:]):
         tag=m.group(0)
         depth += -1 if tag.startswith('</') else 1
         if depth==0: finish=pos+m.end(); break
