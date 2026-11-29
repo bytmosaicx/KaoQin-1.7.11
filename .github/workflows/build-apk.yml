@@ -14,6 +14,7 @@ on:
       - 'scripts/patch_1_7_71.py'
       - 'scripts/patch_1_7_72.py'
       - 'scripts/patch_1_7_73.py'
+      - 'scripts/patch_1_7_74.py'
   workflow_dispatch:
 
 permissions:
@@ -68,13 +69,15 @@ jobs:
           python3 scripts/patch_1_7_72.py "$PROJECT_DIR"
       - name: Apply 1.7.73 cloud cleanup and modal scrolling
         run: python3 scripts/patch_1_7_73.py "$PROJECT_DIR"
+      - name: Apply 1.7.74 independent history pagination
+        run: python3 scripts/patch_1_7_74.py "$PROJECT_DIR"
       - name: Verify version, features and JavaScript
         shell: bash
         run: |
           set -euo pipefail
-          grep -q "versionName '1.7.73'" "$PROJECT_DIR/app/build.gradle"
-          grep -q "versionCode 83" "$PROJECT_DIR/app/build.gradle"
-          grep -q 'history-fold-and-modal-scroll-173' "$PROJECT_DIR/app/src/main/assets/index.html"
+          grep -q "versionName '1.7.74'" "$PROJECT_DIR/app/build.gradle"
+          grep -q "versionCode 84" "$PROJECT_DIR/app/build.gradle"
+          grep -q 'history-independent-pages-174' "$PROJECT_DIR/app/src/main/assets/index.html"
           grep -q 'cloud-panel-clean-173' "$PROJECT_DIR/app/src/main/assets/index.html"
           python3 - "$PROJECT_DIR/app/src/main/assets/index.html" <<'PY'
           import re,sys
