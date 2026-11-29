@@ -51,7 +51,7 @@ globalEvents=function(){
 function formatServerBeijingTime72(value){
   if(!value)return '时间未记录';
   const raw=String(value);
-  if(/^\\d{4}-\\d{2}-\\d{2}[T ]\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?$/.test(raw))return raw.replace('T',' ').slice(0,19);
+  if(/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}(?:\.\d+)?$/.test(raw))return raw.replace('T',' ').slice(0,19);
   const d=new Date(value);
   if(Number.isNaN(d.getTime()))return raw;
   const parts=new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(d);
