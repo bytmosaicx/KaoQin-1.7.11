@@ -1,4 +1,4 @@
-name: Huawei Cloud deployment connection test
+name: Huawei Cloud deployment health check
 
 on:
   workflow_dispatch:
@@ -6,71 +6,32 @@ on:
     branches:
       - main
     paths:
-      - .github/workflows/deploy-cloud.yml
+      - 'server/install-attendance-api.sh'
+      - '.github/workflows/deploy-cloud.yml'
 
 permissions:
   contents: read
 
 jobs:
-  connection-test:
+  health-check:
     runs-on: ubuntu-latest
     steps:
-      - name: Validate deployment secrets
+      - name: Wait for server auto-deploy and verify HTTPS health
         shell: bash
         env:
-          HUAWEI_HOST: ${{ secrets.HUAWEI_HOST }}
-          HUAWEI_SSH_KEY: ${{ secrets.HUAWEI_SSH_KEY }}
-          HUAWEI_SSH_KEY_B64: ${{ secrets.HUAWEI_SSH_KEY_B64 }}
+          HEALTH_URL: https://121.37.133.217/health
         run: |
           set -euo pipefail
-          test -n "$HUAWEI_HOST" || { echo "::error::Missing HUAWEI_HOST"; exit 1; }
-          if [[ -z "$HUAWEI_SSH_KEY_B64" && -z "$HUAWEI_SSH_KEY" ]]; then
-            echo "::error::Missing SSH private key secret"
-            exit 1
-          fi
-          echo "Required secrets are present."
-
-      - name: Configure and validate SSH key
-        shell: bash
-        env:
-          HUAWEI_HOST: ${{ secrets.HUAWEI_HOST }}
-          HUAWEI_SSH_KEY: ${{ secrets.HUAWEI_SSH_KEY }}
-          HUAWEI_SSH_KEY_B64: ${{ secrets.HUAWEI_SSH_KEY_B64 }}
-          HUAWEI_PORT: ${{ secrets.HUAWEI_PORT }}
-        run: |
-          set -euo pipefail
-          install -d -m 700 ~/.ssh
-          if [[ -n "$HUAWEI_SSH_KEY_B64" ]]; then
-            KEY_B64="$(printf '%s' "$HUAWEI_SSH_KEY_B64" | tr -d '[:space:]')"
-            if [[ ! "$KEY_B64" =~ ^[A-Za-z0-9+/]*={0,2}$ ]]; then
-              echo "::error::HUAWEI_SSH_KEY_B64 contains characters outside the Base64 alphabet. Re-copy the single-line output only."
-              exit 1
+          echo "Checking the existing server-side auto-deploy path without SSH credentials."
+          for attempt in $(seq 1 18); do
+            code="$(curl -k -sS -o /tmp/health.json -w '%{http_code}' --connect-timeout 8 --max-time 15 "$HEALTH_URL" || true)"
+            if [[ "$code" == "200" ]] && grep -q '"success"[[:space:]]*:[[:space:]]*true' /tmp/health.json && grep -q '考勤助手云服务' /tmp/health.json; then
+              echo "HTTPS health endpoint is responding:"
+              cat /tmp/health.json
+              exit 0
             fi
-            if ! printf '%s' "$KEY_B64" | base64 --decode > ~/.ssh/kaoqin_deploy 2>/dev/null; then
-              echo "::error::HUAWEI_SSH_KEY_B64 is not valid Base64. Re-copy the output of base64 -w 0 /root/.ssh/kaoqin_deploy."
-              exit 1
-            fi
-          else
-            printf '%s\n' "$HUAWEI_SSH_KEY" | tr -d '\r' > ~/.ssh/kaoqin_deploy
-          fi
-          chmod 600 ~/.ssh/kaoqin_deploy
-          ssh-keygen -y -f ~/.ssh/kaoqin_deploy > /dev/null
-          PORT="${HUAWEI_PORT:-22}"
-          ssh-keyscan -p "$PORT" -H "$HUAWEI_HOST" >> ~/.ssh/known_hosts 2>/dev/null
-          echo "SSH_KEY=$HOME/.ssh/kaoqin_deploy" >> "$GITHUB_ENV"
-          echo "SSH_PORT=$PORT" >> "$GITHUB_ENV"
-
-      - name: Verify root SSH login and inspect service (read-only)
-        shell: bash
-        env:
-          HUAWEI_HOST: ${{ secrets.HUAWEI_HOST }}
-        run: |
-          set -euo pipefail
-          ssh -i "$SSH_KEY" -p "$SSH_PORT" -o BatchMode=yes -o StrictHostKeyChecking=yes "root@$HUAWEI_HOST" '
-            echo "SSH connection successful"
-            id
-            systemctl is-active kaoqin-cloud
-            systemctl is-active nginx
-            test -s /var/lib/kaoqin-cloud/backups.sqlite3
-            echo "Cloud backup database exists; no files changed."
-          '
+            echo "Attempt $attempt/18: health check not ready (HTTP ${code:-no response}); retrying in 20 seconds."
+            sleep 20
+          done
+          echo "::error::Server health endpoint did not become healthy. This check does not alter server files or backup data."
+          exit 1
