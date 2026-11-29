@@ -16,7 +16,7 @@ s=s.replace('已删除人员可恢复或永久删除','已删除人员可在90�
 
 # Remove the obsolete per-second updater that still queried manual-delete buttons.
 start=s.find("function refreshDeletedCountdowns(){")
-end=s.find("\\nlet deletedCountdownTimer",start)
+end=s.find("let deletedCountdownTimer",start)
 if start<0 or end<0: raise SystemExit('1.7.78: cannot locate legacy countdown updater')
 s=s[:start]+"function refreshDeletedCountdowns(){document.querySelectorAll('[data-deleted-countdown]').forEach(el=>{el.textContent=deletedCountdownText(el.getAttribute('data-deleted-countdown'))})}"+s[end:]
 # Remove obsolete manual-delete permission and handler functions if still present.
