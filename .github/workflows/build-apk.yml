@@ -18,6 +18,7 @@ on:
       - 'scripts/patch_1_7_75.py'
       - 'scripts/patch_1_7_76.py'
       - 'scripts/patch_1_7_77.py'
+      - 'scripts/patch_1_7_78.py'
   workflow_dispatch:
 
 permissions:
@@ -80,12 +81,16 @@ jobs:
         run: python3 scripts/patch_1_7_76.py "$PROJECT_DIR"
       - name: Apply 1.7.77 unified deletion events and retention dialog
         run: python3 scripts/patch_1_7_77.py "$PROJECT_DIR"
+      - name: Apply 1.7.78 remove all 30-day controls
+        run: python3 scripts/patch_1_7_78.py "$PROJECT_DIR"
       - name: Verify version, features and JavaScript
         shell: bash
         run: |
           set -euo pipefail
-          grep -q "versionName '1.7.77'" "$PROJECT_DIR/app/build.gradle"
-          grep -q "versionCode 87" "$PROJECT_DIR/app/build.gradle"
+          grep -q "versionName '1.7.78'" "$PROJECT_DIR/app/build.gradle"
+          grep -q "versionCode 88" "$PROJECT_DIR/app/build.gradle"
+          ! grep -q 'data-manual-delete-after' "$PROJECT_DIR/app/src/main/assets/index.html"
+          ! grep -q '满1个月后可删' "$PROJECT_DIR/app/src/main/assets/index.html"
           grep -q 'deleted-retention-modal-177' "$PROJECT_DIR/app/src/main/assets/index.html"
           grep -q '全部操作事件' "$PROJECT_DIR/app/src/main/assets/index.html"
           grep -q 'history-independent-pages-174' "$PROJECT_DIR/app/src/main/assets/index.html"
@@ -153,6 +158,6 @@ jobs:
       - name: Upload signed APK
         uses: actions/upload-artifact@v4
         with:
-          name: KaoQin-1.7.77-release-apk
+          name: KaoQin-1.7.78-release-apk
           path: '**/build/outputs/apk/release/*.apk'
           if-no-files-found: error
