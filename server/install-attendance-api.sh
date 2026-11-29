@@ -25,7 +25,7 @@ install -d -m 0750 "$APP_DIR" "$DB_DIR"
 cat > "$APP_DIR/server.py" <<'PY'
 #!/usr/bin/env python3
 import hashlib, json, os, re, sqlite3, threading
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 from zoneinfo import ZoneInfo
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -295,15 +295,27 @@ class Handler(BaseHTTPRequestHandler):
                 rh = code_hash(recovery_code)
                 if not re.fullmatch(r"[a-fA-F0-9]{48}", recovery_code or ""):
                     raise ValueError("恢复码格式错误")
-                ip = self.client_address[0]
+                # Nginx proxies requests to localhost; client_address would therefore
+                # be 127.0.0.1 for every phone. Use the real address set by our Nginx config.
+                ip = (self.headers.get("X-Real-IP") or self.client_address[0]).split(",")[0].strip()
                 stamp = now()
                 with LOCK, connect() as c:
                     # Parse ISO timestamps numerically; lexical comparison against SQLite datetime text is unsafe.
                     c.execute("DELETE FROM recovery_attempts WHERE julianday(attempted_at) <= julianday('now','-15 minutes')")
+                    oldest = c.execute("SELECT attempted_at FROM recovery_attempts WHERE ip=? AND julianday(attempted_at) > julianday('now','-15 minutes') ORDER BY julianday(attempted_at) ASC LIMIT 1", (ip,)).fetchone()
                     attempts = c.execute("SELECT COUNT(*) FROM recovery_attempts WHERE ip=? AND julianday(attempted_at) > julianday('now','-15 minutes')", (ip,)).fetchone()[0]
                     if attempts >= 12:
                         c.commit()
-                        return self.send_json(429, {"success":False,"error":"RATE_LIMIT","message":"验证次数较多，请稍后重试","retryAfterSeconds":900})
+                        retry = 900
+                        if oldest:
+                            try:
+                                first = datetime.fromisoformat(oldest["attempted_at"].replace("Z", "+00:00"))
+                                if first.tzinfo is None:
+                                    first = first.replace(tzinfo=timezone.utc)
+                                retry = max(1, int((first + timedelta(minutes=15) - datetime.now(timezone.utc)).total_seconds()))
+                            except Exception:
+                                pass
+                        return self.send_json(429, {"success":False,"error":"RATE_LIMIT","message":"验证次数较多，请再等一会儿","retryAfterSeconds":retry})
                     c.execute("INSERT INTO recovery_attempts(ip,attempted_at) VALUES(?,?)", (ip,stamp))
                     row = c.execute("SELECT code_hash FROM recovery_accounts WHERE code_hash=?", (rh,)).fetchone()
                     if row:
