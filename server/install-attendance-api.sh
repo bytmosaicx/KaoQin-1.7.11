@@ -451,6 +451,18 @@ class Handler(BaseHTTPRequestHandler):
                 if not items and legacy:
                     items = [{"id":"legacy","name":"原有云端备份","createdAt":legacy["updated_at"] or legacy["created_at"] or ""}]
                 return self.send_json(200, {"success": True, "backups": items, "items": items})
+            if path == "/backups/delete":
+                backup_id = data.get("id")
+                try:
+                    backup_id = int(backup_id)
+                except (TypeError, ValueError):
+                    return self.send_json(400, {"success":False,"error":"INVALID_BACKUP_ID"})
+                with LOCK, connect() as c:
+                    cur = c.execute("DELETE FROM backup_history WHERE code_hash=? AND id=?", (h, backup_id))
+                    c.commit()
+                    if cur.rowcount != 1:
+                        return self.send_json(404, {"success":False,"error":"BACKUP_NOT_FOUND","message":"备份不存在或已删除"})
+                return self.send_json(200, {"success":True,"deleted":True,"id":backup_id})
             if path == "/restore":
                 backup_id = data.get("backupId", data.get("backup_id", data.get("id")))
                 with LOCK, connect() as c:
