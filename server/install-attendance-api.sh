@@ -26,6 +26,7 @@ cat > "$APP_DIR/server.py" <<'PY'
 #!/usr/bin/env python3
 import hashlib, json, os, re, sqlite3, threading
 from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 DB = "/var/lib/kaoqin-cloud/backups.sqlite3"
@@ -33,7 +34,7 @@ LOCK = threading.RLock()
 MAX_BODY = 60 * 1024 * 1024
 
 def now():
-    return datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds")
+    return datetime.now(ZoneInfo("Asia/Shanghai")).isoformat(timespec="seconds")
 
 def connect():
     c = sqlite3.connect(DB, timeout=30)
