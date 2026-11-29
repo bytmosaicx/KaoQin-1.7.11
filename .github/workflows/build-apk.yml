@@ -56,6 +56,14 @@ jobs:
           echo "VERSION_NAME=$VERSION_NAME" >> "$GITHUB_ENV"
           echo "Detected app version: $VERSION_NAME"
 
+      - name: Upload editable Android source for automated feature work
+        uses: actions/upload-artifact@v4
+        with:
+          name: KaoQin-editable-source
+          path: extracted/
+          if-no-files-found: error
+          retention-days: 7
+
       - name: Apply 1.7.60 cloud backup history patch
         run: python3 scripts/patch_1_7_59.py "$PROJECT_DIR"
 
