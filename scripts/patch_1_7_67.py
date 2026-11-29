@@ -51,7 +51,7 @@ s=s.replace("function cloudConfigLoad(){if($('cloudApiUrl'))$('cloudApiUrl').val
 "function cloudConfigLoad(){if($('cloudApiUrl'))$('cloudApiUrl').value=localStorage.getItem(CLOUD_URL_KEY)||'https://121.37.133.217';")
 
 # Version stamp in UI and Gradle metadata.
-s=re.sub(r"考勤助手 · 版本 1\\.7\\.\\d+","考勤助手 · 版本 1.7.67",s,count=1)
+s=s.replace("考勤助手 · 版本 1.7.66","考勤助手 · 版本 1.7.67")
 html.write_text(s,encoding="utf-8")
 g=gradle.read_text(encoding="utf-8")
 g=g.replace("versionCode 68","versionCode 77",1); c=1
