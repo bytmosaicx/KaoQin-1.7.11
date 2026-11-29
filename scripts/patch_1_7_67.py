@@ -31,7 +31,7 @@ s=s.replace("&&lo.ok","&&(lo.ok||lo.success)")
 s=s.replace("function generateCloudBackupCode(){if(!confirm(","function generateCloudBackupCode(){if(localStorage.getItem(CLOUD_CODE_KEY)){alert('本机已有恢复码，请复制并保存原恢复码，不要重新生成。');return}if(!confirm(")
 # New device can enter the saved recovery code; server address is prefilled.
 s=s.replace("async function cloudRestoreNow(){let cfg;try{cfg=cloudGetConfig()}catch(e){alert(e.message);return}",
-"async function cloudRestoreNow(){if(!$('cloudBackupCode').value.trim()){const code=prompt('请输入旧手机保存的恢复码');if(!code)return;$('cloudBackupCode').value=code.trim();if($('cloudApiUrl'))$('cloudApiUrl').value='https://121.37.133.217';}let cfg;try{cfg=cloudGetConfig()}catch(e){alert(e.message);return}")
+"async function cloudRestoreNow(){if(!$('cloudBackupCode').value.trim()){const code=prompt('请输入旧手机保存的恢复码');if(!code)return;$('cloudBackupCode').value=code.trim();if($('cloudApiUrl'))$('cloudApiUrl').value='https://121.37.133.217';}let cfg;try{cfg=cloudGetConfig()}catch(e){alert(e.message);return}try{const vr=await fetch(cfg.url+'/recovery/verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({recoveryCode:cfg.code})});const va=await vr.json();if(!vr.ok||!va.success)throw new Error(va.message||'恢复码验证失败')}catch(e){alert('恢复码验证失败：'+(e.message||e));return}")
 s=s.replace("考勤助手 · 版本 1.7.66","考勤助手 · 版本 1.7.67")
 html.write_text(s,encoding="utf-8")
 
