@@ -118,6 +118,50 @@ class Handler(BaseHTTPRequestHandler):
         return obj
     def do_GET(self):
         path = self.path.split("?", 1)[0].rstrip("/")
+        if path == "/monitor/resources":
+            expected = "kqm_7c91e5a2b8d34f60_monitor_readonly_2026"
+            supplied = self.headers.get("X-Monitor-Token", "")
+            if not __import__("hmac").compare_digest(supplied, expected):
+                return self.send_json(401, {"success": False, "error": "UNAUTHORIZED"})
+            import shutil, time
+            def read_meminfo():
+                values = {}
+                with open("/proc/meminfo", "r", encoding="utf-8") as f:
+                    for line in f:
+                        key, value = line.split(":", 1)
+                        parts = value.strip().split()
+                        if parts and parts[0].isdigit():
+                            values[key] = int(parts[0]) * 1024
+                total = values.get("MemTotal", 0)
+                available = values.get("MemAvailable", values.get("MemFree", 0))
+                used = max(0, total - available)
+                return {"totalBytes": total, "usedBytes": used,
+                        "availableBytes": available,
+                        "usedPercent": round(used * 100 / total, 1) if total else 0}
+            def cpu_snapshot():
+                with open("/proc/stat", "r", encoding="utf-8") as f:
+                    fields = list(map(int, f.readline().split()[1:]))
+                idle = fields[3] + (fields[4] if len(fields) > 4 else 0)
+                return sum(fields), idle
+            cpu1 = cpu_snapshot()
+            time.sleep(0.18)
+            cpu2 = cpu_snapshot()
+            total_delta = max(1, cpu2[0] - cpu1[0])
+            idle_delta = max(0, cpu2[1] - cpu1[1])
+            cpu_percent = round(max(0, min(100, (1 - idle_delta / total_delta) * 100)), 1)
+            disk = shutil.disk_usage("/")
+            try:
+                with open("/proc/uptime", "r", encoding="utf-8") as f:
+                    uptime_seconds = int(float(f.read().split()[0]))
+            except Exception:
+                uptime_seconds = 0
+            return self.send_json(200, {"success": True, "serverTime": now(),
+                "cpuPercent": cpu_percent,
+                "memory": read_meminfo(),
+                "disk": {"totalBytes": disk.total, "usedBytes": disk.used,
+                         "freeBytes": disk.free,
+                         "usedPercent": round(disk.used * 100 / disk.total, 1) if disk.total else 0},
+                "uptimeSeconds": uptime_seconds})
         if path == "/monitor/backups":
             expected = "kqm_7c91e5a2b8d34f60_monitor_readonly_2026"
             supplied = self.headers.get("X-Monitor-Token", "")
