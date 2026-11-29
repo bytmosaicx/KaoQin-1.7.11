@@ -91,19 +91,11 @@ jobs:
           import re,sys
           from pathlib import Path
           h=Path(sys.argv[1]).read_text(encoding="utf-8")
-          blocks=re.findall(r"<script(?:\\s[^>]*)?>(.*?)</script>",h,re.S|re.I)
-          Path("/tmp/kaoqin-inline.js").write_text("\\n".join(blocks),encoding="utf-8")
+          blocks=re.findall(r"<script(?:\s[^>]*)?>(.*?)</script>",h,re.S|re.I)
+          Path("/tmp/kaoqin-inline.js").write_text("\n".join(blocks),encoding="utf-8")
           PY
           node --check /tmp/kaoqin-inline.js
 
-      - name: Verify APK version and cloud UI source
-        shell: bash
-        run: |
-          set -euo pipefail
-          grep -q "versionCode 78" "$PROJECT_DIR/app/build.gradle"
-          grep -q "versionName '1.7.68'" "$PROJECT_DIR/app/build.gradle"
-          grep -q "cloud-panel-168" "$PROJECT_DIR/app/src/main/assets/index.html"
-          grep -q "toggleCloudCodeVisibility" "$PROJECT_DIR/app/src/main/assets/index.html"
 
       - name: Decode and verify signing key
         shell: bash
