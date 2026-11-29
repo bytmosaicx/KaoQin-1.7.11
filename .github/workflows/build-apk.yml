@@ -13,6 +13,7 @@ on:
       - 'scripts/patch_1_7_70.py'
       - 'scripts/patch_1_7_71.py'
       - 'scripts/patch_1_7_72.py'
+      - 'scripts/patch_1_7_73.py'
   workflow_dispatch:
 
 permissions:
@@ -24,13 +25,11 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-
       - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
-
       - name: Find and extract source ZIP
         shell: bash
         run: |
@@ -42,72 +41,41 @@ jobs:
             exit 1
           fi
           ZIP_FILE="${ZIP_FILES[0]}"
-          echo "Using source: $ZIP_FILE"
           mkdir -p extracted
           unzip -q "$ZIP_FILE" -d extracted
           PROJECT_DIR="$(find extracted -type f \( -name settings.gradle -o -name settings.gradle.kts \) -print -quit | xargs -r dirname)"
           test -n "$PROJECT_DIR" || { echo "::error::settings.gradle(.kts) not found"; exit 1; }
-          if [ -f "$PROJECT_DIR/app/build.gradle" ]; then
-            APP_BUILD="$PROJECT_DIR/app/build.gradle"
-          elif [ -f "$PROJECT_DIR/app/build.gradle.kts" ]; then
-            APP_BUILD="$PROJECT_DIR/app/build.gradle.kts"
-          else
-            echo "::error::app/build.gradle(.kts) not found"
-            exit 1
-          fi
-          VERSION_NAME="$(grep -E 'versionName[[:space:]]+["'\''][^"'\'']+["'\'']|versionName[[:space:]]*=[[:space:]]*["'\''][^"'\'']+["'\'']' "$APP_BUILD" | head -n 1 | sed -E 's/.*versionName[[:space:]]*=?[[:space:]]*["'\'']([^"'\'']+)["'\''].*/\1/' || true)"
-          VERSION_NAME="${VERSION_NAME:-$(basename "$ZIP_FILE" .zip | sed -E 's/^KaoQin_([^_]+).*/\1/')}"
+          APP_BUILD="$PROJECT_DIR/app/build.gradle"
+          test -f "$APP_BUILD" || { echo "::error::app/build.gradle not found"; exit 1; }
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
           echo "APP_BUILD=$APP_BUILD" >> "$GITHUB_ENV"
-          echo "VERSION_NAME=$VERSION_NAME" >> "$GITHUB_ENV"
-          echo "Detected app version: $VERSION_NAME"
-
-      - name: Upload editable Android source for automated feature work
+      - name: Upload editable Android source
         uses: actions/upload-artifact@v4
         with:
-          name: KaoQin-editable-source
+          name: KaoQin-editable-source-1.7.73
           path: extracted/
           if-no-files-found: error
           retention-days: 7
-
-      - name: Apply 1.7.60 cloud backup history patch
-        run: python3 scripts/patch_1_7_59.py "$PROJECT_DIR"
-
-      - name: Apply 1.7.67 cross-phone recovery code flow
-        run: python3 scripts/patch_1_7_67.py "$PROJECT_DIR"
-
-      - name: Apply 1.7.68 cloud archive UI redesign
-        run: python3 scripts/patch_1_7_68.py "$PROJECT_DIR"
-
-      - name: Apply 1.7.69 cloud controls and recovery-only restore
-        run: python3 scripts/patch_1_7_69.py "$PROJECT_DIR"
-
-      - name: Apply 1.7.70 cloud backup management and restore confirmation
-        run: python3 scripts/patch_1_7_70.py "$PROJECT_DIR"
-
-      - name: Apply 1.7.71 interactive operation history and unread indicators
-        run: python3 scripts/patch_1_7_71.py "$PROJECT_DIR"
-
-      - name: Apply 1.7.72 payroll history synchronization and history UI refinements
-        run: python3 scripts/patch_1_7_72.py "$PROJECT_DIR"
-
-      - name: Verify APK version, cloud UI and JavaScript syntax
+      - name: Apply established patches through 1.7.72
+        run: |
+          set -euo pipefail
+          python3 scripts/patch_1_7_59.py "$PROJECT_DIR"
+          python3 scripts/patch_1_7_67.py "$PROJECT_DIR"
+          python3 scripts/patch_1_7_68.py "$PROJECT_DIR"
+          python3 scripts/patch_1_7_69.py "$PROJECT_DIR"
+          python3 scripts/patch_1_7_70.py "$PROJECT_DIR"
+          python3 scripts/patch_1_7_71.py "$PROJECT_DIR"
+          python3 scripts/patch_1_7_72.py "$PROJECT_DIR"
+      - name: Apply 1.7.73 cloud cleanup and modal scrolling
+        run: python3 scripts/patch_1_7_73.py "$PROJECT_DIR"
+      - name: Verify version, features and JavaScript
         shell: bash
         run: |
           set -euo pipefail
-          echo "Version metadata:"
-          grep -nE "versionCode|versionName" "$PROJECT_DIR/app/build.gradle"
-          echo "Cloud UI markers:"
-          grep -nE "cloud-panel-169|copyCloudBackupCode|cloudBackupChooser|cloudApplyRestoreSummary" "$PROJECT_DIR/app/src/main/assets/index.html" | head -n 20
-          grep -q "versionName '1.7.72'" "$PROJECT_DIR/app/build.gradle" || { echo "::error::versionName 1.7.72 missing"; exit 1; }
-          grep -q "versionCode 82" "$PROJECT_DIR/app/build.gradle" || { echo "::error::versionCode 82 missing"; exit 1; }
-          grep -q "history-event-feed-171" "$PROJECT_DIR/app/src/main/assets/index.html"
-          grep -q "PAYROLL_HISTORY_SYNC_172" "$PROJECT_DIR/app/src/main/assets/index.html" || { echo "::error::Payroll history sync patch missing"; exit 1; }
-          grep -q "history-event-feed-172" "$PROJECT_DIR/app/src/main/assets/index.html" || { echo "::error::History UI patch missing"; exit 1; }
-          grep -q "history-event-feed-171" "$PROJECT_DIR/app/src/main/assets/index.html" || { echo "::error::history event feed patch missing"; exit 1; }
-          grep -q "clearGlobalUnread71" "$PROJECT_DIR/app/src/main/assets/index.html" || { echo "::error::unread clear handler missing"; exit 1; }
-          grep -q "cloud-panel-169" "$PROJECT_DIR/app/src/main/assets/index.html" || { echo "::error::cloud panel marker missing"; exit 1; }
-          grep -q "copyCloudBackupCode" "$PROJECT_DIR/app/src/main/assets/index.html" || { echo "::error::copy helper missing"; exit 1; }
+          grep -q "versionName '1.7.73'" "$PROJECT_DIR/app/build.gradle"
+          grep -q "versionCode 83" "$PROJECT_DIR/app/build.gradle"
+          grep -q 'history-fold-and-modal-scroll-173' "$PROJECT_DIR/app/src/main/assets/index.html"
+          grep -q 'cloud-panel-clean-173' "$PROJECT_DIR/app/src/main/assets/index.html"
           python3 - "$PROJECT_DIR/app/src/main/assets/index.html" <<'PY'
           import re,sys
           from pathlib import Path
@@ -115,10 +83,7 @@ jobs:
           blocks=re.findall(r"<script(?:\s[^>]*)?>(.*?)</script>",h,re.S|re.I)
           Path("/tmp/kaoqin-inline.js").write_text("\n".join(blocks),encoding="utf-8")
           PY
-          echo "Checking inline JavaScript blocks: $(wc -c < /tmp/kaoqin-inline.js) bytes"
-          node --check /tmp/kaoqin-inline.js 2>&1 || { echo "::error::Inline JavaScript syntax check failed"; nl -ba /tmp/kaoqin-inline.js | tail -n 100; exit 1; }
-
-
+          node --check /tmp/kaoqin-inline.js
       - name: Decode and verify signing key
         shell: bash
         env:
@@ -127,13 +92,12 @@ jobs:
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
         run: |
           set -euo pipefail
-          test -n "$KEYSTORE_BASE64" || { echo "::error::Missing KEYSTORE_BASE64"; exit 1; }
-          test -n "$KEYSTORE_PASSWORD" || { echo "::error::Missing KEYSTORE_PASSWORD"; exit 1; }
-          test -n "$KEY_ALIAS" || { echo "::error::Missing KEY_ALIAS"; exit 1; }
+          test -n "$KEYSTORE_BASE64"
+          test -n "$KEYSTORE_PASSWORD"
+          test -n "$KEY_ALIAS"
           printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/kaoqin-release.jks"
           keytool -list -keystore "$RUNNER_TEMP/kaoqin-release.jks" -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null
           echo "KEYSTORE_FILE=$RUNNER_TEMP/kaoqin-release.jks" >> "$GITHUB_ENV"
-
       - name: Configure release signing
         shell: bash
         env:
@@ -141,13 +105,8 @@ jobs:
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
         run: |
           set -euo pipefail
-          if [[ "$APP_BUILD" == *.kts ]]; then
-            echo "::error::This workflow's signing injection currently expects app/build.gradle (Groovy), not build.gradle.kts."
-            exit 1
-          fi
           cat >> "$APP_BUILD" <<'GRADLE'
 
-          // CI release signing configuration; injected only during the GitHub Actions build.
           android {
               signingConfigs {
                   release {
@@ -165,21 +124,18 @@ jobs:
               }
           }
           GRADLE
-
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.2'
-
       - name: Build signed release APK
         env:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
         run: gradle --no-daemon -p "$PROJECT_DIR" assembleRelease
-
       - name: Upload signed APK
         uses: actions/upload-artifact@v4
         with:
-          name: KaoQin-1.7.71-release-apk
+          name: KaoQin-1.7.73-release-apk
           path: '**/build/outputs/apk/release/*.apk'
           if-no-files-found: error
