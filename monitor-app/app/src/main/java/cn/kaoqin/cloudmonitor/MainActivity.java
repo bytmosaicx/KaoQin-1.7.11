@@ -23,9 +23,9 @@ import java.util.concurrent.TimeUnit;
 
 public class MainActivity extends Activity {
     static final String PREF="monitor_events";
-    TextView status, detail, history, backups, refreshed, resources;
+    TextView status, detail, history, backups, refreshed, resources, traffic;
     final Handler handler=new Handler(Looper.getMainLooper());
-    final Runnable liveRefresh=new Runnable(){ public void run(){ if(!isFinishing()){ checkNow(); loadBackups(); loadResources(); handler.postDelayed(this,60000); } } };
+    final Runnable liveRefresh=new Runnable(){ public void run(){ if(!isFinishing()){ checkNow(); loadBackups(); loadResources(); loadTraffic(); handler.postDelayed(this,60000); } } };
     @Override public void onCreate(Bundle b) {
         super.onCreate(b); createChannel();
         if (Build.VERSION.SDK_INT>=33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED)
@@ -37,6 +37,8 @@ public class MainActivity extends Activity {
         detail=card(root,"检测详情","连接华为云 HTTPS 健康接口");
         TextView resourceTitle=new TextView(this); resourceTitle.setText("服务器资源"); resourceTitle.setTextSize(20); resourceTitle.setTypeface(null,Typeface.BOLD); resourceTitle.setPadding(0,24,0,8); root.addView(resourceTitle);
         resources=card(root,"资源使用情况","正在获取 CPU、内存和磁盘数据…");
+        TextView trafficTitle=new TextView(this); trafficTitle.setText("网络流量"); trafficTitle.setTextSize(20); trafficTitle.setTypeface(null,Typeface.BOLD); trafficTitle.setPadding(0,24,0,8); root.addView(trafficTitle);
+        traffic=card(root,"网卡流量统计","正在获取上传、下载流量…");
         TextView backupTitle=new TextView(this); backupTitle.setText("云端备份详情"); backupTitle.setTextSize(20); backupTitle.setTypeface(null,Typeface.BOLD); backupTitle.setPadding(0,24,0,8); root.addView(backupTitle);
         refreshed=new TextView(this); refreshed.setText("更新时间：正在获取"); refreshed.setTextSize(12); refreshed.setTextColor(0xff667085); refreshed.setPadding(2,6,2,0); root.addView(refreshed);
         backups=card(root,"备份列表","正在自动读取云端备份记录…");
@@ -44,7 +46,7 @@ public class MainActivity extends Activity {
         TextView histTitle=new TextView(this); histTitle.setText("异常记录"); histTitle.setTextSize(19); histTitle.setTypeface(null,Typeface.BOLD); histTitle.setPadding(0,24,0,8); root.addView(histTitle);
         history=new TextView(this); history.setTextSize(13); history.setTextColor(0xff344054); root.addView(history);
         ScrollView scroll=new ScrollView(this); scroll.addView(root); setContentView(scroll);
-        refresh.setOnClickListener(v->{checkNow(); loadBackups(); loadResources();});
+        refresh.setOnClickListener(v->{checkNow(); loadBackups(); loadResources(); loadTraffic();});
         WorkManager.getInstance(this).enqueueUniqueWork("cloud-monitor-first-check",ExistingWorkPolicy.REPLACE,new OneTimeWorkRequest.Builder(MonitorWorker.class).build());
         WorkManager.getInstance(this).enqueueUniquePeriodicWork("cloud-monitor",ExistingPeriodicWorkPolicy.UPDATE,new PeriodicWorkRequest.Builder(MonitorWorker.class,15,TimeUnit.MINUTES).build());
         showHistory(); checkNow();
@@ -88,7 +90,19 @@ public class MainActivity extends Activity {
             final String text=output;runOnUiThread(()->resources.setText(text));
         }).start();
     }
-    @Override protected void onResume(){super.onResume();if(history!=null){showHistory();checkNow();loadBackups();loadResources();handler.removeCallbacks(liveRefresh);handler.postDelayed(liveRefresh,60000);}}
+    void loadTraffic(){
+        traffic.setText("正在读取网卡流量…");
+        new Thread(()->{HttpURLConnection c=null;String output;
+            try{c=(HttpURLConnection)new URL("https://121.37.133.217/monitor/traffic").openConnection();c.setRequestMethod("GET");c.setConnectTimeout(10000);c.setReadTimeout(10000);c.setRequestProperty("X-Monitor-Token","kqm_7c91e5a2b8d34f60_monitor_readonly_2026");
+                int statusCode=c.getResponseCode();InputStream is=statusCode>=200&&statusCode<300?c.getInputStream():c.getErrorStream();ByteArrayOutputStream bos=new ByteArrayOutputStream();byte[] buf=new byte[4096];int n;while((n=is.read(buf))!=-1)bos.write(buf,0,n);
+                JSONObject data=new JSONObject(new String(bos.toByteArray(),StandardCharsets.UTF_8));if(statusCode!=200||!data.optBoolean("success"))throw new Exception(data.optString("error","流量查询失败"));
+                JSONObject billing=data.optJSONObject("billing");
+                output="网卡累计（自本次开机）：\\n下载："+formatBytes(data.optLong("interfaceRxBytesSinceBoot"))+"\\n上传："+formatBytes(data.optLong("interfaceTxBytesSinceBoot"))+"\\n\\n监控采样累计：\\n今日下载："+formatBytes(data.optLong("dayRxBytesObserved"))+"\\n今日上传："+formatBytes(data.optLong("dayTxBytesObserved"))+"\\n本月下载："+formatBytes(data.optLong("monthRxBytesObserved"))+"\\n本月上传："+formatBytes(data.optLong("monthTxBytesObserved"))+"\\n\\n当前采样速度：\\n下载："+formatBytes((long)data.optDouble("rxBytesPerSecond",0))+"/秒\\n上传："+formatBytes((long)data.optDouble("txBytesPerSecond",0))+"/秒\\n\\n华为云计费流量：\\n"+(billing!=null&&billing.optBoolean("available")?"已接入，待返回账单数据":billing==null?"暂不可用":billing.optString("message","暂未授权"));
+            }catch(Exception e){output="流量读取失败："+e.getMessage();}finally{if(c!=null)c.disconnect();}
+            final String text=output;runOnUiThread(()->traffic.setText(text));
+        }).start();
+    }
+    @Override protected void onResume(){super.onResume();if(history!=null){showHistory();checkNow();loadBackups();loadResources();loadTraffic();handler.removeCallbacks(liveRefresh);handler.postDelayed(liveRefresh,60000);}}
     @Override protected void onPause(){super.onPause();handler.removeCallbacks(liveRefresh);}
     void showHistory(){history.setText(getSharedPreferences(PREF,0).getString("history","暂无异常记录"));}
 }
