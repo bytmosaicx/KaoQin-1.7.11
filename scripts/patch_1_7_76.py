@@ -13,10 +13,9 @@ s,n=re.subn(r"function permanentlyDeletePerson\(id\)\{.*?\}\s*(?=function showHi
 if n!=1: raise SystemExit('obsolete permanent-delete handler not found')
 s=s.replace('删除满1个月后可手动永久删除；满3个月后自动永久删除','满90天后自动永久删除').replace('已删除人员可恢复或永久删除','已删除人员可在90天内恢复')
 s=s.replace('保留期限从删除当天开始计算。','删除后保留90天，期间可以随时恢复。')
-oldmodal='''<div class="retention-item auto"><div class="retention-icon">▦</div><div class="retention-copy"><b>3个月</b><p>删除人员后，系统自动保留三个月，期满后自动永久删除。</p></div></div><div class="retention-sep"></div><div class="retention-item manual"><div class="retention-icon">▣</div><div class="retention-copy"><b>1个月</b><p>删除满一个月后，可以手动永久删除。</p><p style="color:var(--muted);font-size:11px">后永久自动删除。</p></div></div><div class="retention-sep"></div><div class="retention-item restore"><div class="retention-icon">✓</div><div class="retention-copy"><b>保留期间可以随时恢复人员。</b></div></div>'''
-newmodal='''<div class="retention-item auto"><div class="retention-icon">▦</div><div class="retention-copy"><b>保留90天</b><p>删除人员后，系统会保留90天，期满后自动永久删除。</p></div></div><div class="retention-sep"></div><div class="retention-item restore"><div class="retention-icon">✓</div><div class="retention-copy"><b>90天内可以随时恢复人员。</b></div></div>'''
-if oldmodal not in s: raise SystemExit('retention modal mismatch')
-s=s.replace(oldmodal,newmodal,1)
+s=s.replace('<b>3个月</b><p>删除人员后，系统自动保留三个月，期满后自动永久删除。</p>','<b>保留90天</b><p>删除人员后，系统会保留90天，期满后自动永久删除。</p>')
+s=s.replace('<div class="retention-sep"></div><div class="retention-item manual"><div class="retention-icon">▣</div><div class="retention-copy"><b>1个月</b><p>删除满一个月后，可以手动永久删除。</p><p style="color:var(--muted);font-size:11px">后永久自动删除。</p></div></div>','')
+s=s.replace('保留期间可以随时恢复人员。','90天内可以随时恢复人员。')
 olddelete="""function deleteAnyPerson(id){let p=people.find(x=>x.id===id);if(!p)return;pendingDeleteId=id;$('dangerConfirmText').textContent='确定将“'+p.name+'”从首页人员名单删除吗？历史考勤、工资和备注会保留，可在历史记录的“已删除人员”中恢复。';$('dangerConfirm').style.display='flex'}"""
 newdelete="""function deleteAnyPerson(id){let p=people.find(x=>x.id===id);if(!p)return;pendingDeleteId=id;$('dangerConfirmText').textContent='确定删除“'+p.name+'”吗？删除后该人员会保留90天，期间可以随时恢复；满90天后系统自动永久删除。历史考勤、工资和备注都会保留。';$('dangerConfirm').style.display='flex'}"""
 if olddelete not in s: raise SystemExit('delete interaction mismatch')
