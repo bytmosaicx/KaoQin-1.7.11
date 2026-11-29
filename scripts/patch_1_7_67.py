@@ -43,7 +43,13 @@ s=s.replace("考勤助手 · 版本 1.7.66","考勤助手 · 版本 1.7.67")
 html.write_text(s,encoding="utf-8")
 
 g=gradle.read_text(encoding="utf-8")
-g=g.replace("versionCode 68","versionCode 77",1)
-g=g.replace("versionName '1.7.58'","versionName '1.7.67'",1)
+if re.search(r"versionCode\\s+\\d+", g):
+    g = re.sub(r"versionCode\\s+\\d+", "versionCode 77", g, count=1)
+else:
+    raise SystemExit("versionCode declaration not found")
+if re.search(r"versionName\\s+['\\\"][^'\\\"]+['\\\"]", g):
+    g = re.sub(r"versionName\\s+['\\\"][^'\\\"]+['\\\"]", "versionName '1.7.67'", g, count=1)
+else:
+    raise SystemExit("versionName declaration not found")
 gradle.write_text(g,encoding="utf-8")
 print("Applied fixed Huawei endpoint, cross-phone recovery-code UX, API response compatibility and version 1.7.67")
