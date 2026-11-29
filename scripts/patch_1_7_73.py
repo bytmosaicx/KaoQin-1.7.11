@@ -97,7 +97,7 @@ js = r"""
             }
           }
         });
-        observer.observe(document.body, {childList:true,subtree:true});
+        observer.observe(document.body, {childList:true,subtree:true,attributes:true,attributeFilter:['style','class','hidden']});
       }
       return result;
     };
