@@ -27,7 +27,7 @@ jobs:
           test -n "$HUAWEI_SSH_KEY" || { echo "::error::Missing HUAWEI_SSH_KEY"; exit 1; }
           echo "Secrets are present."
 
-      - name: Configure SSH
+      - name: Configure and validate SSH key
         shell: bash
         env:
           HUAWEI_HOST: ${{ secrets.HUAWEI_HOST }}
@@ -36,8 +36,11 @@ jobs:
         run: |
           set -euo pipefail
           install -d -m 700 ~/.ssh
-          printf '%s\\n' "$HUAWEI_SSH_KEY" > ~/.ssh/kaoqin_deploy
+          # Normalize Windows CRLF while preserving the private key's real line breaks.
+          printf '%s\n' "$HUAWEI_SSH_KEY" | tr -d '\r' > ~/.ssh/kaoqin_deploy
           chmod 600 ~/.ssh/kaoqin_deploy
+          # Parse the key locally before attempting the network login.
+          ssh-keygen -y -f ~/.ssh/kaoqin_deploy > /dev/null
           PORT="${HUAWEI_PORT:-22}"
           ssh-keyscan -p "$PORT" -H "$HUAWEI_HOST" >> ~/.ssh/known_hosts 2>/dev/null
           echo "SSH_KEY=$HOME/.ssh/kaoqin_deploy" >> "$GITHUB_ENV"
