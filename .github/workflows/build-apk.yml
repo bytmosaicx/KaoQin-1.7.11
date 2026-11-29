@@ -87,10 +87,14 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          grep -q "versionCode 80" "$PROJECT_DIR/app/build.gradle"
-          grep -q "versionName '1.7.70'" "$PROJECT_DIR/app/build.gradle"
-          grep -q "cloud-panel-169" "$PROJECT_DIR/app/src/main/assets/index.html"
-          grep -q "copyCloudBackupCode" "$PROJECT_DIR/app/src/main/assets/index.html"
+          echo "Version metadata:"
+          grep -nE "versionCode|versionName" "$PROJECT_DIR/app/build.gradle"
+          echo "Cloud UI markers:"
+          grep -nE "cloud-panel-169|copyCloudBackupCode|cloudBackupChooser|cloudApplyRestoreSummary" "$PROJECT_DIR/app/src/main/assets/index.html" | head -n 20
+          grep -q "versionCode 80" "$PROJECT_DIR/app/build.gradle" || { echo "::error::versionCode 80 missing"; exit 1; }
+          grep -q "versionName '1.7.70'" "$PROJECT_DIR/app/build.gradle" || { echo "::error::versionName 1.7.70 missing"; exit 1; }
+          grep -q "cloud-panel-169" "$PROJECT_DIR/app/src/main/assets/index.html" || { echo "::error::cloud panel marker missing"; exit 1; }
+          grep -q "copyCloudBackupCode" "$PROJECT_DIR/app/src/main/assets/index.html" || { echo "::error::copy helper missing"; exit 1; }
           python3 - "$PROJECT_DIR/app/src/main/assets/index.html" <<'PY'
           import re,sys
           from pathlib import Path
