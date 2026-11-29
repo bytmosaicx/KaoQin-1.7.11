@@ -15,6 +15,7 @@ on:
       - 'scripts/patch_1_7_72.py'
       - 'scripts/patch_1_7_73.py'
       - 'scripts/patch_1_7_74.py'
+      - 'scripts/patch_1_7_75.py'
   workflow_dispatch:
 
 permissions:
@@ -71,13 +72,17 @@ jobs:
         run: python3 scripts/patch_1_7_73.py "$PROJECT_DIR"
       - name: Apply 1.7.74 independent history pagination
         run: python3 scripts/patch_1_7_74.py "$PROJECT_DIR"
+      - name: Apply 1.7.75 countdown and unread fixes
+        run: python3 scripts/patch_1_7_75.py "$PROJECT_DIR"
       - name: Verify version, features and JavaScript
         shell: bash
         run: |
           set -euo pipefail
-          grep -q "versionName '1.7.74'" "$PROJECT_DIR/app/build.gradle"
-          grep -q "versionCode 84" "$PROJECT_DIR/app/build.gradle"
+          grep -q "versionName '1.7.75'" "$PROJECT_DIR/app/build.gradle"
+          grep -q "versionCode 85" "$PROJECT_DIR/app/build.gradle"
           grep -q 'history-independent-pages-174' "$PROJECT_DIR/app/src/main/assets/index.html"
+          grep -q 'GLOBAL_EVENT_READ_INIT_V2' "$PROJECT_DIR/app/src/main/assets/index.html"
+          grep -q 'data-manual-delete-countdown' "$PROJECT_DIR/app/src/main/assets/index.html"
           grep -q 'cloud-panel-clean-173' "$PROJECT_DIR/app/src/main/assets/index.html"
           python3 - "$PROJECT_DIR/app/src/main/assets/index.html" <<'PY'
           import re,sys
@@ -139,6 +144,6 @@ jobs:
       - name: Upload signed APK
         uses: actions/upload-artifact@v4
         with:
-          name: KaoQin-1.7.73-release-apk
+          name: KaoQin-1.7.75-release-apk
           path: '**/build/outputs/apk/release/*.apk'
           if-no-files-found: error
