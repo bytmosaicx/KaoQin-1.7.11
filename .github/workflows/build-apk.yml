@@ -7,6 +7,7 @@ on:
       - 'KaoQin_*.zip'
       - '.github/workflows/build-apk.yml'
       - 'scripts/patch_1_7_59.py'
+      - 'scripts/patch_1_7_67.py'
   workflow_dispatch:
 
 permissions:
@@ -66,6 +67,9 @@ jobs:
 
       - name: Apply 1.7.60 cloud backup history patch
         run: python3 scripts/patch_1_7_59.py "$PROJECT_DIR"
+
+      - name: Apply 1.7.67 cross-phone recovery code flow
+        run: python3 scripts/patch_1_7_67.py "$PROJECT_DIR"
 
       - name: Decode and verify signing key
         shell: bash
