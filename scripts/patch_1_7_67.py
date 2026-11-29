@@ -20,7 +20,7 @@ s=s.replace('Worker 已绑定 D1 数据库','服务器地址正确且恢复码�
 
 # Fixed server URL and allow only HTTPS host/IP with optional port.
 s=s.replace("localStorage.getItem(CLOUD_URL_KEY)||''","localStorage.getItem(CLOUD_URL_KEY)||'https://121.37.133.217'")
-s=s.replace("/^https:\\/\\/[a-z0-9.-]+\\.workers\\.dev$/i","/^https:\\/\\/(?:[a-z0-9.-]+|(?:\\d{1,3}\\.){3}\\d{1,3})(?::\\d{1,5})?$/i")
+s=s.replace("/^https:\\/\\/[a-z0-9.-]+\\.workers\\.dev$/i","/^https:\\/\\/(?:[a-z0-9.-]+|(?:\d{1,3}\\.){3}\d{1,3})(?::\d{1,5})?$/i")
 s=s.replace("!out.ok","!(out.ok||out.success)")
 s=s.replace("!bo.ok","!(bo.ok||bo.success)")
 s=s.replace("!lo.ok","!(lo.ok||lo.success)")
@@ -43,12 +43,12 @@ s=s.replace("考勤助手 · 版本 1.7.66","考勤助手 · 版本 1.7.67")
 html.write_text(s,encoding="utf-8")
 
 g=gradle.read_text(encoding="utf-8")
-if re.search(r"versionCode\\s+\\d+", g):
-    g = re.sub(r"versionCode\\s+\\d+", "versionCode 77", g, count=1)
+if re.search(r"versionCode\s+\d+", g):
+    g = re.sub(r"versionCode\s+\d+", "versionCode 77", g, count=1)
 else:
     raise SystemExit("versionCode declaration not found")
-if re.search(r"versionName\\s+['\\\"][^'\\\"]+['\\\"]", g):
-    g = re.sub(r"versionName\\s+['\\\"][^'\\\"]+['\\\"]", "versionName '1.7.67'", g, count=1)
+if re.search(r"versionName\s+['\\\"][^'\\\"]+['\\\"]", g):
+    g = re.sub(r"versionName\s+['\\\"][^'\\\"]+['\\\"]", "versionName '1.7.67'", g, count=1)
 else:
     raise SystemExit("versionName declaration not found")
 gradle.write_text(g,encoding="utf-8")
