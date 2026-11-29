@@ -44,6 +44,16 @@ def init_db():
     with LOCK, connect() as c:
         c.execute("""CREATE TABLE IF NOT EXISTS user_events (id INTEGER PRIMARY KEY AUTOINCREMENT, event_type TEXT NOT NULL, user_ref TEXT NOT NULL DEFAULT '', phone_masked TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT '', detail TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL)""")
         c.execute("CREATE INDEX IF NOT EXISTS idx_user_events_created ON user_events(id DESC)")
+        c.execute("""CREATE TABLE IF NOT EXISTS recovery_accounts (
+          code_hash TEXT PRIMARY KEY,
+          created_at TEXT NOT NULL,
+          last_verified_at TEXT
+        )""")
+        c.execute("""CREATE TABLE IF NOT EXISTS recovery_attempts (
+          ip TEXT NOT NULL,
+          attempted_at TEXT NOT NULL
+        )""")
+        c.execute("CREATE INDEX IF NOT EXISTS idx_recovery_attempts_ip ON recovery_attempts(ip, attempted_at)")
         c.execute("""CREATE TABLE IF NOT EXISTS backup_history (
           id INTEGER PRIMARY KEY AUTOINCREMENT,
           code_hash TEXT NOT NULL,
@@ -267,6 +277,39 @@ class Handler(BaseHTTPRequestHandler):
             data = self.read_body()
             h = code_hash(data.get("code"))
             path = self.path.split("?", 1)[0].rstrip("/")
+            if path == "/recovery/register":
+                recovery_code = data.get("recoveryCode")
+                rh = code_hash(recovery_code)
+                if not re.fullmatch(r"[a-fA-F0-9]{48}", recovery_code or ""):
+                    raise ValueError("恢复码格式错误")
+                stamp = now()
+                with LOCK, connect() as c:
+                    row = c.execute("SELECT code_hash FROM recovery_accounts WHERE code_hash=?", (rh,)).fetchone()
+                    if not row:
+                        c.execute("INSERT INTO recovery_accounts(code_hash,created_at) VALUES(?,?)", (rh,stamp))
+                        c.commit()
+                return self.send_json(200, {"success": True, "registered": True, "serverTime": stamp})
+
+            if path == "/recovery/verify":
+                recovery_code = data.get("recoveryCode")
+                rh = code_hash(recovery_code)
+                if not re.fullmatch(r"[a-fA-F0-9]{48}", recovery_code or ""):
+                    raise ValueError("恢复码格式错误")
+                ip = self.client_address[0]
+                stamp = now()
+                with LOCK, connect() as c:
+                    attempts = c.execute("SELECT COUNT(*) FROM recovery_attempts WHERE ip=? AND attempted_at > datetime('now','-15 minutes')", (ip,)).fetchone()[0]
+                    if attempts >= 12:
+                        return self.send_json(429, {"success":False,"error":"RATE_LIMIT","message":"尝试次数过多，请 15 分钟后再试"})
+                    c.execute("INSERT INTO recovery_attempts(ip,attempted_at) VALUES(?,?)", (ip,stamp))
+                    row = c.execute("SELECT code_hash FROM recovery_accounts WHERE code_hash=?", (rh,)).fetchone()
+                    if row:
+                        c.execute("UPDATE recovery_accounts SET last_verified_at=? WHERE code_hash=?", (stamp,rh))
+                    c.commit()
+                if not row:
+                    return self.send_json(404, {"success":False,"error":"RECOVERY_NOT_FOUND","message":"恢复码不存在或尚未在旧设备完成云端备份"})
+                return self.send_json(200, {"success":True,"verified":True,"serverTime":stamp})
+
             if path == "/member/delete":
                 member_id = str(data.get("memberId") or "").strip()
                 if not member_id or len(member_id) > 128:
