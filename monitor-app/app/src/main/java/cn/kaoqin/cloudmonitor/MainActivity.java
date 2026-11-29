@@ -79,13 +79,14 @@ public class MainActivity extends Activity {
 
         // Functional bottom navigation: scrolls to real content sections.
         LinearLayout nav=new LinearLayout(this);nav.setBackgroundColor(Color.WHITE);nav.setPadding(dp(8),dp(8),dp(8),dp(8));
-        String[] labels={"总览","备份","流量","事件"};int[] targets={0,3,2,4};
+        String[] labels={"总览","备份","流量","事件"};int[] targets={0,1,2,3};
         for(int i=0;i<labels.length;i++){final int index=i;Button n=navButton(labels[i],i==0);LinearLayout.LayoutParams np=new LinearLayout.LayoutParams(0,dp(48),1);nav.addView(n,np);n.setOnClickListener(v->jumpToSection(targets[index]));}
         page.addView(nav,new LinearLayout.LayoutParams(-1,-2));
         setContentView(page);
 
         WorkManager.getInstance(this).enqueueUniqueWork("cloud-monitor-first-check",ExistingWorkPolicy.KEEP,new OneTimeWorkRequest.Builder(MonitorWorker.class).build());
         WorkManager.getInstance(this).enqueueUniquePeriodicWork("cloud-monitor",ExistingPeriodicWorkPolicy.UPDATE,new PeriodicWorkRequest.Builder(MonitorWorker.class,15,TimeUnit.MINUTES).build());
+        showHistory();
         refreshAll(false);
     }
 
