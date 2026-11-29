@@ -19,6 +19,13 @@ public class MonitorWorker extends Worker {
         Context c=getApplicationContext(); boolean online=false; String reason="未知错误";
         try { HttpURLConnection x=(HttpURLConnection)new URL("https://121.37.133.217/health").openConnection(); x.setConnectTimeout(8000); x.setReadTimeout(8000); x.setRequestMethod("GET"); online=x.getResponseCode()==200; reason="HTTP "+x.getResponseCode(); x.disconnect(); }
         catch(Exception e){reason=e.getClass().getSimpleName();}
+        // Sample NIC counters during background checks so observed usage continues when the app is closed.
+        try {
+            HttpURLConnection t=(HttpURLConnection)new URL("https://121.37.133.217/monitor/traffic").openConnection();
+            t.setConnectTimeout(8000); t.setReadTimeout(8000);
+            t.setRequestProperty("X-Monitor-Token","kqm_7c91e5a2b8d34f60_monitor_readonly_2026");
+            t.getResponseCode(); t.disconnect();
+        } catch(Exception ignored) { }
         String old=c.getSharedPreferences(MainActivity.PREF,0).getString("last_state","unknown");
         String now=online?"online":"offline";
         if(!now.equals(old)){
