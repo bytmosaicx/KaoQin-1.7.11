@@ -32,6 +32,13 @@ s=s.replace("function generateCloudBackupCode(){if(!confirm(","function generate
 # New device can enter the saved recovery code; server address is prefilled.
 s=s.replace("async function cloudRestoreNow(){let cfg;try{cfg=cloudGetConfig()}catch(e){alert(e.message);return}",
 "async function cloudRestoreNow(){if(!$('cloudBackupCode').value.trim()){const code=prompt('请输入旧手机保存的恢复码');if(!code)return;$('cloudBackupCode').value=code.trim();if($('cloudApiUrl'))$('cloudApiUrl').value='https://121.37.133.217';}let cfg;try{cfg=cloudGetConfig()}catch(e){alert(e.message);return}try{const vr=await fetch(cfg.url+'/recovery/verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({recoveryCode:cfg.code})});const va=await vr.json();if(!vr.ok||!va.success)throw new Error(va.message||'恢复码验证失败')}catch(e){alert('恢复码验证失败：'+(e.message||e));return}")
+# Ensure the post-1.7.60 cloud handlers actually call the recovery API.
+backup_gate = "try{const rr=await fetch(cfg.url+'/recovery/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({recoveryCode:cfg.code})});const ra=await rr.json();if(!rr.ok||!ra.success)throw new Error(ra.message||'恢复码登记失败')}catch(e){alert('恢复码登记失败：'+(e.message||e));return}"
+restore_gate = "try{const vr=await fetch(cfg.url+'/recovery/verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({recoveryCode:cfg.code})});const va=await vr.json();if(!vr.ok||!va.success)throw new Error(va.message||'恢复码验证失败')}catch(e){alert('恢复码验证失败：'+(e.message||e));return}"
+s, nb = re.subn(r"(async function cloudBackupNow\(\)\{.*?let cfg;try\{cfg=cloudGetConfig\(\)\}catch\(e\)\{alert\(e.message\);return\})", lambda m:m.group(1)+backup_gate, s, count=1, flags=re.S)
+s, nr = re.subn(r"(async function cloudRestoreNow\(\)\{.*?let cfg;try\{cfg=cloudGetConfig\(\)\}catch\(e\)\{alert\(e.message\);return\})", lambda m:m.group(1)+restore_gate, s, count=1, flags=re.S)
+if nb != 1 or nr != 1: raise SystemExit("Recovery API integration did not match handlers: "+str(nb)+","+str(nr))
+
 s=s.replace("考勤助手 · 版本 1.7.66","考勤助手 · 版本 1.7.67")
 html.write_text(s,encoding="utf-8")
 
