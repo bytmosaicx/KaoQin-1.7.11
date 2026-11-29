@@ -23,9 +23,9 @@ import java.util.concurrent.TimeUnit;
 
 public class MainActivity extends Activity {
     static final String PREF="monitor_events";
-    TextView status, detail, history, backups, refreshed;
+    TextView status, detail, history, backups, refreshed, resources;
     final Handler handler=new Handler(Looper.getMainLooper());
-    final Runnable liveRefresh=new Runnable(){ public void run(){ if(!isFinishing()){ checkNow(); loadBackups(); handler.postDelayed(this,60000); } } };
+    final Runnable liveRefresh=new Runnable(){ public void run(){ if(!isFinishing()){ checkNow(); loadBackups(); loadResources(); handler.postDelayed(this,60000); } } };
     @Override public void onCreate(Bundle b) {
         super.onCreate(b); createChannel();
         if (Build.VERSION.SDK_INT>=33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED)
@@ -35,14 +35,14 @@ public class MainActivity extends Activity {
         TextView sub=new TextView(this); sub.setText("考勤助手 · 服务器与云备份监测"); sub.setTextSize(14); sub.setTextColor(0xff667085); root.addView(sub);
         status=card(root,"服务器状态","正在检测…");
         detail=card(root,"检测详情","连接华为云 HTTPS 健康接口");
-        TextView backupTitle=new TextView(this); backupTitle.setText("云端备份详情"); backupTitle.setTextSize(20); backupTitle.setTypeface(null,Typeface.BOLD); backupTitle.setPadding(0,24,0,8); root.addView(backupTitle);
+        TextView resourceTitle=new TextView(this); resourceTitle.setText("服务器资源"); resourceTitle.setTextSize(20); resourceTitle.setTypeface(null,Typeface.BOLD); resourceTitle.setPadding(0,24,0,8); root.addView(resourceTitle);\n        resources=card(root,"资源使用情况","正在获取 CPU、内存和磁盘数据…");\n        TextView backupTitle=new TextView(this); backupTitle.setText("云端备份详情"); backupTitle.setTextSize(20); backupTitle.setTypeface(null,Typeface.BOLD); backupTitle.setPadding(0,24,0,8); root.addView(backupTitle);
         refreshed=new TextView(this); refreshed.setText("更新时间：正在获取"); refreshed.setTextSize(12); refreshed.setTextColor(0xff667085); refreshed.setPadding(2,6,2,0); root.addView(refreshed);
         backups=card(root,"备份列表","正在自动读取云端备份记录…");
         Button refresh=new Button(this); refresh.setText("立即检测服务器和备份"); root.addView(refresh);
         TextView histTitle=new TextView(this); histTitle.setText("异常记录"); histTitle.setTextSize(19); histTitle.setTypeface(null,Typeface.BOLD); histTitle.setPadding(0,24,0,8); root.addView(histTitle);
         history=new TextView(this); history.setTextSize(13); history.setTextColor(0xff344054); root.addView(history);
         ScrollView scroll=new ScrollView(this); scroll.addView(root); setContentView(scroll);
-        refresh.setOnClickListener(v->{checkNow(); loadBackups();});
+        refresh.setOnClickListener(v->{checkNow(); loadBackups(); loadResources();});
         WorkManager.getInstance(this).enqueueUniqueWork("cloud-monitor-first-check",ExistingWorkPolicy.REPLACE,new OneTimeWorkRequest.Builder(MonitorWorker.class).build());
         WorkManager.getInstance(this).enqueueUniquePeriodicWork("cloud-monitor",ExistingPeriodicWorkPolicy.UPDATE,new PeriodicWorkRequest.Builder(MonitorWorker.class,15,TimeUnit.MINUTES).build());
         showHistory(); checkNow();
@@ -73,7 +73,20 @@ public class MainActivity extends Activity {
             final String text=output;runOnUiThread(()->{backups.setText(text); if(refreshed!=null)refreshed.setText("最近更新："+new java.text.SimpleDateFormat("HH:mm:ss",java.util.Locale.getDefault()).format(new java.util.Date()));});
         }).start();
     }
-    @Override protected void onResume(){super.onResume();if(history!=null){showHistory();checkNow();loadBackups();handler.removeCallbacks(liveRefresh);handler.postDelayed(liveRefresh,60000);}}
+    String formatBytes(long n){if(n<1024)return n+" B";double v=n/1024.0;String[] u={"KB","MB","GB","TB"};int i=0;while(v>=1024&&i<u.length-1){v/=1024;i++;}return String.format(java.util.Locale.getDefault(),"%.1f %s",v,u[i]);}
+    void loadResources(){
+        resources.setText("正在获取服务器资源数据…");
+        new Thread(()->{HttpURLConnection c=null;String output;
+            try{c=(HttpURLConnection)new URL("https://121.37.133.217/monitor/resources").openConnection();c.setRequestMethod("GET");c.setConnectTimeout(10000);c.setReadTimeout(10000);c.setRequestProperty("X-Monitor-Token","kqm_7c91e5a2b8d34f60_monitor_readonly_2026");
+                int statusCode=c.getResponseCode();InputStream is=statusCode>=200&&statusCode<300?c.getInputStream():c.getErrorStream();ByteArrayOutputStream bos=new ByteArrayOutputStream();byte[] buf=new byte[4096];int n;while((n=is.read(buf))!=-1)bos.write(buf,0,n);
+                JSONObject data=new JSONObject(new String(bos.toByteArray(),StandardCharsets.UTF_8));if(statusCode!=200||!data.optBoolean("success"))throw new Exception(data.optString("error","资源查询失败"));
+                JSONObject mem=data.getJSONObject("memory"),disk=data.getJSONObject("disk");long up=data.optLong("uptimeSeconds",0);
+                output="CPU 使用率："+data.optDouble("cpuPercent",0)+"%\n内存："+formatBytes(mem.optLong("usedBytes"))+" / "+formatBytes(mem.optLong("totalBytes"))+"（"+mem.optDouble("usedPercent",0)+"%）\n磁盘："+formatBytes(disk.optLong("usedBytes"))+" / "+formatBytes(disk.optLong("totalBytes"))+"（"+disk.optDouble("usedPercent",0)+"%）\n磁盘剩余："+formatBytes(disk.optLong("freeBytes"))+"\n运行时间："+(up/86400)+" 天 "+((up%86400)/3600)+" 小时";
+            }catch(Exception e){output="资源读取失败："+e.getMessage();}finally{if(c!=null)c.disconnect();}
+            final String text=output;runOnUiThread(()->resources.setText(text));
+        }).start();
+    }
+    @Override protected void onResume(){super.onResume();if(history!=null){showHistory();checkNow();loadBackups();loadResources();handler.removeCallbacks(liveRefresh);handler.postDelayed(liveRefresh,60000);}}
     @Override protected void onPause(){super.onPause();handler.removeCallbacks(liveRefresh);}
     void showHistory(){history.setText(getSharedPreferences(PREF,0).getString("history","暂无异常记录"));}
 }
