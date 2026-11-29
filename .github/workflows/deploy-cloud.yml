@@ -20,26 +20,32 @@ jobs:
         env:
           HUAWEI_HOST: ${{ secrets.HUAWEI_HOST }}
           HUAWEI_SSH_KEY: ${{ secrets.HUAWEI_SSH_KEY }}
-          HUAWEI_PORT: ${{ secrets.HUAWEI_PORT }}
+          HUAWEI_SSH_KEY_B64: ${{ secrets.HUAWEI_SSH_KEY_B64 }}
         run: |
           set -euo pipefail
           test -n "$HUAWEI_HOST" || { echo "::error::Missing HUAWEI_HOST"; exit 1; }
-          test -n "$HUAWEI_SSH_KEY" || { echo "::error::Missing HUAWEI_SSH_KEY"; exit 1; }
-          echo "Secrets are present."
+          if [[ -z "$HUAWEI_SSH_KEY_B64" && -z "$HUAWEI_SSH_KEY" ]]; then
+            echo "::error::Missing SSH private key secret"
+            exit 1
+          fi
+          echo "Required secrets are present."
 
       - name: Configure and validate SSH key
         shell: bash
         env:
           HUAWEI_HOST: ${{ secrets.HUAWEI_HOST }}
           HUAWEI_SSH_KEY: ${{ secrets.HUAWEI_SSH_KEY }}
+          HUAWEI_SSH_KEY_B64: ${{ secrets.HUAWEI_SSH_KEY_B64 }}
           HUAWEI_PORT: ${{ secrets.HUAWEI_PORT }}
         run: |
           set -euo pipefail
           install -d -m 700 ~/.ssh
-          # Normalize Windows CRLF while preserving the private key's real line breaks.
-          printf '%s\n' "$HUAWEI_SSH_KEY" | tr -d '\r' > ~/.ssh/kaoqin_deploy
+          if [[ -n "$HUAWEI_SSH_KEY_B64" ]]; then
+            printf '%s' "$HUAWEI_SSH_KEY_B64" | base64 --decode > ~/.ssh/kaoqin_deploy
+          else
+            printf '%s\n' "$HUAWEI_SSH_KEY" | tr -d '\r' > ~/.ssh/kaoqin_deploy
+          fi
           chmod 600 ~/.ssh/kaoqin_deploy
-          # Parse the key locally before attempting the network login.
           ssh-keygen -y -f ~/.ssh/kaoqin_deploy > /dev/null
           PORT="${HUAWEI_PORT:-22}"
           ssh-keyscan -p "$PORT" -H "$HUAWEI_HOST" >> ~/.ssh/known_hosts 2>/dev/null
