@@ -35,7 +35,9 @@ public class MainActivity extends Activity {
         TextView sub=new TextView(this); sub.setText("考勤助手 · 服务器与云备份监测"); sub.setTextSize(14); sub.setTextColor(0xff667085); root.addView(sub);
         status=card(root,"服务器状态","正在检测…");
         detail=card(root,"检测详情","连接华为云 HTTPS 健康接口");
-        TextView resourceTitle=new TextView(this); resourceTitle.setText("服务器资源"); resourceTitle.setTextSize(20); resourceTitle.setTypeface(null,Typeface.BOLD); resourceTitle.setPadding(0,24,0,8); root.addView(resourceTitle);\n        resources=card(root,"资源使用情况","正在获取 CPU、内存和磁盘数据…");\n        TextView backupTitle=new TextView(this); backupTitle.setText("云端备份详情"); backupTitle.setTextSize(20); backupTitle.setTypeface(null,Typeface.BOLD); backupTitle.setPadding(0,24,0,8); root.addView(backupTitle);
+        TextView resourceTitle=new TextView(this); resourceTitle.setText("服务器资源"); resourceTitle.setTextSize(20); resourceTitle.setTypeface(null,Typeface.BOLD); resourceTitle.setPadding(0,24,0,8); root.addView(resourceTitle);
+        resources=card(root,"资源使用情况","正在获取 CPU、内存和磁盘数据…");
+        TextView backupTitle=new TextView(this); backupTitle.setText("云端备份详情"); backupTitle.setTextSize(20); backupTitle.setTypeface(null,Typeface.BOLD); backupTitle.setPadding(0,24,0,8); root.addView(backupTitle);
         refreshed=new TextView(this); refreshed.setText("更新时间：正在获取"); refreshed.setTextSize(12); refreshed.setTextColor(0xff667085); refreshed.setPadding(2,6,2,0); root.addView(refreshed);
         backups=card(root,"备份列表","正在自动读取云端备份记录…");
         Button refresh=new Button(this); refresh.setText("立即检测服务器和备份"); root.addView(refresh);
