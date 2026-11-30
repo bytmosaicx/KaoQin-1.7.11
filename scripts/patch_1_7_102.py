@@ -3,28 +3,32 @@ import re,sys
 root=Path(sys.argv[1]); h=root/'app/src/main/assets/index.html'; g=root/'app/build.gradle'
 s=h.read_text(encoding='utf-8')
 
-# Replace the combined dropdown filter with independent quick-tag and text predicates.
+# Quick tag and text search are independent predicates (AND), with visible labels included.
 a=s.find('function historyEventMatchesSearch88(e){')
 b=s.find('\nfunction historySearchMarkup88(){',a)
-if a<0 or b<0: raise SystemExit('1.7.102: history matcher bounds missing')
+if a<0 or b<0: raise SystemExit('1.7.102: matcher bounds missing')
 matcher="""function historyEventMatchesSearch88(e){
  const q=String(window.historySearchQuery88||'').trim().toLocaleLowerCase();
  const tag=String(window.historyQuickTag102||'全部');
  const type=String(e.type||'');
  if(tag==='添加'&&type!=='添加人员')return false;
- if(tag==='删除'&&type!=='删除人员'&&type!=='永久删除人员'&&!/删除/.test(type))return false;
+ if(tag==='删除'&&type!=='删除人员'&&type!=='永久删除人员'&&type!=='恢复删除人员'&&!/删除/.test(type))return false;
  if(tag==='停用'&&type!=='停用人员'&&!/停用/.test(type))return false;
  if(!q)return true;
  const p=e.personId?people.find(x=>String(x.id)===String(e.personId)):null;
  const snapshot=e.exportSnapshot&&typeof e.exportSnapshot==='object'?JSON.stringify(e.exportSnapshot):'';
- const hay=[e.type,e.name,p&&p.name,e.date,e.paymentDate,e.detail,e.note,e.amount,e.method,snapshot].filter(x=>x!==undefined&&x!==null).join(' ').toLocaleLowerCase();
+ const snap=e.exportSnapshot&&typeof e.exportSnapshot==='object'?e.exportSnapshot:{};
+ const meta=[snap.type,snap.kind,snap.category,snap.title,snap.name,e.detail].filter(Boolean).join(' ');
+ const visibleLabel=type==='导出汇总'?(/工资|薪资|payroll/i.test(meta)?'导出工资':'导出考勤'):type;
+ const visibleTime=typeof formatServerBeijingTime72==='function'?formatServerBeijingTime72(e.date||e.paymentDate||''):'';
+ const hay=[visibleLabel,e.type,e.name,p&&p.name,e.date,e.paymentDate,visibleTime,e.detail,e.note,e.amount,e.method,snapshot,meta].filter(x=>x!==undefined&&x!==null).join(' ').toLocaleLowerCase();
  return hay.includes(q);
 }"""
 s=s[:a]+matcher+s[b:]
 
 a=s.find('function historySearchMarkup88(){')
 b=s.find('\nfunction setHistorySearch88',a)
-if a<0 or b<0: raise SystemExit('1.7.102: search markup bounds missing')
+if a<0 or b<0: raise SystemExit('1.7.102: markup bounds missing')
 markup="""function historySearchMarkup88(){
  const q=esc(window.historySearchQuery88||'');
  const selected=String(window.historyQuickTag102||'全部');
@@ -34,44 +38,89 @@ markup="""function historySearchMarkup88(){
 }"""
 s=s[:a]+markup+s[b:]
 
-# The existing 1.7.101 renderer preserves the search DOM; only update the active chip state.
-s=s.replace("window.historyTypeFilter88=window.historyTypeFilter88||'';","window.historyTypeFilter88='';\nwindow.historyFilterOpen88=false;\nwindow.historyQuickTag102=window.historyQuickTag102||'全部';",1)
-marker='function setHistorySearch88(value){'
-if marker not in s: raise SystemExit('1.7.102: search setter missing')
-callback="""function setHistoryQuickTag102(value){
+# Initialise state and preserve the input DOM while only updating result content.
+s=s.replace("window.historyTypeFilter88=window.historyTypeFilter88||'';","window.historyTypeFilter88='';\nwindow.historyFilterOpen88=false;\nwindow.historyQuickTag102=window.historyQuickTag102||'全部';\nwindow.historySearchTimer102=window.historySearchTimer102||null;",1)
+a=s.find('function setHistorySearch88(value){')
+b=s.find('\nfunction historySearchCompositionStart100',a)
+if a<0 or b<0: raise SystemExit('1.7.102: search setter bounds missing')
+handlers="""function setHistoryQuickTag102(value){
  const allowed=['全部','添加','删除','停用'];
  window.historyQuickTag102=allowed.includes(String(value))?String(value):'全部';
  historyPages174.events=1;
  document.querySelectorAll('.history-quick-chip-102').forEach(button=>button.classList.toggle('active',button.getAttribute('data-history-tag')===window.historyQuickTag102));
  renderGlobalEventHistory();
 }
-"""
-s=s.replace(marker,callback+marker,1)
+function setHistorySearch88(value){
+ window.historySearchQuery88=String(value||'');
+ if(window.historySearchComposing100)return;
+ if(window.historySearchTimer102)clearTimeout(window.historySearchTimer102);
+ window.historySearchTimer102=setTimeout(function(){
+  window.historySearchTimer102=null;
+  historyPages174.events=1;
+  renderGlobalEventHistory();
+ },300);
+}"""
+s=s[:a]+handlers+s[b:]
 
-# Remove obsolete dropdown handlers and styles so no hidden filter UI remains.
-a=s.find('function toggleHistoryTypeFilter88(){')
-b=s.find('function showAutoDeletedDetail95',a)
-if a>=0 and b>a:s=s[:a]+s[b:]
-s=re.sub(r'<style id="history-chinese-filter-198">.*?</style>','',s,flags=re.S)
+# Commit IME composition through the same 300ms debounce.
+a=s.find('function historySearchCompositionEnd100(input){')
+b=s.find('\n}',a)
+if a<0 or b<0: raise SystemExit('1.7.102: composition handler bounds missing')
+s=s[:a]+"""function historySearchCompositionEnd100(input){
+ window.historySearchComposing100=false;
+ window.historySearchQuery88=String(input&&input.value||'');
+ setHistorySearch88(window.historySearchQuery88);
+}"""+s[b+2:]
+
+# Friendly centered empty state instead of an empty/blank results panel.
+old="  resultsHost.innerHTML=section('events','全部操作事件',filteredEvents,eventPages);"
+new="  resultsHost.innerHTML=filteredEvents.length?section('events','全部操作事件',filteredEvents,eventPages):'<div class=\"history-empty-state-102\"><div class=\"history-empty-icon-102\">⌕</div><div class=\"history-empty-title-102\">暂无匹配的操作记录</div></div>';"
+if old not in s: raise SystemExit('1.7.102: result render anchor missing')
+s=s.replace(old,new,1)
+
+# Hide keyboard when touch/scroll starts in the result list; tags preserve query and input node.
+helper="""function bindHistoryKeyboardDismiss102(){
+ const host=document.getElementById('historySearchResults101');
+ if(!host||host.dataset.keyboardDismissBound102==='1')return;
+ host.dataset.keyboardDismissBound102='1';
+ const dismiss=function(){const input=document.getElementById('historyEventSearch88');if(input&&document.activeElement===input)input.blur()};
+ host.addEventListener('touchstart',dismiss,{passive:true});
+ host.addEventListener('wheel',dismiss,{passive:true});
+ host.addEventListener('scroll',dismiss,{passive:true});
+}
+"""
+if 'function bindHistoryKeyboardDismiss102' not in s:
+ pos=s.find('function renderGlobalEventHistory(){')
+ if pos<0: raise SystemExit('1.7.102: renderer insertion point missing')
+ s=s[:pos]+helper+s[pos:]
+oldcall=new
+if oldcall not in s: raise SystemExit('1.7.102: result output not found for keyboard binding')
+s=s.replace(oldcall,oldcall+"\n  bindHistoryKeyboardDismiss102();",1)
+
+# Remove obsolete dropdown styling and text.
+s=re.sub(r'<style[^>]*history-chinese-filter-198[^>]*>.*?</style>','',s,flags=re.S)
+s=s.replace('筛选⌄','')
 
 css="""<style id="history-quick-tags-102">
 #history .history-search-wrap-188{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:9px!important;width:100%!important;margin:0 0 12px!important}
-#history .history-search-input-wrap-188{width:100%!important;min-width:0!important;box-sizing:border-box!important}
-#history .history-quick-tags-102{display:flex;align-items:center;gap:8px;width:100%;padding:1px 0 3px}
+#history .history-search-input-wrap-188{width:100%!important;min-width:0!important;flex:0 0 44px!important;box-sizing:border-box!important}
+#history .history-quick-tags-102{display:flex;align-items:center;gap:8px;width:100%;padding:1px 0 4px}
 #history .history-quick-chip-102{flex:1 1 0;min-width:0;height:38px;padding:0 8px;border:0;border-radius:22px;background:#edf6f1;color:#176b55;font-size:13px;font-weight:700;white-space:nowrap}
 #history .history-quick-chip-102.active{background:#08795b;color:#fff}
+#history .history-empty-state-102{min-height:260px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;color:#7f8983}
+#history .history-empty-icon-102{width:76px;height:76px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#edf6f1;color:#7cad91;font-size:48px;line-height:1}
+#history .history-empty-title-102{font-size:15px;font-weight:700;color:#4d5952}
 </style>"""
 s=re.sub(r'<style id="history-quick-tags-102">.*?</style>','',s,flags=re.S)
 s=s.replace('</head>',css+'\n</head>',1)
-s=s.replace('筛选⌄','')
 
-for token in ('historyQuickTag102','setHistoryQuickTag102','history-quick-tags-102','全部','添加','删除','停用'):
+for token in ('historyQuickTag102','historySearchTimer102','history-quick-tags-102','history-empty-state-102','bindHistoryKeyboardDismiss102','visibleLabel','},300);'):
  if token not in s: raise SystemExit('1.7.102: missing marker '+token)
-if 'history-filter-menu-198' in s or '筛选⌄' in s: raise SystemExit('1.7.102: legacy dropdown remains')
+if '筛选⌄' in s: raise SystemExit('1.7.102: legacy dropdown label remains')
 
 gt=g.read_text(encoding='utf-8')
 a=gt.count('versionCode 111'); b=gt.count("versionName '1.7.101'")
 if a!=1 or b!=1: raise SystemExit(f'1.7.102: expected 1.7.101/versionCode 111 base ({a},{b})')
 gt=gt.replace('versionCode 111','versionCode 112',1).replace("versionName '1.7.101'","versionName '1.7.102'",1)
-h.write_text(s,encoding='utf-8');g.write_text(gt,encoding='utf-8')
-print('1.7.102: full-width search plus four quick tags, preserving search DOM and combined filtering')
+h.write_text(s,encoding='utf-8'); g.write_text(gt,encoding='utf-8')
+print('1.7.102: 300ms debounce, empty state, stable input, keyboard dismissal and quick chips applied')
