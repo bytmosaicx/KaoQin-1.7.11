@@ -101,6 +101,7 @@ newcall=oldcall.replace('  refreshDeletedCountdowns();','  bindHistoryKeyboardDi
 if oldcall not in s: raise SystemExit('1.7.102: result refresh anchor missing')
 s=s.replace(oldcall,newcall,1)
 
+s=re.sub(r'<style id="history-chinese-filter-198">.*?</style>','',s,flags=re.S)
 css="""<style id="history-quick-tags-102">
 #history .history-search-wrap-188{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:9px!important;width:100%!important;margin:0 0 12px!important}
 #history .history-search-input-wrap-188{width:100%!important;min-width:0!important;flex:0 0 44px!important;box-sizing:border-box!important}
