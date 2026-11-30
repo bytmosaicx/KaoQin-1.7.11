@@ -59,6 +59,9 @@ callback="""function setHistoryQuickTag102(value){
 if 'function setHistoryQuickTag102(value)' not in s:
  s=s.replace(marker,callback+marker,1)
 
+# Remove legacy dropdown styling and outside-click listener; the chip row has no menu.
+s=re.sub(r'<style id=\"history-chinese-filter-198\">.*?</style>','',s,flags=re.S)
+s=re.sub(r'function closeHistoryFilterOutside98\\(ev\\)\\{.*?window.historyFilterOutsideBound98=true\\}', '', s, flags=re.S)
 # Replace legacy dropdown styles with compact, touch-friendly chips.
 css="""<style id="history-quick-tags-102">
 #history .history-search-wrap-188{display:flex;flex-direction:column;align-items:stretch;gap:9px;width:100%;margin:0 0 12px}
