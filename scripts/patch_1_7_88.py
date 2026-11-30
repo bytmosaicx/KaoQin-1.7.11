@@ -41,7 +41,7 @@ if 'function historyEventMatchesSearch88(e)' not in s:
 
 renderer=renderer.replace(
  "const events=all;",
- "const events=all;\\n  const filteredEvents=events.filter(historyEventMatchesSearch88);",
+ "const events=all;" + chr(10) + "  const filteredEvents=events.filter(historyEventMatchesSearch88);",
  1)
 renderer=renderer.replace("Math.ceil(events.length/pageSize)","Math.ceil(filteredEvents.length/pageSize)",1)
 renderer=renderer.replace("section('events','全部操作事件',events,eventPages)","section('events','全部操作事件',filteredEvents,eventPages)",1)
