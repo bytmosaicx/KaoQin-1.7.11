@@ -38,6 +38,7 @@ on:
       - 'scripts/patch_1_7_95.py'
       - 'scripts/patch_1_7_96.py'
       - 'scripts/patch_1_7_97.py'
+      - 'scripts/patch_1_7_98.py'
   workflow_dispatch:
 
 permissions:
@@ -140,12 +141,14 @@ jobs:
         run: python3 scripts/patch_1_7_96.py "$PROJECT_DIR"
       - name: Apply 1.7.97 inline color fix
         run: python3 scripts/patch_1_7_97.py "$PROJECT_DIR"
+      - name: Apply 1.7.98 Chinese history category filter
+        run: python3 scripts/patch_1_7_98.py "$PROJECT_DIR"
       - name: Verify version, features and JavaScript
         shell: bash
         run: |
           set -euo pipefail
-          grep -q "versionName '1.7.97'" "$PROJECT_DIR/app/build.gradle"
-          grep -q "versionCode 107" "$PROJECT_DIR/app/build.gradle"
+          grep -q "versionName '1.7.98'" "$PROJECT_DIR/app/build.gradle"
+          grep -q "versionCode 108" "$PROJECT_DIR/app/build.gradle"
           ! grep -q 'data-manual-delete-after' "$PROJECT_DIR/app/src/main/assets/index.html"
           ! grep -q '满1个月后可删' "$PROJECT_DIR/app/src/main/assets/index.html"
           grep -q 'deleted-retention-modal-177' "$PROJECT_DIR/app/src/main/assets/index.html"
@@ -186,6 +189,9 @@ jobs:
           grep -q 'rows.find(r=>String(r.id)===String(picked.backupId))' "$PROJECT_DIR/app/src/main/assets/index.html"
           grep -q 'showAutoDeletedDetail95' "$PROJECT_DIR/app/src/main/assets/index.html"
           grep -q 'delete-history-inline-colors-197' "$PROJECT_DIR/app/src/main/assets/index.html"
+          grep -q 'history-chinese-filter-198' "$PROJECT_DIR/app/src/main/assets/index.html"
+          grep -q 'historyCategoryMatches98' "$PROJECT_DIR/app/src/main/assets/index.html"
+          grep -q 'closeHistoryFilterOutside98' "$PROJECT_DIR/app/src/main/assets/index.html"
           grep -q 'color:#16845f!important;font-weight:700!important' "$PROJECT_DIR/app/src/main/assets/index.html"
           grep -q '历史记录</span>中恢复' "$PROJECT_DIR/app/src/main/assets/index.html"
           grep -q '已被系统自动删除' "$PROJECT_DIR/app/src/main/assets/index.html"
@@ -249,6 +255,6 @@ jobs:
       - name: Upload signed APK
         uses: actions/upload-artifact@v4
         with:
-          name: KaoQin-1.7.97-release-apk
+          name: KaoQin-1.7.98-release-apk
           path: '**/build/outputs/apk/release/*.apk'
           if-no-files-found: error
