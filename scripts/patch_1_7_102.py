@@ -32,7 +32,7 @@ markup="""function historySearchMarkup88(){
  const q=esc(window.historySearchQuery88||'');
  const selected=String(window.historyQuickTag102||'全部');
  const tags=['全部','添加','删除','停用'];
- const chips='<div class="history-quick-tags-102">'+tags.map(x=>'<button type="button" data-history-tag="'+x+'" class="history-quick-chip-102 '+(selected===x?'active':'')+'" onclick="setHistoryQuickTag102(\\''+x+'\\')">'+x+'</button>').join('')+'</div>';
+ const chips='<div class="history-quick-tags-102">'+tags.map(x=>'<button type="button" data-history-tag="'+x+'" class="history-quick-chip-102 '+(selected===x?'active':'')+'" onclick="setHistoryQuickTag102(this.dataset.historyTag)">'+x+'</button>').join('')+'</div>';
  return '<div class="history-search-wrap-188"><div class="history-search-input-wrap-188"><span class="history-search-icon-188">⌕</span><input id="historyEventSearch88" type="search" value="'+q+'" placeholder="搜索：成员 / 操作类型 / 关键词" oncompositionstart="historySearchCompositionStart100()" oncompositionend="historySearchCompositionEnd100(this)" oninput="setHistorySearch88(this.value)"></div>'+chips+'</div>';
 }"""
 s=s[:a]+markup+s[b:]
