@@ -154,8 +154,6 @@ jobs:
         run: python3 scripts/patch_1_7_100.py "$PROJECT_DIR"
       - name: Apply 1.7.101 stable history search DOM fix
         run: python3 scripts/patch_1_7_101.py "$PROJECT_DIR"
-      - name: Apply 1.7.102 full-width search and quick chips
-        run: python3 scripts/patch_1_7_102.py "$PROJECT_DIR"
       - name: Apply 1.7.102 quick chips and search edge cases
         run: python3 scripts/patch_1_7_102.py "$PROJECT_DIR"
       - name: Verify version, features and JavaScript
