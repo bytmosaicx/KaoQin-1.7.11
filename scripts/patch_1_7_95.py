@@ -11,7 +11,7 @@ new="""function purgeExpiredDeletedPeople(){let changed=false;const now=Date.now
 s=s[:start]+new+s[end:]
 
 # Add automatic-purge text and detail interaction to the established compact history renderer.
-if 'const autoPurged=e.type===\\'永久删除人员\\'' not in s:
+if "const autoPurged=e.type==='永久删除人员'" not in s:
     marker="const retentionClickable=e.type==='删除人员';"
     if marker not in s: raise SystemExit('1.7.95: compact history retention marker missing')
     s=s.replace(marker,"const autoPurged=e.type==='永久删除人员';"+marker,1)
