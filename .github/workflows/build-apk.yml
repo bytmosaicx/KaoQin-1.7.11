@@ -159,7 +159,7 @@ jobs:
       - name: Verify version, features and JavaScript
         shell: bash
         run: |
-          set -euo pipefail
+          set -euxo pipefail
           grep -q "versionName '1.7.102'" "$PROJECT_DIR/app/build.gradle"
           grep -q "versionCode 112" "$PROJECT_DIR/app/build.gradle"
           ! grep -q 'data-manual-delete-after' "$PROJECT_DIR/app/src/main/assets/index.html"
