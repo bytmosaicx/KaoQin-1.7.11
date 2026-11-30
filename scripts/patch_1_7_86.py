@@ -43,10 +43,11 @@ a=s.find('function renderGlobalEventHistory(){')
 b=s.find('\nfunction showHistoryPaymentDetail',a)
 if a<0 or b<0: raise SystemExit('1.7.86: cannot isolate compact history renderer')
 renderer=s[a:b]
-old="""      const content=label+(extra?'（'+extra+'）':'');
+old="""      const retentionLink=(e.type==='删除人员'&&p&&p.deleted)
+        ?label+'（<button type="button" class="deleted-retention-person deleted-retention-person-compact" onclick="event.stopPropagation();showDeletedRetentionDetail(\\''+esc(p.id)+'\\')">'+esc(who)+'</button>）'
+        :esc(content);
       const action=e.type==='工资发放'"""
 new="""      const retentionClickable=e.type==='删除人员';
-      const content=label+(extra?'（'+extra+'）':'');
       const contentHtml=retentionClickable
         ?label+(extra?'（<span class="deleted-retention-person-compact">'+esc(extra)+'</span>）':'')
         :esc(content);
@@ -54,7 +55,7 @@ new="""      const retentionClickable=e.type==='删除人员';
       const action=retentionClickable
         ?'showDeletedRetentionEventDetail86(\\''+esc(e.id)+'\\')'
         :e.type==='工资发放'"""
-if old not in renderer: raise SystemExit('1.7.86: row action insertion point missing')
+if old not in renderer: raise SystemExit('1.7.86: retention row action insertion point missing')
 renderer=renderer.replace(old,new,1)
 oldret="""return '<div data-history-event-id="'+esc(e.id)+'" class="history-event history-event-compact '+(interactive?'history-event-interactive':'history-event-static')+'" '+(interactive?'onclick="'+action+'" role="button" tabindex="0"':'')+'><span class="history-event-compact-time">'+esc(when)+'</span><span class="history-event-compact-label">'+retentionLink+(isUnread?"""
 newret="""return '<div data-history-event-id="'+esc(e.id)+'" class="history-event history-event-compact '+(interactive?'history-event-interactive':'history-event-static')+(retentionClickable?' history-event-retention-clickable':'')+'" '+(rowClickable?'onclick="'+action+'" role="button" tabindex="0"':'')+'><span class="history-event-compact-time">'+esc(when)+'</span><span class="history-event-compact-label">'+contentHtml+(isUnread?"""
