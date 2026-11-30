@@ -67,8 +67,8 @@ rows="""  function renderRows(items){
       return '<div class="history-event history-event-compact '+(interactive?'history-event-interactive':'history-event-static')+'" '+(interactive?'onclick="'+action+'" role="button" tabindex="0"':'')+'><span class="history-event-compact-time">'+esc(when)+'</span><span class="history-event-compact-label">'+esc(content)+(isUnread?'<i class="history-unread-tag">未读</i>':'')+'</span>'+(interactive?'<span class="history-event-compact-arrow">›</span>':'')+'</div>';
     }).join('');
   }"""
-renderer=renderer.slice(0,start)+rows+renderer.slice(end)
-s=s.slice(0,a)+renderer+s.slice(b)
+renderer=renderer[:start]+rows+renderer[end:]
+s=s[:a]+renderer+s[b:]
 
 css = """<style id="history-compact-color-182">
 #history .history-category-174 .history-event-list{gap:7px}
