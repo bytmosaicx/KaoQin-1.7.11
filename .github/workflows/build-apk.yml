@@ -228,7 +228,7 @@ jobs:
           blocks=re.findall(r"<script(?:\s[^>]*)?>(.*?)</script>",h,re.S|re.I)
           Path("/tmp/kaoqin-inline.js").write_text("\n".join(blocks),encoding="utf-8")
           PY
-          node --check /tmp/kaoqin-inline.js
+          node --check /tmp/kaoqin-inline.js 2>&1 || { echo '--- JavaScript syntax context ---'; nl -ba /tmp/kaoqin-inline.js | tail -80; exit 1; }
       - name: Decode and verify signing key
         shell: bash
         env:
