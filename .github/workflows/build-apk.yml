@@ -44,6 +44,7 @@ on:
       - 'scripts/patch_1_7_101.py'
       - 'scripts/patch_1_7_102.py'
       - 'scripts/patch_1_7_103.py'
+      - 'scripts/patch_1_7_106.py'
       - 'scripts/patch_1_7_102.py'
   workflow_dispatch:
 
@@ -159,12 +160,14 @@ jobs:
         run: python3 scripts/patch_1_7_102.py "$PROJECT_DIR"
       - name: Apply 1.7.103 global search priority and return reset
         run: python3 scripts/patch_1_7_103.py "$PROJECT_DIR"
+      - name: Apply 1.7.106 Android WebView search-clear fix
+        run: python3 scripts/patch_1_7_106.py "$PROJECT_DIR"
       - name: Verify version, features and JavaScript
         shell: bash
         run: |
           set -euxo pipefail
-          grep -q "versionName '1.7.103'" "$PROJECT_DIR/app/build.gradle"
-          grep -q "versionCode 113" "$PROJECT_DIR/app/build.gradle"
+          grep -q "versionName '1.7.106'" "$PROJECT_DIR/app/build.gradle"
+          grep -q "versionCode 116" "$PROJECT_DIR/app/build.gradle"
           ! grep -q 'data-manual-delete-after' "$PROJECT_DIR/app/src/main/assets/index.html"
           ! grep -q '满1个月后可删' "$PROJECT_DIR/app/src/main/assets/index.html"
           grep -q 'deleted-retention-modal-177' "$PROJECT_DIR/app/src/main/assets/index.html"
@@ -214,6 +217,7 @@ jobs:
           grep -q 'history-quick-tags-102' "$PROJECT_DIR/app/src/main/assets/index.html"
           grep -q 'setHistoryQuickTag102' "$PROJECT_DIR/app/src/main/assets/index.html"
           grep -q 'historyQuickTag102' "$PROJECT_DIR/app/src/main/assets/index.html"
+          grep -q 'bindHistorySearchClearEvents106' "$PROJECT_DIR/app/src/main/assets/index.html"
           grep -q 'search-disabled' "$PROJECT_DIR/app/src/main/assets/index.html"
           grep -q "if(!q){" "$PROJECT_DIR/app/src/main/assets/index.html"
           grep -q "window.historyQuickTag102='全部'" "$PROJECT_DIR/app/src/main/assets/index.html"
@@ -283,6 +287,6 @@ jobs:
       - name: Upload signed APK
         uses: actions/upload-artifact@v4
         with:
-          name: KaoQin-1.7.103-release-apk
+          name: KaoQin-1.7.106-release-apk
           path: '**/build/outputs/apk/release/*.apk'
           if-no-files-found: error
