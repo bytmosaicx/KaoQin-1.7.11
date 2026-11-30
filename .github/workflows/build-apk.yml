@@ -26,6 +26,7 @@ on:
       - 'scripts/patch_1_7_83.py'
       - 'scripts/patch_1_7_84.py'
       - 'scripts/patch_1_7_85.py'
+      - 'scripts/patch_1_7_86.py'
   workflow_dispatch:
 
 permissions:
@@ -104,12 +105,14 @@ jobs:
         run: python3 scripts/patch_1_7_84.py "$PROJECT_DIR"
       - name: Apply 1.7.85 move clear beside unread and remove all-read action
         run: python3 scripts/patch_1_7_85.py "$PROJECT_DIR"
+      - name: Apply 1.7.86 full deletion-row interaction and unread-count repair
+        run: python3 scripts/patch_1_7_86.py "$PROJECT_DIR"
       - name: Verify version, features and JavaScript
         shell: bash
         run: |
           set -euo pipefail
-          grep -q "versionName '1.7.85'" "$PROJECT_DIR/app/build.gradle"
-          grep -q "versionCode 95" "$PROJECT_DIR/app/build.gradle"
+          grep -q "versionName '1.7.86'" "$PROJECT_DIR/app/build.gradle"
+          grep -q "versionCode 96" "$PROJECT_DIR/app/build.gradle"
           ! grep -q 'data-manual-delete-after' "$PROJECT_DIR/app/src/main/assets/index.html"
           ! grep -q '满1个月后可删' "$PROJECT_DIR/app/src/main/assets/index.html"
           grep -q 'deleted-retention-modal-177' "$PROJECT_DIR/app/src/main/assets/index.html"
@@ -121,6 +124,9 @@ jobs:
           grep -q 'deleted-retention-person-compact' "$PROJECT_DIR/app/src/main/assets/index.html"
           grep -q 'history-unread-top-184' "$PROJECT_DIR/app/src/main/assets/index.html"
           grep -q 'history-clear-next-to-unread-185' "$PROJECT_DIR/app/src/main/assets/index.html"
+          grep -q 'history-row-click-font-186' "$PROJECT_DIR/app/src/main/assets/index.html"
+          grep -q 'showDeletedRetentionEventDetail86' "$PROJECT_DIR/app/src/main/assets/index.html"
+          grep -q 'GLOBAL_EVENT_READ_INIT_V3' "$PROJECT_DIR/app/src/main/assets/index.html"
           grep -q 'class=\"history-clear-top\"' "$PROJECT_DIR/app/src/main/assets/index.html"
           ! grep -q '>全部已读</button>' "$PROJECT_DIR/app/src/main/assets/index.html"
           grep -q 'jumpToNextUnreadHistoryEvent84' "$PROJECT_DIR/app/src/main/assets/index.html"
@@ -193,6 +199,6 @@ jobs:
       - name: Upload signed APK
         uses: actions/upload-artifact@v4
         with:
-          name: KaoQin-1.7.85-release-apk
+          name: KaoQin-1.7.86-release-apk
           path: '**/build/outputs/apk/release/*.apk'
           if-no-files-found: error
