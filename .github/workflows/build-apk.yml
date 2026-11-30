@@ -36,6 +36,7 @@ on:
       - 'scripts/patch_1_7_93.py'
       - 'scripts/patch_1_7_94.py'
       - 'scripts/patch_1_7_95.py'
+      - 'scripts/patch_1_7_96.py'
   workflow_dispatch:
 
 permissions:
@@ -134,12 +135,14 @@ jobs:
         run: python3 scripts/patch_1_7_94.py "$PROJECT_DIR"
       - name: Apply 1.7.95 automatic deletion and audit history
         run: python3 scripts/patch_1_7_95.py "$PROJECT_DIR"
+      - name: Apply 1.7.96 deletion confirmation dialog refinement
+        run: python3 scripts/patch_1_7_96.py "$PROJECT_DIR"
       - name: Verify version, features and JavaScript
         shell: bash
         run: |
           set -euo pipefail
-          grep -q "versionName '1.7.95'" "$PROJECT_DIR/app/build.gradle"
-          grep -q "versionCode 105" "$PROJECT_DIR/app/build.gradle"
+          grep -q "versionName '1.7.96'" "$PROJECT_DIR/app/build.gradle"
+          grep -q "versionCode 106" "$PROJECT_DIR/app/build.gradle"
           ! grep -q 'data-manual-delete-after' "$PROJECT_DIR/app/src/main/assets/index.html"
           ! grep -q '满1个月后可删' "$PROJECT_DIR/app/src/main/assets/index.html"
           grep -q 'deleted-retention-modal-177' "$PROJECT_DIR/app/src/main/assets/index.html"
@@ -179,6 +182,8 @@ jobs:
           grep -q 'close({backupId:r.id})' "$PROJECT_DIR/app/src/main/assets/index.html"
           grep -q 'rows.find(r=>String(r.id)===String(picked.backupId))' "$PROJECT_DIR/app/src/main/assets/index.html"
           grep -q 'showAutoDeletedDetail95' "$PROJECT_DIR/app/src/main/assets/index.html"
+          grep -q 'delete-history-highlight-196' "$PROJECT_DIR/app/src/main/assets/index.html"
+          grep -q '历史记录</span>中恢复' "$PROJECT_DIR/app/src/main/assets/index.html"
           grep -q '已被系统自动删除' "$PROJECT_DIR/app/src/main/assets/index.html"
           python3 - "$PROJECT_DIR/app/src/main/assets/index.html" <<'PY'
           import re,sys
@@ -240,6 +245,6 @@ jobs:
       - name: Upload signed APK
         uses: actions/upload-artifact@v4
         with:
-          name: KaoQin-1.7.95-release-apk
+          name: KaoQin-1.7.96-release-apk
           path: '**/build/outputs/apk/release/*.apk'
           if-no-files-found: error
