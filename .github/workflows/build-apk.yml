@@ -30,6 +30,7 @@ on:
       - 'scripts/patch_1_7_87.py'
       - 'scripts/patch_1_7_88.py'
       - 'scripts/patch_1_7_89.py'
+      - 'scripts/patch_1_7_90.py'
   workflow_dispatch:
 
 permissions:
@@ -116,12 +117,14 @@ jobs:
         run: python3 scripts/patch_1_7_88.py "$PROJECT_DIR"
       - name: Apply 1.7.89 history reset and font update
         run: python3 scripts/patch_1_7_89.py "$PROJECT_DIR"
+      - name: Apply 1.7.90 stray text cleanup and visible font increase
+        run: python3 scripts/patch_1_7_90.py "$PROJECT_DIR"
       - name: Verify version, features and JavaScript
         shell: bash
         run: |
           set -euo pipefail
-          grep -q "versionName '1.7.89'" "$PROJECT_DIR/app/build.gradle"
-          grep -q "versionCode 99" "$PROJECT_DIR/app/build.gradle"
+          grep -q "versionName '1.7.90'" "$PROJECT_DIR/app/build.gradle"
+          grep -q "versionCode 100" "$PROJECT_DIR/app/build.gradle"
           ! grep -q 'data-manual-delete-after' "$PROJECT_DIR/app/src/main/assets/index.html"
           ! grep -q '满1个月后可删' "$PROJECT_DIR/app/src/main/assets/index.html"
           grep -q 'deleted-retention-modal-177' "$PROJECT_DIR/app/src/main/assets/index.html"
@@ -141,6 +144,8 @@ jobs:
           grep -q 'historyEventMatchesSearch88' "$PROJECT_DIR/app/src/main/assets/index.html"
           grep -q 'historySearchMarkup88' "$PROJECT_DIR/app/src/main/assets/index.html"
           grep -q 'history-font-plus-one-189' "$PROJECT_DIR/app/src/main/assets/index.html"
+          grep -q 'removeStrayTopSlashN90' "$PROJECT_DIR/app/src/main/assets/index.html"
+          grep -q 'history-font-visible-increase-190' "$PROJECT_DIR/app/src/main/assets/index.html"
           grep -q "historySearchQuery88=''" "$PROJECT_DIR/app/src/main/assets/index.html"
           grep -q 'class=\"history-clear-top\"' "$PROJECT_DIR/app/src/main/assets/index.html"
           ! grep -q '>全部已读</button>' "$PROJECT_DIR/app/src/main/assets/index.html"
@@ -214,6 +219,6 @@ jobs:
       - name: Upload signed APK
         uses: actions/upload-artifact@v4
         with:
-          name: KaoQin-1.7.89-release-apk
+          name: KaoQin-1.7.90-release-apk
           path: '**/build/outputs/apk/release/*.apk'
           if-no-files-found: error
