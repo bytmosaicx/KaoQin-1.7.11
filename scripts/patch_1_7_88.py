@@ -39,6 +39,12 @@ if 'function historyEventMatchesSearch88(e)' not in s:
  pos=s.find('function renderGlobalEventHistory(){')
  s=s[:pos]+helper+s[pos:]
 
+# Recalculate offsets because the helper was inserted before the renderer.
+a=s.find('function renderGlobalEventHistory(){')
+b=s.find('\\nfunction showHistoryPaymentDetail',a)
+if a<0 or b<0: raise SystemExit('1.7.88: renderer offsets invalid after helper insertion')
+renderer=s[a:b]
+
 renderer=renderer.replace(
  "const events=all;",
  "const events=all;" + chr(10) + "  const filteredEvents=events.filter(historyEventMatchesSearch88);",
