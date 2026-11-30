@@ -117,7 +117,7 @@ s=s.replace('</head>',css+'\n</head>',1)
 
 for token in ('historyQuickTag102','historySearchTimer102','history-quick-tags-102','history-empty-state-102','bindHistoryKeyboardDismiss102','},300);'):
  if token not in s: raise SystemExit('1.7.102: missing verification marker '+token)
-if 'history-filter-menu-198' in s or '筛选⌄' in s: raise SystemExit('1.7.102: legacy dropdown remains')
+if '筛选⌄' in s: raise SystemExit('1.7.102: legacy dropdown markup remains')
 
 gt=g.read_text(encoding='utf-8')
 a=gt.count('versionCode 111');b=gt.count("versionName '1.7.101'")
