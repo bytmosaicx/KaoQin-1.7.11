@@ -68,10 +68,7 @@ a=s.find('function setHistorySearch88(value){')
 b=s.find('\nfunction historySearchCompositionStart100',a)
 if a<0 or b<0: raise SystemExit('1.7.103: search setter bounds missing')
 s=s[:a]+setter+s[b:]
-# On query changes, update chip disabled/active UI in place after the debounce render.
-old="  historyPages174.events=1;\n  renderGlobalEventHistory();\n },300);"
-new="  historyPages174.events=1;\n  renderGlobalEventHistory();\n },300);"
-if old not in s: raise SystemExit('1.7.103: debounce handler anchor missing')
+# Search setter above synchronizes the existing chip DOM immediately.
 
 # Add immediate UI state synchronization without touching the stable search input node.
 oldcss="#history .history-quick-chip-102.active{background:#08795b;color:#fff}"
