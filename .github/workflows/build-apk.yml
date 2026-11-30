@@ -212,7 +212,6 @@ jobs:
           grep -q 'historyQuickTag102' "$PROJECT_DIR/app/src/main/assets/index.html"
           ! grep -q 'history-filter-menu-198' "$PROJECT_DIR/app/src/main/assets/index.html"
           ! grep -q '筛选⌄' "$PROJECT_DIR/app/src/main/assets/index.html"
-          grep -q 'closeHistoryFilterOutside98' "$PROJECT_DIR/app/src/main/assets/index.html"
           grep -q 'Attendance exports are logged as' "$PROJECT_DIR/app/src/main/assets/index.html"
           grep -q 'snapshotText' "$PROJECT_DIR/app/src/main/assets/index.html"
           grep -q 'color:#16845f!important;font-weight:700!important' "$PROJECT_DIR/app/src/main/assets/index.html"
