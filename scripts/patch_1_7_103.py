@@ -35,7 +35,39 @@ old="const chips='<div class=\"history-quick-tags-102\">'+tags.map(x=>'<button t
 new="const searching=String(window.historySearchQuery88||'').trim().length>0;\n const chips='<div class=\"history-quick-tags-102 '+(searching?'search-disabled':'')+'\">'+tags.map(x=>'<button type=\"button\" '+(searching?'disabled aria-disabled=\"true\"':'')+' data-history-tag=\"'+x+'\" class=\"history-quick-chip-102 '+(selected===x&&!searching?'active':'')+'\" onclick=\"setHistoryQuickTag102(this.dataset.historyTag)\">'+x+'</button>').join('')+'</div>';"
 if old not in s: raise SystemExit('1.7.103: chip markup anchor missing')
 s=s.replace(old,new,1)
-
+live="""function syncHistorySearchChipState88(){
+ const searching=String(window.historySearchQuery88||'').trim().length>0;
+ const wrap=document.querySelector('#history .history-quick-tags-102');
+ if(!wrap)return;
+ wrap.classList.toggle('search-disabled',searching);
+ wrap.querySelectorAll('.history-quick-chip-102').forEach(button=>{
+  button.disabled=searching;
+  button.setAttribute('aria-disabled',searching?'true':'false');
+  button.classList.toggle('active',!searching&&button.getAttribute('data-history-tag')===String(window.historyQuickTag102||'全部'));
+ });
+}
+"""
+if 'function syncHistorySearchChipState88' not in s:
+ pos=s.find('function openHistory(personId=null){')
+ if pos<0: raise SystemExit('1.7.103: openHistory insertion point missing')
+ s=s[:pos]+live+s[pos:]
+setter="""function setHistorySearch88(value){
+ window.historySearchQuery88=String(value||'');
+ syncHistorySearchChipState88();
+ if(window.historySearchComposing100)return;
+ if(window.historySearchTimer102)clearTimeout(window.historySearchTimer102);
+ window.historySearchTimer102=setTimeout(function(){
+  window.historySearchTimer102=null;
+  historyPages174.events=1;
+  renderGlobalEventHistory();
+  syncHistorySearchChipState88();
+ },300);
+}
+"""
+a=s.find('function setHistorySearch88(value){')
+b=s.find('\nfunction historySearchCompositionStart100',a)
+if a<0 or b<0: raise SystemExit('1.7.103: search setter bounds missing')
+s=s[:a]+setter+s[b:]
 # On query changes, update chip disabled/active UI in place after the debounce render.
 old="  historyPages174.events=1;\n  renderGlobalEventHistory();\n },300);"
 new="  historyPages174.events=1;\n  renderGlobalEventHistory();\n },300);"
@@ -43,7 +75,7 @@ if old not in s: raise SystemExit('1.7.103: debounce handler anchor missing')
 
 # Add immediate UI state synchronization without touching the stable search input node.
 oldcss="#history .history-quick-chip-102.active{background:#08795b;color:#fff}"
-newcss=oldcss+"\n#history .history-quick-tags-102.search-disabled{opacity:.42;filter:grayscale(1)}\n#history .history-quick-chip-102:disabled{cursor:default;pointer-events:none}"
+newcss=oldcss+"\n#history .history-quick-tags-102.search-disabled{opacity:.5!important;filter:grayscale(1)!important}\n#history .history-quick-tags-102.search-disabled .history-quick-chip-102{background:#e5e7eb!important;color:#8a8f98!important;opacity:.5!important;filter:grayscale(1)!important}\n#history .history-quick-tags-102.search-disabled .history-quick-chip-102.active{background:#e5e7eb!important;color:#8a8f98!important}\n#history .history-quick-chip-102:disabled{cursor:default;pointer-events:none}"
 if oldcss not in s: raise SystemExit('1.7.103: chip CSS anchor missing')
 s=s.replace(oldcss,newcss,1)
 
