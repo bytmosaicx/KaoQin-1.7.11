@@ -33,6 +33,7 @@ on:
       - 'scripts/patch_1_7_90.py'
       - 'scripts/patch_1_7_91.py'
       - 'scripts/patch_1_7_92.py'
+      - 'scripts/patch_1_7_93.py'
   workflow_dispatch:
 
 permissions:
@@ -125,12 +126,14 @@ jobs:
         run: python3 scripts/patch_1_7_91.py "$PROJECT_DIR"
       - name: Apply 1.7.92 build-time HTML text cleanup
         run: python3 scripts/patch_1_7_92.py "$PROJECT_DIR"
+      - name: Apply 1.7.93 two-line history rows and readable member names
+        run: python3 scripts/patch_1_7_93.py "$PROJECT_DIR"
       - name: Verify version, features and JavaScript
         shell: bash
         run: |
           set -euo pipefail
-          grep -q "versionName '1.7.92'" "$PROJECT_DIR/app/build.gradle"
-          grep -q "versionCode 102" "$PROJECT_DIR/app/build.gradle"
+          grep -q "versionName '1.7.93'" "$PROJECT_DIR/app/build.gradle"
+          grep -q "versionCode 103" "$PROJECT_DIR/app/build.gradle"
           ! grep -q 'data-manual-delete-after' "$PROJECT_DIR/app/src/main/assets/index.html"
           ! grep -q '满1个月后可删' "$PROJECT_DIR/app/src/main/assets/index.html"
           grep -q 'deleted-retention-modal-177' "$PROJECT_DIR/app/src/main/assets/index.html"
@@ -152,6 +155,7 @@ jobs:
           grep -q 'history-font-plus-one-189' "$PROJECT_DIR/app/src/main/assets/index.html"
           grep -q 'history-font-visible-increase-190' "$PROJECT_DIR/app/src/main/assets/index.html"
           grep -q 'history-font-increase-191' "$PROJECT_DIR/app/src/main/assets/index.html"
+          grep -q 'history-row-two-line-readable-193' "$PROJECT_DIR/app/src/main/assets/index.html"
           ! grep -Eq '>\\\\n<' "$PROJECT_DIR/app/src/main/assets/index.html"
           grep -q "historySearchQuery88=''" "$PROJECT_DIR/app/src/main/assets/index.html"
           grep -q 'class=\"history-clear-top\"' "$PROJECT_DIR/app/src/main/assets/index.html"
@@ -226,6 +230,6 @@ jobs:
       - name: Upload signed APK
         uses: actions/upload-artifact@v4
         with:
-          name: KaoQin-1.7.92-release-apk
+          name: KaoQin-1.7.93-release-apk
           path: '**/build/outputs/apk/release/*.apk'
           if-no-files-found: error
