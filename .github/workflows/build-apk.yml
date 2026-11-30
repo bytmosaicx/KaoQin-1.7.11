@@ -39,6 +39,7 @@ on:
       - 'scripts/patch_1_7_96.py'
       - 'scripts/patch_1_7_97.py'
       - 'scripts/patch_1_7_98.py'
+      - 'scripts/patch_1_7_99.py'
   workflow_dispatch:
 
 permissions:
@@ -143,12 +144,14 @@ jobs:
         run: python3 scripts/patch_1_7_97.py "$PROJECT_DIR"
       - name: Apply 1.7.98 Chinese history category filter
         run: python3 scripts/patch_1_7_98.py "$PROJECT_DIR"
+      - name: Apply 1.7.99 attendance export filter and search fix
+        run: python3 scripts/patch_1_7_99.py "$PROJECT_DIR"
       - name: Verify version, features and JavaScript
         shell: bash
         run: |
           set -euo pipefail
-          grep -q "versionName '1.7.98'" "$PROJECT_DIR/app/build.gradle"
-          grep -q "versionCode 108" "$PROJECT_DIR/app/build.gradle"
+          grep -q "versionName '1.7.99'" "$PROJECT_DIR/app/build.gradle"
+          grep -q "versionCode 109" "$PROJECT_DIR/app/build.gradle"
           ! grep -q 'data-manual-delete-after' "$PROJECT_DIR/app/src/main/assets/index.html"
           ! grep -q '满1个月后可删' "$PROJECT_DIR/app/src/main/assets/index.html"
           grep -q 'deleted-retention-modal-177' "$PROJECT_DIR/app/src/main/assets/index.html"
@@ -192,6 +195,8 @@ jobs:
           grep -q 'history-chinese-filter-198' "$PROJECT_DIR/app/src/main/assets/index.html"
           grep -q 'historyCategoryMatches98' "$PROJECT_DIR/app/src/main/assets/index.html"
           grep -q 'closeHistoryFilterOutside98' "$PROJECT_DIR/app/src/main/assets/index.html"
+          grep -q 'Attendance exports are logged as' "$PROJECT_DIR/app/src/main/assets/index.html"
+          grep -q 'snapshotText' "$PROJECT_DIR/app/src/main/assets/index.html"
           grep -q 'color:#16845f!important;font-weight:700!important' "$PROJECT_DIR/app/src/main/assets/index.html"
           grep -q '历史记录</span>中恢复' "$PROJECT_DIR/app/src/main/assets/index.html"
           grep -q '已被系统自动删除' "$PROJECT_DIR/app/src/main/assets/index.html"
@@ -255,6 +260,6 @@ jobs:
       - name: Upload signed APK
         uses: actions/upload-artifact@v4
         with:
-          name: KaoQin-1.7.98-release-apk
+          name: KaoQin-1.7.99-release-apk
           path: '**/build/outputs/apk/release/*.apk'
           if-no-files-found: error
