@@ -40,11 +40,11 @@ if 'function historyEventMatchesSearch88(e)' not in s:
  s=s[:pos]+helper+s[pos:]
 
 renderer=renderer.replace(
- "const events=all.filter(e=>!deletedTypes.includes(e.type));",
- "const events=all.filter(e=>!deletedTypes.includes(e.type));\n  const filteredEvents=events.filter(historyEventMatchesSearch88);",
+ "const events=all;",
+ "const events=all;\\n  const filteredEvents=events.filter(historyEventMatchesSearch88);",
  1)
 renderer=renderer.replace("Math.ceil(events.length/pageSize)","Math.ceil(filteredEvents.length/pageSize)",1)
-renderer=renderer.replace("section('events','操作记录',events,eventPages)","section('events','操作记录',filteredEvents,eventPages)",1)
+renderer=renderer.replace("section('events','全部操作事件',events,eventPages)","section('events','全部操作事件',filteredEvents,eventPages)",1)
 if "const filteredEvents=events.filter(historyEventMatchesSearch88);" not in renderer:
  raise SystemExit('1.7.88: event list filtering insertion failed')
 if "section('events','操作记录',filteredEvents,eventPages)" not in renderer:
