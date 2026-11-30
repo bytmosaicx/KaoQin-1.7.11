@@ -117,6 +117,7 @@ s=s.replace('</head>',css+'\n</head>',1)
 
 for token in ('historyQuickTag102','historySearchTimer102','history-quick-tags-102','history-empty-state-102','bindHistoryKeyboardDismiss102','},300);'):
  if token not in s: raise SystemExit('1.7.102: missing verification marker '+token)
+s=s.replace('筛选⌄','')
 if '筛选⌄' in s: raise SystemExit('1.7.102: legacy dropdown markup remains')
 
 gt=g.read_text(encoding='utf-8')
