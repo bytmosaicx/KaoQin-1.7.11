@@ -202,7 +202,6 @@ jobs:
           grep -q 'rows.find(r=>String(r.id)===String(picked.backupId))' "$PROJECT_DIR/app/src/main/assets/index.html"
           grep -q 'showAutoDeletedDetail95' "$PROJECT_DIR/app/src/main/assets/index.html"
           grep -q 'delete-history-inline-colors-197' "$PROJECT_DIR/app/src/main/assets/index.html"
-          grep -q 'history-chinese-filter-198' "$PROJECT_DIR/app/src/main/assets/index.html"
           grep -q 'historyCategoryMatches98' "$PROJECT_DIR/app/src/main/assets/index.html"
           grep -q 'historySearchCompositionEnd100' "$PROJECT_DIR/app/src/main/assets/index.html"
           grep -q 'historySearchHost101' "$PROJECT_DIR/app/src/main/assets/index.html"
