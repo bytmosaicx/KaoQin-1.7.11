@@ -31,8 +31,8 @@ if 'close({backupId:r.id})' not in s or 'rows.find(r=>String(r.id)===String(pick
     raise SystemExit('1.7.94: stable backup ID checks failed')
 
 g=gradle.read_text(encoding='utf-8')
-g,a=re.subn(r'versionCode\\s+103', 'versionCode 104', g, count=1)
-g,b=re.subn(r"versionName\\s+'1\\.7\\.93'", "versionName '1.7.94'", g, count=1)
+g,a=g.replace('versionCode 103','versionCode 104'), g.count('versionCode 103')
+g,b=g.replace("versionName '1.7.93'", "versionName '1.7.94'"), g.count("versionName '1.7.93'")
 if a!=1 or b!=1:
     raise SystemExit(f'1.7.94: expected 1.7.93/versionCode 103 base (got {a},{b})')
 html.write_text(s,encoding='utf-8')
