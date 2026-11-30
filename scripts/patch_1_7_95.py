@@ -10,19 +10,14 @@ old=s[start:end]
 new="""function purgeExpiredDeletedPeople(){let changed=false;const now=Date.now();people.forEach(p=>{if(!p.deleted||!p.deletedAt)return;const expiry=deletedExpiryTimestamp(p.deletedAt,3);if(expiry===null)return;const remaining=expiry-now;if(remaining>0&&remaining<=48*3600000&&!p.deletedReminder48h){p.deletedReminder48h=true;changed=true;alert('删除到期提醒：人员「'+p.name+'」的3个月保留期将在48小时内结束。若需要保留，请及时点击“恢复”。')}});const expired=people.filter(p=>p.deleted&&p.deletedAt&&deletedExpiryTimestamp(p.deletedAt,3)!==null&&deletedExpiryTimestamp(p.deletedAt,3)<=now);if(expired.length){const ids=new Set(expired.map(p=>p.id));expired.forEach(p=>upsertDeletionLifecycle('永久删除人员',p,new Date(now).toISOString()));const audit=eventLog.filter(e=>ids.has(e.personId)&&e.type==='永久删除人员');eventLog=eventLog.filter(e=>!ids.has(e.personId));audit.forEach(e=>{e.detail='删除保留期满90天，成员资料及关联历史考勤、工资、备注已永久清理。';eventLog.push(e)});people=people.filter(p=>!ids.has(p.id));changed=true;}if(changed)persist()}"""
 s=s[:start]+new+s[end:]
 
-# Match the renderer by replacing its precise final row template.
-needle="""const clickable=e.type==='删除人员'&&p&&p.deleted;const exportClick=e.type==='导出汇总'&&e.exportSnapshot;return `<div class="history-event" ${(clickable||exportClick)?'onclick="'+(exportClick?`openExportHistoryDetail('${esc(e.id)}')`:'showDeletedRetentionRule()')+'" style="cursor:pointer"':''}><div class="history-event-top"><b>${esc(e.type)}</b><span>${esc(when)}</span></div><div class="history-event-detail">${esc(e.name||'未知人员')}${detail?' · '+detail:''}</div>${deletedActions}</div>`"""
-if needle not in s:
-    # simpler locate exact return string and replace via indices
-    a=s.find("const clickable=e.type==='删除人员'&&p&&p.deleted;",s.find('function renderGlobalEventHistory'))
-    b=s.find("}).join('');return",a)
-    if a<0 or b<0: raise SystemExit('1.7.95: history renderer row bounds missing')
-    oldrow=s[a:b]
-    newrow="""const autoPurged=e.type==='永久删除人员';const clickable=e.type==='删除人员'&&p&&p.deleted;const exportClick=e.type==='导出汇总'&&e.exportSnapshot;const rowAction=autoPurged?`showAutoDeletedDetail95('${esc(e.id)}')`:exportClick?`openExportHistoryDetail('${esc(e.id)}')`:'showDeletedRetentionRule()';const rowClickable=autoPurged||clickable||exportClick;return `<div class="history-event" ${rowClickable?'onclick="'+rowAction+'" role="button" tabindex="0" style="cursor:pointer"':''}><div class="history-event-top"><b>${autoPurged?'系统自动删除':esc(e.type)}</b><span>${esc(when)}</span></div><div class="history-event-detail">${autoPurged?esc(e.name||'未知人员')+' 已被系统自动删除':esc(e.name||'未知人员')}${autoPurged?' · 点击查看详情':detail?' · '+detail:''}</div>${deletedActions}</div>`"""
-    s=s[:a]+newrow+s[b:]
-else:
-    s=s.replace(needle,needle.replace("const clickable=", "const autoPurged=e.type==='永久删除人员';const clickable="),1)
-
+# Add automatic-purge text and detail interaction to the established compact history renderer.
+if 'const autoPurged=e.type===\\'永久删除人员\\'' not in s:
+    marker="const retentionClickable=e.type==='删除人员';"
+    if marker not in s: raise SystemExit('1.7.95: compact history retention marker missing')
+    s=s.replace(marker,"const autoPurged=e.type==='永久删除人员';"+marker,1)
+    s=s.replace("const contentHtml=retentionClickable","const contentHtml=autoPurged?esc(who)+' 已被系统自动删除 · 点击查看详情':retentionClickable",1)
+    s=s.replace("const rowClickable=interactive||retentionClickable;","const rowClickable=interactive||retentionClickable||autoPurged;",1)
+    s=s.replace("const action=retentionClickable\n        ?'showDeletedRetentionEventDetail86(\\''+esc(e.id)+'\\')'","const action=autoPurged\n        ?'showAutoDeletedDetail95(\\''+esc(e.id)+'\\')'\n        :retentionClickable\n        ?'showDeletedRetentionEventDetail86(\\''+esc(e.id)+'\\')'",1)
 helper="""function showAutoDeletedDetail95(id){const e=eventLog.find(x=>String(x.id)===String(id)&&x.type==='永久删除人员');if(!e)return;const raw=String(e.date||'');let when=raw||'时间未记录';if(raw.includes('T')){const d=new Date(raw);if(!Number.isNaN(d.getTime()))when=d.toLocaleString('zh-CN',{hour12:false})}alert('系统自动删除详情\\n\\n成员：'+(e.name||'未知人员')+'\\n自动删除时间：'+when+'\\n删除原因：删除保留期满90天。\\n清理结果：成员资料及关联历史考勤、工资、备注已永久清理。\\n\\n此操作不可恢复。')}"""
 if 'function showAutoDeletedDetail95' not in s:
     pos=s.find('function renderGlobalEventHistory')
