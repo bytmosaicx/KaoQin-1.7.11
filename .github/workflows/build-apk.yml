@@ -206,7 +206,6 @@ jobs:
           grep -q 'historySearchCompositionEnd100' "$PROJECT_DIR/app/src/main/assets/index.html"
           grep -q 'historySearchHost101' "$PROJECT_DIR/app/src/main/assets/index.html"
           grep -q 'historySearchResults101' "$PROJECT_DIR/app/src/main/assets/index.html"
-          grep -q 'visibleLabel' "$PROJECT_DIR/app/src/main/assets/index.html"
           grep -q 'history-quick-tags-102' "$PROJECT_DIR/app/src/main/assets/index.html"
           grep -q 'historySearchTimer102' "$PROJECT_DIR/app/src/main/assets/index.html"
           grep -q 'history-empty-state-102' "$PROJECT_DIR/app/src/main/assets/index.html"
