@@ -20,7 +20,7 @@ if 'GLOBAL_EVENT_READ_INIT_V5' not in s:
     if oldkey not in s: raise SystemExit('1.7.88: V4 read-state key not found')
     s=s.replace(oldkey,oldkey+",GLOBAL_EVENT_READ_INIT_V5='jigong_global_event_read_init_v5'",1)
 
-pat=r"function globalEventReadMap71\\(\\)\\{.*?\\}\\nfunction markGlobalEventRead71"
+pat=r"function globalEventReadMap71\(\)\{.*?\}\nfunction markGlobalEventRead71"
 m=re.search(pat,s,re.S)
 if not m: raise SystemExit('1.7.88: read-state function not found')
 fn="""function globalEventReadMap71(){
@@ -53,11 +53,11 @@ if 'function showGlobalEventDetail88(id)' not in s:
     s=s[:pos]+helper+s[pos:]
 
 a=s.find('function renderGlobalEventHistory(){')
-b=s.find('\\nfunction showHistoryPaymentDetail',a)
+b=s.find('\nfunction showHistoryPaymentDetail',a)
 if a<0 or b<0: raise SystemExit('1.7.88: cannot isolate history renderer')
 renderer=s[a:b]
 start=renderer.find('      const action=')
-end=renderer.find(';\\n      return',start)
+end=renderer.find(';\n      return',start)
 if start<0 or end<0: raise SystemExit('1.7.88: row action expression not found')
 action="""      const action=retentionClickable
         ?'showDeletedRetentionEventDetail86(\\''+esc(e.id)+'\\')'
@@ -83,8 +83,8 @@ s=s.replace(oldhelper,newhelper,1)
 if 'function showGlobalEventDetail88(id)' not in s or 'GLOBAL_EVENT_READ_INIT_V5' not in s or 'function isGlobalEventInteractive71(e){return true;}' not in s:
     raise SystemExit('1.7.88: required all-event unread/click markers missing')
 gt=g.read_text(encoding='utf-8')
-gt,a=re.subn(r'versionCode\\s+97','versionCode 98',gt,count=1)
-gt,b=re.subn(r"versionName\\s+'1\\.7\\.87'","versionName '1.7.88'",gt,count=1)
+gt,a=re.subn(r'versionCode\s+97','versionCode 98',gt,count=1)
+gt,b=re.subn(r"versionName\s+'1\.7\.87'","versionName '1.7.88'",gt,count=1)
 if a!=1 or b!=1: raise SystemExit('1.7.88: expected 1.7.87 / versionCode 97 base')
 h.write_text(s,encoding='utf-8');g.write_text(gt,encoding='utf-8')
 print('1.7.88: all operation rows interactive and included in unread count')
