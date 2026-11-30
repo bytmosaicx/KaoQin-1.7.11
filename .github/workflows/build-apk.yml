@@ -22,6 +22,7 @@ on:
       - 'scripts/patch_1_7_79.py'
       - 'scripts/patch_1_7_80.py'
       - 'scripts/patch_1_7_81.py'
+      - 'scripts/patch_1_7_82.py'
   workflow_dispatch:
 
 permissions:
@@ -92,18 +93,24 @@ jobs:
         run: python3 scripts/patch_1_7_80.py "$PROJECT_DIR"
       - name: Apply 1.7.81 simplified backup restore confirmation
         run: python3 scripts/patch_1_7_81.py "$PROJECT_DIR"
+      - name: Apply 1.7.82 compact history and interaction rules
+        run: python3 scripts/patch_1_7_82.py "$PROJECT_DIR"
       - name: Verify version, features and JavaScript
         shell: bash
         run: |
           set -euo pipefail
-          grep -q "versionName '1.7.81'" "$PROJECT_DIR/app/build.gradle"
-          grep -q "versionCode 91" "$PROJECT_DIR/app/build.gradle"
+          grep -q "versionName '1.7.82'" "$PROJECT_DIR/app/build.gradle"
+          grep -q "versionCode 92" "$PROJECT_DIR/app/build.gradle"
           ! grep -q 'data-manual-delete-after' "$PROJECT_DIR/app/src/main/assets/index.html"
           ! grep -q '满1个月后可删' "$PROJECT_DIR/app/src/main/assets/index.html"
           grep -q 'deleted-retention-modal-177' "$PROJECT_DIR/app/src/main/assets/index.html"
           grep -q '全部操作事件' "$PROJECT_DIR/app/src/main/assets/index.html"
           grep -q 'history-independent-pages-174' "$PROJECT_DIR/app/src/main/assets/index.html"
           grep -q 'GLOBAL_EVENT_READ_INIT_V2' "$PROJECT_DIR/app/src/main/assets/index.html"
+          grep -q 'history-compact-color-182' "$PROJECT_DIR/app/src/main/assets/index.html"
+          grep -q 'e.type===\x27添加人员\x27' "$PROJECT_DIR/app/src/main/assets/index.html"
+          grep -q 'e.type===\x27导出考勤\x27' "$PROJECT_DIR/app/src/main/assets/index.html"
+          grep -q 'e.type===\x27导出工资\x27' "$PROJECT_DIR/app/src/main/assets/index.html"
           grep -q '删除后90天内可恢复，满90天自动永久删除' "$PROJECT_DIR/app/src/main/assets/index.html"
           ! grep -q '删除满30天可手动永久删除' "$PROJECT_DIR/app/src/main/assets/index.html"
           ! grep -q '删除满1个月后可手动永久删除' "$PROJECT_DIR/app/src/main/assets/index.html"
@@ -170,6 +177,6 @@ jobs:
       - name: Upload signed APK
         uses: actions/upload-artifact@v4
         with:
-          name: KaoQin-1.7.81-release-apk
+          name: KaoQin-1.7.82-release-apk
           path: '**/build/outputs/apk/release/*.apk'
           if-no-files-found: error
