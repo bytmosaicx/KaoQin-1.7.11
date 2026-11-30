@@ -23,9 +23,14 @@ s=s.replace(old,new,1)
 
 old='const selected=rows[Number(picked)];'
 new="const selected=rows.find(r=>String(r.id)===String(picked.backupId));if(!selected){alert('所选云端备份已不存在，请刷新列表后重试。');return}"
-if s.count(old)!=1:
-    raise SystemExit(f'1.7.94: expected one restore selection lookup, found {s.count(old)}')
-s=s.replace(old,new,1)
+restore_start=s.find('async function cloudRestoreNow(){')
+if restore_start<0:
+    raise SystemExit('1.7.94: cloudRestoreNow function not found')
+prefix=s[:restore_start]
+restore=s[restore_start:]
+if restore.count(old)!=1:
+    raise SystemExit(f'1.7.94: expected one restore selection lookup inside cloudRestoreNow, found {restore.count(old)}')
+s=prefix+restore.replace(old,new,1)
 
 if 'close({backupId:r.id})' not in s or 'rows.find(r=>String(r.id)===String(picked.backupId))' not in s:
     raise SystemExit('1.7.94: stable backup ID checks failed')
