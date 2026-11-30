@@ -4,7 +4,7 @@ import re,sys
 root=Path(sys.argv[1]); h=root/'app/src/main/assets/index.html'; g=root/'app/build.gradle'
 s=h.read_text(encoding='utf-8')
 a=s.find('function renderGlobalEventHistory(){')
-b=s.find('\nfunction showHistoryPaymentDetail',a)
+b=s.find(chr(10)+'function showHistoryPaymentDetail',a)
 if a<0 or b<0: raise SystemExit('1.7.88: cannot isolate history renderer')
 renderer=s[a:b]
 
