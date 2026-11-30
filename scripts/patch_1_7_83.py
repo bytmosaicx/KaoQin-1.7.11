@@ -18,8 +18,8 @@ new="""      const content=label+(extra?'（'+extra+'）':'');
 if old not in s:
     raise SystemExit('1.7.83: compact event content insertion point not found')
 s=s.replace(old,new,1)
-oldhtml="""'<span class="history-event-compact-label">'+esc(content)+(isUnread?"""
-newhtml="""'<span class="history-event-compact-label">'+retentionLink+(isUnread?"""
+oldhtml="""'+esc(content)+(isUnread?"""
+newhtml="""'+retentionLink+(isUnread?"""
 if oldhtml not in s:
     raise SystemExit('1.7.83: compact event label output not found')
 s=s.replace(oldhtml,newhtml,1)
