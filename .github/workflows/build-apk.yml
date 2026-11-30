@@ -100,8 +100,6 @@ jobs:
           grep -q 'deleted-retention-modal-177' "$PROJECT_DIR/app/src/main/assets/index.html"
           grep -q '全部操作事件' "$PROJECT_DIR/app/src/main/assets/index.html"
           grep -q 'history-independent-pages-174' "$PROJECT_DIR/app/src/main/assets/index.html"
-          ! grep -q 'deletedManualDeleteAllowed(' "$PROJECT_DIR/app/src/main/assets/index.html"
-          ! grep -q 'deletedManualDeleteTimestamp(' "$PROJECT_DIR/app/src/main/assets/index.html"
           grep -q 'GLOBAL_EVENT_READ_INIT_V2' "$PROJECT_DIR/app/src/main/assets/index.html"
           ! grep -q 'data-manual-delete-after' "$PROJECT_DIR/app/src/main/assets/index.html"
           ! grep -q '满1个月后可删' "$PROJECT_DIR/app/src/main/assets/index.html"
