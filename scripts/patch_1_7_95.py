@@ -31,8 +31,8 @@ s=s.replace("""<button class="permanent" data-manual-delete-after="${deletedManu
 if 'deleted-confirm-compact-195' not in s:
     s=s.replace('</head>',"""<style id="deleted-confirm-compact-195">#dangerConfirmText{font-size:12px!important;line-height:1.55!important}</style>\n</head>""",1)
 gtext=g.read_text(encoding='utf-8')
-gtext,a=re.subn(r'versionCode\\s+104','versionCode 105',gtext,count=1)
-gtext,b=re.subn(r"versionName\\s+'1\\.7\\.94'","versionName '1.7.95'",gtext,count=1)
-if a!=1 or b!=1: raise SystemExit('1.7.95: Gradle version base mismatch')
+a=gtext.count('versionCode 104');b=gtext.count("versionName '1.7.94'")
+if a!=1 or b!=1: raise SystemExit(f'1.7.95: Gradle version base mismatch ({a},{b})')
+gtext=gtext.replace('versionCode 104','versionCode 105',1).replace("versionName '1.7.94'","versionName '1.7.95'",1)
 h.write_text(s,encoding='utf-8');g.write_text(gtext,encoding='utf-8')
 print('1.7.95 applied')
