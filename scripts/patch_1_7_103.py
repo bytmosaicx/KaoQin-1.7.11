@@ -32,7 +32,7 @@ s=s[:a]+matcher+s[b:]
 
 # Keep the user's chosen chip, but visibly disable all chips during global search.
 old="const chips='<div class=\"history-quick-tags-102\">'+tags.map(x=>'<button type=\"button\" data-history-tag=\"'+x+'\" class=\"history-quick-chip-102 '+(selected===x?'active':'')+'\" onclick=\"setHistoryQuickTag102(this.dataset.historyTag)\">'+x+'</button>').join('')+'</div>';"
-new="const searching=String(window.historySearchQuery88||'').trim().length>0;\n const chips='<div class=\"history-quick-tags-102 '+(searching?'search-disabled':'')+'\">'+tags.map(x=>'<button type=\"button\" '+(searching?'disabled aria-disabled=\"true\"':'')+' data-history-tag=\"'+x+'\" class=\"history-quick-chip-102 '+(selected===x?'active':'')+'\" onclick=\"setHistoryQuickTag102(this.dataset.historyTag)\">'+x+'</button>').join('')+'</div>';"
+new="const searching=String(window.historySearchQuery88||'').trim().length>0;\n const chips='<div class=\"history-quick-tags-102 '+(searching?'search-disabled':'')+'\">'+tags.map(x=>'<button type=\"button\" '+(searching?'disabled aria-disabled=\"true\"':'')+' data-history-tag=\"'+x+'\" class=\"history-quick-chip-102 '+(selected===x&&!searching?'active':'')+'\" onclick=\"setHistoryQuickTag102(this.dataset.historyTag)\">'+x+'</button>').join('')+'</div>';"
 if old not in s: raise SystemExit('1.7.103: chip markup anchor missing')
 s=s.replace(old,new,1)
 
