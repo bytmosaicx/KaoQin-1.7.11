@@ -11,7 +11,7 @@ cleanup=r"""
  function clean(){
   const body=document.body;if(!body)return;
   for(const node of Array.from(body.childNodes)){
-   if(node.nodeType===3 && /^\\s*\\\\n\\\\n\\s*$/.test(node.nodeValue||'')){node.remove();continue;}
+   if(node.nodeType===3 && /^\s*\\n\\n\s*$/.test(node.nodeValue||'')){node.remove();continue;}
    if(node.nodeType===1 && (node.textContent||'').trim()==='\\n\\n' && !node.children.length){node.remove()}
   }
  }
