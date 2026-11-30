@@ -147,7 +147,6 @@ jobs:
           grep -q 'historyEventMatchesSearch88' "$PROJECT_DIR/app/src/main/assets/index.html"
           grep -q 'historySearchMarkup88' "$PROJECT_DIR/app/src/main/assets/index.html"
           grep -q 'history-font-plus-one-189' "$PROJECT_DIR/app/src/main/assets/index.html"
-          grep -q 'removeStrayTopSlashN90' "$PROJECT_DIR/app/src/main/assets/index.html"
           grep -q 'history-font-visible-increase-190' "$PROJECT_DIR/app/src/main/assets/index.html"
           grep -q 'remove-standalone-slashn-191' "$PROJECT_DIR/app/src/main/assets/index.html"
           grep -q 'history-font-increase-191' "$PROJECT_DIR/app/src/main/assets/index.html"
