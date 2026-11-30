@@ -8,10 +8,10 @@ s=h.read_text(encoding='utf-8')
 
 # Open the history screen first, then render it. A rendering error must not
 # leave the home-screen history button appearing unresponsive.
-pattern=r"function openHistory\(personId=null\)\{.*?\}"
+old_open="function openHistory(personId=null){historyReturnToPerson=false;purgeExpiredDeletedPeople();historySelectedPerson=null;globalEventPages={ordinary:1,deleted:1};globalEventFold={ordinary:false,deleted:false};$('historySearch').style.display='none';$('historyExportBtn').style.display='none';renderGlobalEventHistory();show('history')}"
 replacement="""function openHistory(personId=null){
   historyReturnToPerson=false;
-  if(typeof purgeExpiredDeletedPeople==='function')purgeExpiredDeletedPeople();
+  purgeExpiredDeletedPeople();
   historySelectedPerson=null;
   if(typeof historyPages174==='object'&&historyPages174)historyPages174.events=1;
   if(typeof historyFold174==='object'&&historyFold174)historyFold174.events=false;
@@ -25,8 +25,8 @@ replacement="""function openHistory(personId=null){
     if(list)list.innerHTML='<div class="empty">历史记录加载失败，请返回后重试</div>';
   }
 }"""
-s,n=re.subn(pattern,lambda m:replacement,s,count=1,flags=re.S)
-if n!=1: raise SystemExit('1.7.79: cannot locate history entry function')
+if old_open not in s: raise SystemExit('1.7.79: exact original openHistory function not found')
+s=s.replace(old_open,replacement,1)
 
 if 'function showDeletedRetentionDetail(id)' not in s:
     raise SystemExit('1.7.79: retention detail interaction missing')
