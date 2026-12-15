@@ -1,0 +1,685 @@
+--- a/app/src/main/assets/index.html
++++ b/app/src/main/assets/index.html
+@@ -1,7 +1,7 @@
+ <!doctype html>
+-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#176b54"><title>考勤</title>
++<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#176b54"><title>考勤助手</title>
+ <style>
+-:root{--g:#176b54;--bg:#f3f6f4;--ink:#17231f;--muted:#718078;--line:#e2eae5;--soft:#edf4ef;--blue:#eaf1ff;--gold:#fff4df;--red:#fff0ed}*{box-sizing:border-box}body{zoom:var(--app-font-scale,1);margin:0;background:var(--bg);font-family:system-ui,-apple-system,"Noto Sans SC",sans-serif;color:var(--ink)}button,input,textarea,select{font:inherit}button{border:0;border-radius:11px;padding:11px 14px;background:var(--g);color:#fff;font-weight:650}button:active{opacity:.82}button.light{background:#e8f1ed;color:var(--g)}button.red{background:var(--red);color:#b43d32}.top{background:var(--g);color:#fff;padding:16px}.topline{max-width:650px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:10px}.top-actions{display:flex;align-items:center;gap:7px}.hist-year{border:0;background:transparent;color:var(--ink);font:inherit;font-weight:800;padding:4px 0;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:5px}.picker-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cloud-status{padding:12px;border-radius:12px;background:#f0f5f1;color:#52665b;font-size:13px;line-height:1.6}.setting-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}.top h1{font-size:21px;margin:0}.top small{opacity:.82}.wrap{max-width:650px;margin:auto;padding:12px}.panel{background:#fff;border-radius:16px;padding:13px;box-shadow:0 3px 14px #163d2b0b;margin-bottom:11px}.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.muted{font-size:11px;color:var(--muted)}.sectiontitle{font-size:13px;font-weight:750;margin:12px 2px 7px}.peoplehead{display:flex;justify-content:space-between;align-items:center;margin:3px 2px 10px}.personlist{display:grid;gap:8px}.personwrap{position:relative;overflow:hidden;border-radius:13px}.personwrap .person{position:relative;z-index:1;transition:transform .18s ease}.personwrap.inactive.revealed .person{transform:translateX(-82px)}.personwrap.active.revealed .person{transform:translateX(-82px)}.personwrap.active.delete-revealed .person{transform:translateX(82px)}.personwrap.inactive.delete-revealed .person{transform:translateX(82px)}.personwrap.inactive .swipe-delete-left{width:82px}.swipe-delete-left{position:absolute;left:0;top:0;bottom:0;width:82px;display:flex;overflow:hidden;border-radius:13px 0 0 13px}.swipe-delete-left button{width:82px;border-radius:0;padding:8px 4px;font-size:12px}.swipe-actions{position:absolute;right:0;top:0;bottom:0;display:flex;border-radius:0 13px 13px 0;overflow:hidden}.personwrap.inactive .swipe-actions{width:82px}.personwrap.active .swipe-actions{width:82px}.swipe-actions button{width:82px;border-radius:0;padding:8px 4px;font-size:12px}.swipe-restore{background:#176b54;color:#fff}.swipe-delete{background:#c84236;color:#fff}.swipe-disable{background:#c47a22;color:#fff}.person{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:13px;padding:12px;text-align:left;color:var(--ink);width:100%}.avatar{width:38px;height:38px;border-radius:12px;background:var(--soft);color:var(--g);display:grid;place-items:center;font-weight:800}.personinfo{flex:1;min-width:0}.personinfo b{display:block}.personinfo small{display:block;color:var(--muted);font-size:11px;margin-top:3px}.swipe-hint{display:block;font-style:normal;color:#d93025;font-size:8px;line-height:1.25;margin-top:3px;font-weight:500}.person .arrow{color:var(--muted)}.search{width:100%;border:1px solid var(--line);border-radius:11px;padding:11px;background:#fff;margin-bottom:10px}.screen{display:none;position:fixed;inset:0;z-index:5;background:var(--bg);overflow:auto}.screen.show{display:block}.screenhead{position:sticky;top:0;background:var(--g);color:#fff;padding:12px 14px;display:flex;align-items:center;gap:10px;z-index:3}.screenhead button{background:#ffffff22;padding:8px 11px}.screenhead strong{font-size:16px;flex:1}.content{max-width:900px;margin:auto;padding:8px}.monthbar{display:flex;align-items:center;justify-content:space-between;margin:2px 0 12px}.monthbar strong{font-size:18px}.monthbar button{padding:8px 11px}.week,.calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-rows:64px;align-items:stretch;gap:3px}.week div{text-align:center;color:var(--muted);font-size:12px;padding:4px 0}.day{height:64px;min-height:64px;max-height:64px;overflow:hidden;padding:5px 2px;border-radius:9px;background:#f5f7f6;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;min-width:0}.day.blank{background:transparent}.day.today{outline:1px solid var(--g)}.day .num{font-size:14px;font-weight:800;white-space:nowrap;line-height:18px;flex:0 0 auto}.day .tag{font-size:9px;line-height:1.25;color:var(--g);max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:center}.day .dayhours{font-size:8px;line-height:1.2;color:#d33b32;max-width:100%;overflow-wrap:anywhere;text-align:center}.day .daynote{font-size:8px;line-height:1.2;color:#59645e;max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:center;font-weight:400}.day.selected{outline:2px solid var(--g);box-shadow:inset 0 0 0 2px #b6e1ca}.day.work{background:#e5f3e9}.day.half{background:#fff1d8}.day.rest,.day.leave{background:#ffe5e2;color:#b43d32}.day.rest .tag,.day.leave .tag{color:#b43d32}.day.overtime{background:#e9efff}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:12px}.sum{background:#f4f7f5;border-radius:11px;padding:9px 5px;min-width:0}.sum label{display:block;color:var(--muted);font-size:10px}.sum b{display:block;font-size:14px;margin-top:4px;white-space:nowrap}.actions{display:flex;gap:8px;margin-top:10px}.actions button{flex:1;font-size:12px;padding:10px 5px}.hint{text-align:center;color:var(--muted);font-size:11px;margin:10px 0 1px}.twostats{display:grid;grid-template-columns:1fr 1fr;gap:8px}.twostats .sum{padding:12px}.big{font-size:22px;font-weight:800;color:var(--g)}.fields{display:grid;grid-template-columns:1fr 1fr;gap:9px}.field.full{grid-column:1/-1}.field label{display:block;color:var(--muted);font-size:11px;margin:0 0 4px 2px}.field input,.field textarea,.field select{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;background:#fff;color:var(--ink);font-size:14px}.field textarea{min-height:55px;resize:vertical}.choices{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.overtimebox{display:none;margin-top:10px;padding:10px;border-radius:12px;background:#eef3ff}.overtimebox.show{display:block}.overtimebox .sectiontitle{margin:0 0 8px}.overtimebtn{display:none;width:100%;margin-top:10px;background:#eaf1ff;color:#315dba}.overtimebtn.show{display:block}.noteonly{margin-top:16px}.choice{padding:10px 2px;background:#fff;color:var(--ink);border:1px solid var(--line);font-size:12px}.choice.active{background:#e5f2eb;color:var(--g);border:1.5px solid var(--g)}.hours{display:grid;gap:8px}.hourstepper{display:flex;align-items:center;justify-content:center;gap:14px;background:#f5f7f6;border-radius:12px;padding:8px}.hourstepper button{width:42px;height:40px;padding:0;font-size:22px;border-radius:10px}.hourstepper button.minus{background:#e8f1ed;color:var(--g)}.hourstepper strong{min-width:76px;text-align:center;font-size:18px;font-variant-numeric:tabular-nums}.hourstepper small{font-size:11px;color:var(--muted);display:block;text-align:center;margin-top:2px}.savebar{display:flex;gap:8px;margin:13px 0 22px}.savebar button{flex:1}.shareTaskActions{flex-wrap:wrap}.shareTaskActions button{flex:1 1 calc(50% - 8px);min-width:0}.payrow{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}.payrow:last-child{border:0}.empty{text-align:center;color:var(--muted);padding:16px;font-size:13px}.dangerlink{background:transparent;color:#b43d32;padding:4px}.settingitem{padding:12px 0;border-bottom:1px solid var(--line)}.settingitem:last-child{border:0}.badge{font-size:10px;color:var(--g);background:var(--soft);padding:4px 7px;border-radius:20px}.dangerbox{background:var(--red);border-radius:12px;padding:11px;color:#9c352c;font-size:12px}.smallbtn{padding:7px 10px;font-size:11px}.summaryline{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}.report-person{padding:13px 0;border-bottom:1px solid var(--line)}.report-person:last-child{border-bottom:0}.report-day{background:#f5f7f6;border-radius:11px;padding:10px 12px;margin:8px 0}.report-day-title{font-weight:750;margin-bottom:7px}.report-line{display:flex;justify-content:space-between;gap:10px;padding:3px 0;font-size:13px}.report-overtime{color:#d33b32;font-weight:700}.report-note{font-size:11px;color:var(--muted);margin-top:5px}.report-total{display:flex;justify-content:space-between;align-items:center;padding-top:10px;margin-top:8px;border-top:1px solid var(--line);font-weight:750}.report-money{font-size:19px;color:var(--g);font-weight:850}.report-grand{background:#edf4ef;border-radius:12px;padding:13px;margin-top:14px}
++:root{--g:#176b54;--bg:#f3f6f4;--ink:#17231f;--muted:#718078;--line:#e2eae5;--soft:#edf4ef;--blue:#eaf1ff;--gold:#fff4df;--red:#fff0ed}*{box-sizing:border-box}body{zoom:var(--app-font-scale,1);margin:0;background:var(--bg);font-family:system-ui,-apple-system,"Noto Sans SC",sans-serif;color:var(--ink)}button,input,textarea,select{font:inherit}button{border:0;border-radius:11px;padding:11px 14px;background:var(--g);color:#fff;font-weight:650}button:active{opacity:.82}button.light{background:#e8f1ed;color:var(--g)}button.red{background:var(--red);color:#b43d32}.top{background:var(--g);color:#fff;padding:16px;padding-top:calc(16px + env(safe-area-inset-top,0px))}.topline{max-width:650px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:10px}.top-actions{display:flex;align-items:center;gap:7px}.hist-year{border:0;background:transparent;color:var(--ink);font:inherit;font-weight:800;padding:4px 0;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:5px}.picker-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cloud-status{padding:12px;border-radius:12px;background:#f0f5f1;color:#52665b;font-size:13px;line-height:1.6}.setting-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}.top h1{font-size:21px;margin:0}.top small{opacity:.82}.wrap{max-width:650px;margin:auto;padding:12px;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}.panel{background:#fff;border-radius:16px;padding:13px;box-shadow:0 3px 14px #163d2b0b;margin-bottom:11px}.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.muted{font-size:11px;color:var(--muted)}.sectiontitle{font-size:13px;font-weight:750;margin:12px 2px 7px}.peoplehead{display:flex;justify-content:space-between;align-items:center;margin:3px 2px 10px}.personlist{display:grid;gap:8px}.personwrap{position:relative;overflow:hidden;border-radius:13px}.personwrap .person{position:relative;z-index:1;transition:transform .18s ease}.personwrap.inactive.revealed .person{transform:translateX(-82px)}.personwrap.active.revealed .person{transform:translateX(-82px)}.personwrap.active.delete-revealed .person{transform:translateX(82px)}.personwrap.inactive.delete-revealed .person{transform:translateX(82px)}.personwrap.inactive .swipe-delete-left{width:82px}.swipe-delete-left{position:absolute;left:0;top:0;bottom:0;width:82px;display:flex;overflow:hidden;border-radius:13px 0 0 13px}.swipe-delete-left button{width:82px;border-radius:0;padding:8px 4px;font-size:12px}.swipe-actions{position:absolute;right:0;top:0;bottom:0;display:flex;border-radius:0 13px 13px 0;overflow:hidden}.personwrap.inactive .swipe-actions{width:82px}.personwrap.active .swipe-actions{width:82px}.swipe-actions button{width:82px;border-radius:0;padding:8px 4px;font-size:12px}.swipe-restore{background:#176b54;color:#fff}.swipe-delete{background:#c84236;color:#fff}.swipe-disable{background:#c47a22;color:#fff}.person{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:13px;padding:12px;text-align:left;color:var(--ink);width:100%}.avatar{width:38px;height:38px;border-radius:12px;background:var(--soft);color:var(--g);display:grid;place-items:center;font-weight:800}.personinfo{flex:1;min-width:0}.personinfo b{display:block}.personinfo small{display:block;color:var(--muted);font-size:11px;margin-top:3px}.swipe-hint{display:block;font-style:normal;color:#d93025;font-size:8px;line-height:1.25;margin-top:3px;font-weight:500}.person .arrow{color:var(--muted)}.search{width:100%;border:1px solid var(--line);border-radius:11px;padding:11px;background:#fff;margin-bottom:10px}.screen{display:none;position:fixed;inset:0;z-index:5;background:var(--bg);overflow:auto}.screen.show{display:block}.screenhead{position:sticky;top:0;background:var(--g);color:#fff;padding:12px 14px;padding-top:calc(12px + env(safe-area-inset-top,0px));display:flex;align-items:center;gap:10px;z-index:3}.screenhead button{background:#ffffff22;padding:8px 11px}.screenhead strong{font-size:16px;flex:1}.content{max-width:900px;margin:auto;padding:8px}.monthbar{display:flex;align-items:center;justify-content:space-between;margin:2px 0 12px}.monthbar strong{font-size:18px}.monthbar button{padding:8px 11px}.week,.calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-rows:64px;align-items:stretch;gap:3px}.week div{text-align:center;color:var(--muted);font-size:12px;padding:4px 0}.day{height:64px;min-height:64px;max-height:64px;overflow:hidden;padding:5px 2px;border-radius:9px;background:#f5f7f6;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;min-width:0}.day.blank{background:transparent}.day.today{outline:1px solid var(--g)}.day .num{font-size:14px;font-weight:800;white-space:nowrap;line-height:18px;flex:0 0 auto}.day .tag{font-size:9px;line-height:1.25;color:var(--g);max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:center}.day .dayhours{font-size:8px;line-height:1.2;color:#d33b32;max-width:100%;overflow-wrap:anywhere;text-align:center}.day .daynote{font-size:8px;line-height:1.2;color:#59645e;max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:center;font-weight:400}.day.selected{outline:2px solid var(--g);box-shadow:inset 0 0 0 2px #b6e1ca}.day.work{background:#e5f3e9}.day.half{background:#fff1d8}.day.rest,.day.leave{background:#ffe5e2;color:#b43d32}.day.rest .tag,.day.leave .tag{color:#b43d32}.day.overtime{background:#e9efff}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:12px}.sum{background:#f4f7f5;border-radius:11px;padding:9px 5px;min-width:0}.sum label{display:block;color:var(--muted);font-size:10px}.sum b{display:block;font-size:14px;margin-top:4px;white-space:nowrap}.actions{display:flex;gap:8px;margin-top:10px}.actions button{flex:1;font-size:12px;padding:10px 5px}.hint{text-align:center;color:var(--muted);font-size:11px;margin:10px 0 1px}.twostats{display:grid;grid-template-columns:1fr 1fr;gap:8px}.twostats .sum{padding:12px}.big{font-size:22px;font-weight:800;color:var(--g)}.fields{display:grid;grid-template-columns:1fr 1fr;gap:9px}.field.full{grid-column:1/-1}.field label{display:block;color:var(--muted);font-size:11px;margin:0 0 4px 2px}.field input,.field textarea,.field select{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;background:#fff;color:var(--ink);font-size:14px}.field textarea{min-height:55px;resize:vertical}.choices{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.overtimebox{display:none;margin-top:10px;padding:10px;border-radius:12px;background:#eef3ff}.overtimebox.show{display:block}.overtimebox .sectiontitle{margin:0 0 8px}.overtimebtn{display:none;width:100%;margin-top:10px;background:#eaf1ff;color:#315dba}.overtimebtn.show{display:block}.noteonly{margin-top:16px}.choice{padding:10px 2px;background:#fff;color:var(--ink);border:1px solid var(--line);font-size:12px}.choice.active{background:#e5f2eb;color:var(--g);border:1.5px solid var(--g)}.hours{display:grid;gap:8px}.hourstepper{display:flex;align-items:center;justify-content:center;gap:14px;background:#f5f7f6;border-radius:12px;padding:8px}.hourstepper button{width:42px;height:40px;padding:0;font-size:22px;border-radius:10px}.hourstepper button.minus{background:#e8f1ed;color:var(--g)}.hourstepper strong{min-width:76px;text-align:center;font-size:18px;font-variant-numeric:tabular-nums}.hourstepper small{font-size:11px;color:var(--muted);display:block;text-align:center;margin-top:2px}.savebar{display:flex;gap:8px;margin:13px 0 22px}.savebar button{flex:1}.shareTaskActions{flex-wrap:wrap}.shareTaskActions button{flex:1 1 calc(50% - 8px);min-width:0}.payrow{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}.payrow:last-child{border:0}.empty{text-align:center;color:var(--muted);padding:16px;font-size:13px}.dangerlink{background:transparent;color:#b43d32;padding:4px}.settingitem{padding:12px 0;border-bottom:1px solid var(--line)}.settingitem:last-child{border:0}.badge{font-size:10px;color:var(--g);background:var(--soft);padding:4px 7px;border-radius:20px}.dangerbox{background:var(--red);border-radius:12px;padding:11px;color:#9c352c;font-size:12px}.smallbtn{padding:7px 10px;font-size:11px}.summaryline{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}.report-person{padding:13px 0;border-bottom:1px solid var(--line)}.report-person:last-child{border-bottom:0}.report-day{background:#f5f7f6;border-radius:11px;padding:10px 12px;margin:8px 0}.report-day-title{font-weight:750;margin-bottom:7px}.report-line{display:flex;justify-content:space-between;gap:10px;padding:3px 0;font-size:13px}.report-overtime{color:#d33b32;font-weight:700}.report-note{font-size:11px;color:var(--muted);margin-top:5px}.report-total{display:flex;justify-content:space-between;align-items:center;padding-top:10px;margin-top:8px;border-top:1px solid var(--line);font-weight:750}.report-money{font-size:19px;color:var(--g);font-weight:850}.report-grand{background:#edf4ef;border-radius:12px;padding:13px;margin-top:14px}
+  
+ .hist-month{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.hist-month strong{font-size:19px}.hist-month button{min-width:42px}
+ .hist-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;background:#e8f8ee;border-radius:13px;padding:11px 5px;margin:10px 0 13px;text-align:center}
+@@ -25,7 +25,7 @@
+ .history-event-more{color:var(--g);font-weight:700;margin-left:6px}
+ .payrow{display:flex;flex-direction:column;gap:8px;padding:10px 0;border-bottom:1px solid var(--line);background:#fff;color:var(--ink)}.payrow-main{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:4px 0;background:transparent;color:var(--ink);text-align:left}.payrow-actions{display:flex;justify-content:flex-end;gap:7px}.payrow-actions button{padding:6px 12px;font-size:12px}
+ 
+-.retention-overlay{display:none;position:fixed;inset:0;z-index:50;background:#0006;align-items:center;justify-content:center;padding:22px}.retention-overlay.show{display:flex}.retention-dialog{width:100%;max-width:430px;background:#fff;border-radius:22px;padding:18px 17px 16px;box-shadow:0 12px 36px #0003}.retention-title{text-align:center;font-size:17px;font-weight:800;margin:2px 0 14px}.retention-item{display:flex;gap:10px;align-items:flex-start;padding:10px 11px;border-radius:13px;background:#eff6f1}.retention-item.manual{background:transparent;padding:10px 11px}.retention-icon{font-size:21px;line-height:1.2;flex:0 0 26px;text-align:center}.retention-item.auto .retention-icon,.retention-item.restore .retention-icon{color:#176b54}.retention-item.manual .retention-icon{color:#bd7418}.retention-copy{min-width:0}.retention-copy b{display:block;font-size:16px;line-height:1.35;margin-bottom:2px}.retention-copy p{font-size:12px;line-height:1.55;margin:0;color:var(--ink)}.retention-item.auto b,.retention-item.restore b{color:#176b54}.retention-item.manual b{color:#bd7418}.retention-sep{height:1px;background:var(--line);margin:1px 4px}.retention-item.restore{padding-top:12px;padding-bottom:12px;background:transparent}.retention-item.restore .retention-copy b{font-size:13px;margin:1px 0}.retention-ok{width:100%;margin-top:8px;padding:11px;background:#e8f3ed;color:#176b54;font-size:14px}
++.retention-overlay{display:none;position:fixed;inset:0;z-index:50;background:#0006;align-items:center;justify-content:center;padding:22px}.retention-overlay.show{display:flex}.retention-dialog{width:100%;max-width:430px;background:#fff;border-radius:22px;padding:18px 17px 16px;box-shadow:0 12px 36px #0003;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}.retention-title{text-align:center;font-size:17px;font-weight:800;margin:2px 0 14px}.retention-item{display:flex;gap:10px;align-items:flex-start;padding:10px 11px;border-radius:13px;background:#eff6f1}.retention-item.manual{background:transparent;padding:10px 11px}.retention-icon{font-size:21px;line-height:1.2;flex:0 0 26px;text-align:center}.retention-item.auto .retention-icon,.retention-item.restore .retention-icon{color:#176b54}.retention-item.manual .retention-icon{color:#bd7418}.retention-copy{min-width:0}.retention-copy b{display:block;font-size:16px;line-height:1.35;margin-bottom:2px}.retention-copy p{font-size:12px;line-height:1.55;margin:0;color:var(--ink)}.retention-item.auto b,.retention-item.restore b{color:#176b54}.retention-item.manual b{color:#bd7418}.retention-sep{height:1px;background:var(--line);margin:1px 4px}.retention-item.restore{padding-top:12px;padding-bottom:12px;background:transparent}.retention-item.restore .retention-copy b{font-size:13px;margin:1px 0}.retention-ok{width:100%;margin-top:8px;padding:11px;background:#e8f3ed;color:#176b54;font-size:14px}
+ 
+ .month-title-button{cursor:pointer;border-radius:9px;padding:7px 10px;transition:background .15s}
+ .month-title-button:active{background:#e8f3ed}
+@@ -154,7 +154,7 @@
+ <style id="deleted-retention-modal-177">
+ .deleted-retention-person{border:0;padding:0;background:transparent;color:inherit;font:inherit;font-weight:700;text-decoration:underline;text-decoration-color:#9bbca9;text-underline-offset:3px;cursor:pointer}
+ .deleted-retention-overlay{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(18,35,28,.48)}
+-.deleted-retention-dialog{width:min(420px,100%);box-sizing:border-box;border-radius:18px;padding:18px;background:#fff;box-shadow:0 16px 48px rgba(0,0,0,.22);color:#34443b}
++.deleted-retention-dialog{width:min(420px,100%);box-sizing:border-box;border-radius:18px;padding:18px;background:#fff;box-shadow:0 16px 48px rgba(0,0,0,.22);color:#34443b;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+ .deleted-retention-head{display:flex;align-items:center;justify-content:space-between;color:#176b55;font-size:16px}
+ .deleted-retention-head button{border:0;background:transparent;color:#78857e;font-size:26px}
+ .deleted-retention-name{margin:14px 0;padding:11px 12px;border-radius:12px;background:#eef6f1;font-size:17px;font-weight:700}
+@@ -328,34 +328,174 @@
+ #history .history-empty-icon-102{width:76px;height:76px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#edf6f1;color:#7cad91;font-size:48px;line-height:1}
+ #history .history-empty-title-102{font-size:15px;font-weight:700;color:#4d5952}
+ </style>
++<style id="app-readability-108">
++:root {
++  --muted: #53645c;
++  --line: #d5e1da;
++  --ui-caption: calc(13px * var(--app-font-scale, 1));
++  --ui-body: calc(15px * var(--app-font-scale, 1));
++  --ui-heading: calc(18px * var(--app-font-scale, 1));
++  --ui-title: calc(23px * var(--app-font-scale, 1));
++}
++body {
++  zoom: 1;
++  font-family: system-ui, -apple-system, "Noto Sans CJK SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
++  font-size: var(--ui-body);
++  line-height: 1.5;
++  -webkit-text-size-adjust: 100%;
++}
++.top h1 { font-size: var(--ui-title); line-height: 1.25; }
++.top small { font-size: var(--ui-caption); }
++.screenhead { gap: 8px; line-height: 1.3; }
++.screenhead strong {
++  min-width: 0;
++  font-size: var(--ui-heading);
++  overflow-wrap: anywhere;
++}
++.screenhead button, .top-actions button { flex-shrink: 0; min-height: 44px; }
++.sectiontitle, .peoplehead > b { font-size: var(--ui-heading); }
++.muted, .hint, .field label, .sum label, .personinfo small,
++.peoplehead span, .week div, .hourstepper small, .setting-row .muted {
++  font-size: var(--ui-caption);
++  line-height: 1.45;
++}
++.personinfo b, .field input, .field textarea, .field select, .search,
++.actions button, .savebar button, .choice, .setting-row select {
++  font-size: var(--ui-body);
++}
++.field input, .field select, .search { min-height: 44px; }
++button:focus-visible, [role="button"]:focus-visible, input:focus-visible,
++select:focus-visible, textarea:focus-visible {
++  outline: 3px solid #268575;
++  outline-offset: 2px;
++}
++.top button:focus-visible, .screenhead button:focus-visible { outline-color: #fff; }
++.personinfo, .screenhead strong, .row > *, .cloud-head > div { min-width: 0; }
++.personinfo b, .personinfo small, #personNameLabel, .badge, .sum b,
++.summaryline > *, .cloud-backup-row button, .cloud-backup-row .backup-name {
++  overflow-wrap: anywhere;
++}
++.avatar, .arrow { flex-shrink: 0; }
++.stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
++.sum { padding: 9px 10px; }
++.sum b {
++  font-size: var(--ui-heading);
++  white-space: normal;
++  line-height: 1.3;
++  font-variant-numeric: tabular-nums;
++}
++.actions, .savebar, .setting-row { flex-wrap: wrap; }
++.actions button, .savebar button { flex: 1 1 auto; min-height: 44px; }
++.hourstepper button { width: 44px; height: 44px; }
++.hourstepper strong { font-size: var(--ui-heading); }
++.choices { grid-template-columns: repeat(auto-fit, minmax(65px, 1fr)); }
++.choices button { min-height: 44px; padding-inline: 6px; }
++.week { grid-auto-rows: auto; }
++.calendar { grid-auto-rows: minmax(78px, auto); }
++.calendar .day {
++  height: auto;
++  min-height: 78px;
++  max-height: none;
++  gap: 2px;
++  padding: 5px 1px;
++}
++.calendar .day .num { font-size: calc(14px * var(--app-font-scale, 1)); line-height: 1.2; }
++.calendar .day .tag, .calendar .day .dayhours, .calendar .day .daynote {
++  font-size: calc(11px * var(--app-font-scale, 1));
++  line-height: 1.15;
++  white-space: nowrap;
++  overflow-wrap: normal;
++}
++.calendar .day .daynote { color: #344d65; }
++.calendar .day .dayhours { color: #a62c22; font-variant-numeric: tabular-nums; }
++.calendar .day.today { outline-offset: -1px; }
++.calendar .day.selected { outline-offset: -2px; }
++#history .history-event-compact-time, #history .history-unread-tag {
++  font-size: var(--ui-caption) !important;
++}
++#history .history-event-compact-label, #history #historyEventSearch88,
++#history .history-category-head-174, #history .hist-row b {
++  font-size: var(--ui-body) !important;
++  line-height: 1.45 !important;
++}
++#history .history-quick-chip-102, #history .history-pager button,
++#history .history-unread-jump, #history .history-clear-top {
++  min-height: 40px !important;
++}
++#history .history-event-static .history-event-compact-time,
++#history .history-event-static .history-event-compact-label { color: var(--muted); }
++#history .hist-stats { grid-template-columns: repeat(auto-fit, minmax(68px, 1fr)); }
++#history .hist-stats small, #history .hist-stats b { font-size: var(--ui-caption); white-space: normal; overflow-wrap: anywhere; }
++#history .week-item { flex-wrap: wrap; gap: 4px 12px; }
++#history .hist-row { font-size: var(--ui-caption); }
++#history .hist-pay, #history .hist-tag { white-space: normal; overflow-wrap: anywhere; }
++#history .hist-row > * { min-width: 0; overflow-wrap: anywhere; }
++#history .history-empty-state-102 { color: var(--muted); }
++.cloud-recovery-title, .cloud-code-row { min-width: 0; }
++.cloud-panel-169 .cloud-code-row input {
++  min-width: 0;
++  min-height: 44px;
++  border: 1px solid var(--line);
++  border-radius: 10px;
++  background: #fff;
++  font-size: var(--ui-body) !important;
++}
++.cloud-code-row button { min-height: 44px; }
++.cloud-restore-dialog, .cloud-dialog-panel {
++  max-height: 86vh;
++  max-height: 86dvh;
++  overflow: auto;
++  overflow-wrap: anywhere;
++}
++.cloud-restore-time { white-space: pre-line; }
++.cloud-restore-summary, .cloud-restore-note, #dangerConfirmText {
++  font-size: var(--ui-caption) !important;
++  line-height: 1.55 !important;
++}
++.cloud-restore-actions button { min-height: 44px; }
++button[aria-pressed="true"] { font-weight: 750; }
++@media (min-width: 500px) {
++  .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
++}
++@media (max-width: 360px) {
++  .content { padding: 7px; }
++  .panel { padding: 11px; }
++  .screenhead { padding-inline: 9px; gap: 6px; }
++  .screenhead button { padding-inline: 8px !important; }
++  .week, .calendar { gap: 2px; }
++}
++@media (prefers-reduced-motion: reduce) {
++  .personwrap .person, .month-title-button { transition: none; }
++}
++</style>
+ </head><body>
+-<header class="top"><div class="topline"><div><h1 id="mainTitle">考勤</h1><small>人员考勤 · 工资自动统计</small></div><div class="top-actions"><button class="light" id="inactiveBackBtn" style="display:none" onclick="toggleInactiveList()">‹ 返回</button><button class="light" id="appSettingsBtn" onclick="openAppSettings()">设置</button></div></div></header>
+-<main class="wrap" id="home"><div class="peoplehead"><b>人员名单</b><span class="muted" id="peopleCount">1 / 50人</span></div><input class="search" id="searchPeople" placeholder="搜索姓名（在职、停用人员均可搜索）" oninput="renderPeople()"><div class="row" id="searchConfirmRow" style="display:none;margin:-4px 0 10px"><span class="muted" id="searchResultHint"></span><button class="light smallbtn" onclick="clearPeopleSearch()">确定</button></div><div class="personlist" id="peopleList"></div><div id="peoplePagination" class="actions" style="display:none;justify-content:center;align-items:center"><button class="light smallbtn" id="peoplePrev" onclick="changePeoplePage(-1)">上一页</button><span class="muted" id="peoplePageLabel"></span><button class="light smallbtn" id="peopleNext" onclick="changePeoplePage(1)">下一页</button></div><div id="inactiveSwipeHint" style="display:none;text-align:center;color:#d93025;font-size:11px;line-height:1.3;margin:9px 0 2px;pointer-events:none">← 左滑可恢复</div><div class="actions" id="homeActions"><button onclick="addPerson()">＋ 添加人员</button><button class="light" onclick="openExport()">导出考勤</button><button class="light" onclick="openHomeHistory()">历史记录</button></div><div class="hint" id="homeFooter"><button class="light smallbtn" onclick="toggleInactiveList()" id="inactiveToggle" style="color:#c84236">查看停用人员</button></div><p class="hint" id="homeHelp">点击姓名进入个人月历；最多50名成员</p></main>
++<header class="top"><div class="topline"><div><h1 id="mainTitle">考勤助手</h1></div><div class="top-actions"><button class="light" id="inactiveBackBtn" style="display:none" onclick="toggleInactiveList()">‹ 返回</button><button class="light" id="appSettingsBtn" onclick="openAppSettings()">设置</button></div></div></header>
++<main class="wrap" id="home"><div class="peoplehead"><b>人员名单</b><span class="muted" id="peopleCount">1 / 50人</span></div><input class="search" id="searchPeople" type="search" aria-label="搜索人员姓名" placeholder="搜索姓名（含停用人员）" oninput="renderPeople()"><div class="row" id="searchConfirmRow" style="display:none;margin:-4px 0 10px"><span class="muted" id="searchResultHint"></span><button class="light smallbtn" onclick="clearPeopleSearch()">清除</button></div><div class="personlist" id="peopleList"></div><div id="peoplePagination" class="actions" style="display:none;justify-content:center;align-items:center"><button class="light smallbtn" id="peoplePrev" onclick="changePeoplePage(-1)">上一页</button><span class="muted" id="peoplePageLabel"></span><button class="light smallbtn" id="peopleNext" onclick="changePeoplePage(1)">下一页</button></div><div id="inactiveSwipeHint" style="display:none;text-align:center;color:#d93025;font-size:11px;line-height:1.3;margin:9px 0 2px;pointer-events:none">← 左滑可恢复</div><div class="actions" id="homeActions"><button onclick="addPerson()">＋ 添加人员</button><button class="light" onclick="openExport()">导出考勤</button><button class="light" onclick="openHomeHistory()">历史记录</button></div><div class="hint" id="homeFooter"><button class="light smallbtn" onclick="toggleInactiveList()" id="inactiveToggle" style="color:#c84236">查看停用人员</button></div><p class="hint" id="homeHelp">点击姓名进入个人月历；最多50名成员</p></main>
+ <div class="screen" id="personScreen"><div class="screenhead"><button onclick="goHome()">‹ 返回</button><strong id="personTitle">个人考勤</strong><button onclick="openPersonSettings()">设置</button></div><div class="content"><div class="panel"><div class="row"><div><b id="personNameLabel">成员</b></div><span class="badge" id="cycleLabel">当前工资周期</span></div><div class="stats"><div class="sum"><label>出勤折算</label><b id="sDays">0天</b></div><div class="sum"><label>应得工资</label><b id="sTotal">¥0</b></div><div class="sum"><label>已发工资</label><b id="sPaid">¥0</b></div><div class="sum"><label>待发工资</label><b id="sDue">¥0</b></div></div><div class="twostats" style="margin-top:9px"><div class="sum"><label>当月上班时长</label><b id="sWorkHours">0 小时</b></div><div class="sum"><label>当月加班时长</label><b id="sOvertimeHours" style="color:#d33b32">0 小时</b></div></div><div class="sum" style="margin-top:7px"><label>总工时（含加班）</label><b id="sMonthHours" style="font-size:18px;color:var(--g)">0 小时</b></div></div><div class="panel"><div class="monthbar"><button class="light" onclick="changeMonth(-1)">‹ 上月</button><strong id="monthTitle" class="month-title-button" role="button" tabindex="0" onclick="openMonthPicker()"></strong><button class="light" onclick="changeMonth(1)">下月 ›</button></div><div class="week"><div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div></div><div class="calendar" id="calendar"></div><div class="row" style="justify-content:flex-end;gap:7px;margin-top:8px"><button class="light smallbtn" id="multiSelectBtn" onclick="toggleCalendarMultiSelect()">多选日期</button><button class="smallbtn" id="batchAllBtn" style="display:none" onclick="selectAllCalendarDays()">全选本月</button><button class="smallbtn" id="batchNextBtn" style="display:none" onclick="batchEditSelected()">下一步</button><button class="red smallbtn" id="batchDeleteBtn" style="display:none" onclick="batchDeleteSelected()">批量删除</button></div><div class="hint" id="calendarHint">点击日期，编辑当天考勤和工时</div><div class="actions"><button class="light" onclick="openPayments()">工资发放</button></div><div style="margin-top:12px"><button style="width:100%;background:var(--g);color:#fff;padding:13px;border-radius:12px;font-weight:700" onclick="exportSinglePerson(activeId)">导出考勤</button></div></div></div></div>
+ <div class="screen" id="editor"><div class="screenhead"><button onclick="closeScreen('editor')">‹ 返回</button><strong>当天记录</strong></div><div class="content"><div class="panel"><div class="sectiontitle" id="editDateTitle">日期</div><div class="sectiontitle">考勤</div><div class="choices"><button class="choice" data-kind="work" onclick="chooseKind('work')">上班</button><button class="choice" data-kind="rest" onclick="chooseKind('rest')">休息</button><button class="choice" data-kind="leave" onclick="chooseKind('leave')">请假</button></div><div id="workHoursPanel" style="display:none"><div class="sectiontitle">当天工时（小时）</div><div class="hours" id="hoursGrid"></div><button class="overtimebtn" id="overtimeToggle" onclick="toggleOvertime()">＋ 添加加班</button><div class="overtimebox" id="overtimeBox"><div class="sectiontitle">加班时长（小时）</div><div class="hours" id="overtimeGrid"></div></div></div><div id="legacyOvertimePanel" style="display:none"><div class="sectiontitle">加班时长（小时）</div><div class="hours" id="legacyOvertimeGrid"></div></div><div class="field full noteonly"><label for="eNote">备注</label><textarea id="eNote" maxlength="120" placeholder="填写当天备注"></textarea></div><div class="savebar"><button onclick="saveDay()">保存</button><button class="red" onclick="deleteDay()">删除记录</button></div></div></div></div>
+-<div class="screen" id="batchEditor"><div class="screenhead"><button onclick="cancelBatchEditor()">‹ 返回</button><strong>批量设置考勤</strong></div><div class="content"><div class="panel"><div class="sectiontitle" id="batchDateCount">已选择 0 天</div><div class="sectiontitle">考勤</div><div class="choices"><button class="choice" data-batch-kind="work" onclick="batchChooseKind('work')">上班</button><button class="choice" data-batch-kind="rest" onclick="batchChooseKind('rest')">休息</button><button class="choice" data-batch-kind="leave" onclick="batchChooseKind('leave')">请假</button></div><div id="batchWorkPanel" style="display:none"><div class="sectiontitle">当天工时（小时）</div><div class="hours" id="batchHoursGrid"></div><button class="overtimebtn" id="batchOvertimeToggle" onclick="batchToggleOvertime()">＋ 添加加班</button><div class="overtimebox" id="batchOvertimeBox"><div class="sectiontitle">加班时长（小时）</div><div class="hours" id="batchOvertimeGrid"></div></div></div><div class="field full noteonly"><label for="batchNote">统一备注（可不填；留空则保留每一天原备注）</label><textarea id="batchNote" maxlength="120" placeholder="例如：项目停工、统一请假"></textarea></div><div class="savebar"><button onclick="batchApplySelected()">应用到所选日期</button><button class="light" onclick="cancelBatchEditor()">取消</button></div></div></div></div>
++<div class="screen" id="batchEditor"><div class="screenhead"><button onclick="cancelBatchEditor()">‹ 返回</button><strong>批量设置考勤</strong></div><div class="content"><div class="panel"><div class="sectiontitle" aria-live="polite" id="batchDateCount">已选择 0 天</div><div class="sectiontitle">考勤</div><div class="choices"><button class="choice" data-batch-kind="work" onclick="batchChooseKind('work')">上班</button><button class="choice" data-batch-kind="rest" onclick="batchChooseKind('rest')">休息</button><button class="choice" data-batch-kind="leave" onclick="batchChooseKind('leave')">请假</button></div><div id="batchWorkPanel" style="display:none"><div class="sectiontitle">当天工时（小时）</div><div class="hours" id="batchHoursGrid"></div><button class="overtimebtn" id="batchOvertimeToggle" onclick="batchToggleOvertime()">＋ 添加加班</button><div class="overtimebox" id="batchOvertimeBox"><div class="sectiontitle">加班时长（小时）</div><div class="hours" id="batchOvertimeGrid"></div></div></div><div class="field full noteonly"><label for="batchNote">统一备注（可不填；留空则保留每一天原备注）</label><textarea id="batchNote" maxlength="120" placeholder="例如：项目停工、统一请假"></textarea></div><div class="savebar"><button onclick="batchApplySelected()">应用到所选日期</button><button class="light" onclick="cancelBatchEditor()">取消</button></div></div></div></div>
+ <div class="screen" id="payments"><div class="screenhead"><button onclick="closeScreen('payments')">‹ 返回</button><strong>工资发放记录</strong></div><div class="content"><div class="panel"><div class="twostats"><div class="sum"><label>本月应得</label><b id="pTotal">¥0</b></div><div class="sum"><label>本月已发</label><b id="pPaid">¥0</b></div></div><div class="sectiontitle">添加一笔工资</div><div class="fields"><div class="field"><label>发放金额（元）</label><input id="pAmount" type="number" min="0" step="0.01" placeholder="例如 2000"></div><div class="field"><label>发放日期</label><input id="pDate" type="date"></div><div class="field"><label>发放方式</label><select id="pMethod"><option value="现金">现金</option><option value="银行转账">银行转账</option><option value="微信">微信</option><option value="支付宝">支付宝</option><option value="其他">其他</option></select></div><div class="field full"><label>备注</label><input id="pNote" maxlength="80" placeholder="可填写工资月份或补充说明"></div></div><div class="savebar"><button id="paymentSaveBtn" onclick="addPayment()">保存发放记录</button><button id="paymentCancelBtn" class="light" style="display:none" onclick="cancelPaymentEdit()">取消修改</button></div></div><div class="sectiontitle">当前周期发放明细</div><div class="panel" id="paymentList"></div></div></div>
+ <div class="screen" id="personSettings"><div class="screenhead"><button onclick="closeScreen('personSettings')">‹ 返回</button><strong>人员设置</strong></div><div class="content"><div class="panel"><div class="field"><label>姓名</label><input id="personEditName" maxlength="30"></div><div class="sectiontitle" id="wageMonthTitle">本月日薪</div><div class="field"><label>当前查看月份日薪（元）</label><input id="personEditWage" type="number" min="0" step="1" placeholder="留空或填0表示不计日薪"></div><p class="muted">日薪按正常上班工时折算：每满8小时计1天，不足部分按小时比例计算；只影响当前月份。</p><div class="sectiontitle">个人统一时薪</div><div class="field"><label>时薪（元/小时）</label><input id="personEditHourly" type="number" min="0" step="0.01" placeholder="例如 25"></div><p class="muted">上班工时和加班工时统一按此时薪计算；留空或填0表示不计时薪。</p><p class="muted">同时填写时薪和日薪时，工资统一按时薪计算。</p><div class="savebar"><button onclick="savePersonSettings()">保存人员工资设置</button></div><div class="dangerbox">同时填写时薪和日薪时优先按时薪计算；只填写日薪时按日薪计算。数字清空后直接保存即按0计算。</div></div><div class="panel"><b>人员状态</b><p class="muted">停用后不会出现在日常名单中，历史考勤和工资仍保留。</p><button class="light" onclick="togglePersonActive()" id="togglePersonBtn">停用此人</button></div></div></div>
+ </div>
+ <div class="screen" id="history"><div class="screenhead"><button onclick="historyScreenBack()">‹ 返回</button><strong id="historyTitle">历史记录</strong><button id="historyExportBtn" style="display:none" onclick="exportHistoryPerson(historySelectedPerson)">导出考勤</button></div><div class="content"><div class="panel"><div class="hist-tabs" id="historyViewTabs" style="display:none"></div><div class="hist-month"><button class="light" onclick="historyMoveMonth(-1)">‹ 上月</button><button class="hist-year" id="historyMonth" onclick="openHistoryMonthPicker()">2026年11月</button><button class="light" onclick="historyMoveMonth(1)">下月 ›</button></div><div class="hist-stats" id="historyStats"><div><small>出勤折算</small><b id="histDays">0天</b></div><div><small>上班工时</small><b id="histWork">0h</b></div><div><small>加班工时</small><b id="histOver">0h</b></div><div><small>总工时</small><b id="histHours">0h</b></div><div><small>工资合计</small><b id="histPay">¥0</b></div></div><input class="search" id="historySearch" placeholder="搜索人员姓名（含已停用人员）" oninput="renderHistoryList()"><div id="historyList"></div></div></div></div>
+ <div class="screen" id="appSettings"><div class="screenhead"><button onclick="closeScreen('appSettings')">‹ 返回</button><strong>设置</strong></div><div class="content">
+-<div class="panel"><div class="setting-row"><div><b>全局字体大小</b><div class="muted">调整整个软件的文字显示</div></div><select id="appFontScale" onchange="saveAppFontScale(this.value)" style="max-width:130px;padding:9px;border:1px solid var(--line);border-radius:10px;background:white"><option value="small">小号</option><option value="normal">标准</option><option value="large">大号</option><option value="xlarge">特大号</option></select></div><div class="muted">选择后立即生效，重新打开软件仍会保留。</div></div>
++<div class="panel"><div class="setting-row"><div><b>全局字体大小</b><div class="muted">调整整个软件的文字显示</div></div><select id="appFontScale" aria-label="全局字体大小" onchange="saveAppFontScale(this.value)" style="max-width:130px;padding:9px;border:1px solid var(--line);border-radius:10px;background:white"><option value="small">小号</option><option value="normal">标准</option><option value="large">大号</option><option value="xlarge">特大号</option></select></div><div class="muted">字体设置会自动保存。</div></div>
+ 
+ <div class="panel cloud-panel-169">
+   <div class="cloud-head"><div><b>云存档</b><p class="muted">本机考勤数据加密备份至华为云；换手机时只需输入原恢复码。</p></div><span class="cloud-secure-tag" title="此标识仅表示加密存储，不是按钮">加密存储</span></div>
+   <div class="cloud-recovery-card" id="cloudRecovery">
+     <div class="cloud-recovery-title"><b>恢复码</b><span>换手机时使用旧手机的原恢复码</span></div>
+-    <div class="cloud-code-row"><input id="cloudBackupCode" type="password" autocomplete="off" placeholder="首次备份生成，换手机时输入原码"><button type="button" class="light cloud-mini-btn" onclick="toggleCloudCodeVisibility()" id="cloudCodeVisibilityBtn">显示</button><button type="button" class="light cloud-mini-btn" onclick="copyCloudBackupCode()" id="cloudCodeCopyBtn">复制</button></div>
++    <div class="cloud-code-row"><input id="cloudBackupCode" type="password" aria-label="恢复码" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="输入原恢复码"><button type="button" class="light cloud-mini-btn" onclick="toggleCloudCodeVisibility()" id="cloudCodeVisibilityBtn">显示</button><button type="button" class="light cloud-mini-btn" onclick="copyCloudBackupCode()" id="cloudCodeCopyBtn">复制</button></div>
+     <div class="cloud-code-hint">恢复码用于加密和解密云端数据。请妥善保存；丢失后无法找回，原手机切勿重新生成。</div>
+     <div class="cloud-code-actions"><button type="button" class="light smallbtn" id="generateCloudBackupCodeBtn" onclick="generateCloudBackupCode()">首次生成恢复码</button></div>
+   </div>
+-  <div class="cloud-status-card"><span class="cloud-status-dot" id="cloudStatusDot"></span><div><b>备份状态</b><div class="muted" id="cloudBackupStatus">正在读取本机备份状态…</div></div></div>
+-  <button class="cloud-primary-action" onclick="cloudBackupNow()">立即备份<span>加密上传当前手机考勤数据</span></button>
+-  <div class="cloud-secondary-actions"><button class="light" onclick="cloudRestoreNow()">从云端恢复</button></div>
+-  <div class="cloud-restore-note"><b>换手机恢复</b><br>新手机点击“从云端恢复”，输入旧手机的原恢复码，即可验证、下载并解密云端备份。恢复前会确认是否覆盖本机数据。</div>
++  <div class="cloud-status-card"><span class="cloud-status-dot" id="cloudStatusDot"></span><div><b>备份状态</b><div class="muted" role="status" id="cloudBackupStatus">正在读取本机备份状态…</div></div></div>
++  <button class="cloud-primary-action" id="cloudBackupAction" onclick="cloudBackupNow()">加密备份到云端</button>
++  <div class="cloud-secondary-actions"><button class="light" id="cloudRestoreAction" onclick="cloudRestoreNow()">从云端恢复</button></div>
++  <div class="cloud-restore-note"><b>换手机恢复</b><br>在新手机输入原恢复码，再选择要恢复的备份。此手机上未删除的成员记录会优先保留。</div>
+   <p class="muted cloud-independent-note">云存档使用独立的华为云服务。</p>
+ </div>
+-<div class="panel"><b>软件信息</b><p class="muted">考勤助手 · 版本 1.7.70</p><p class="muted">更新记录：优化云端恢复确认，显示最近一次云备份时间。</p></div>
++<div class="panel"><b>软件信息</b><p class="muted">考勤助手 · 版本 1.7.108</p><p class="muted">本版优化：字体与小屏布局、考勤编辑、历史详情和云备份恢复。</p></div>
+ </div></div>
+ 
+ <div class="screen" id="historyPicker"><div class="screenhead"><button onclick="closeScreen('historyPicker')">取消</button><strong>选择年月</strong><button onclick="applyHistoryMonth()">确定</button></div><div class="content"><div class="panel"><div class="picker-grid"><div class="field"><label>年份</label><select id="historyYearSelect"></select></div><div class="field"><label>月份</label><select id="historyMonthSelect"></select></div></div><p class="muted">可选范围：最近五年</p></div></div></div>
+@@ -381,7 +521,7 @@
+ async function cloudEncrypt(data,code){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),key=await cloudCryptoKey(code,salt),plain=new TextEncoder().encode(JSON.stringify(data)),cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,plain);return JSON.stringify({v:1,salt:Array.from(salt),iv:Array.from(iv),data:Array.from(new Uint8Array(cipher))})}
+ async function cloudDecrypt(payload,code){const x=JSON.parse(payload);if(x.v!==1)throw new Error('不支持的备份格式');const key=await cloudCryptoKey(code,new Uint8Array(x.salt));const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(x.iv)},key,new Uint8Array(x.data));return JSON.parse(new TextDecoder().decode(plain))}
+ function cloudGetConfig(){const code=($('cloudBackupCode')?.value||localStorage.getItem(CLOUD_CODE_KEY)||'').trim();if(!/^[a-f0-9]{48}$/i.test(code))throw new Error('请输入有效的48位恢复码');localStorage.setItem(CLOUD_URL_KEY,CLOUD_API_URL);localStorage.setItem(CLOUD_CODE_KEY,code);return {url:CLOUD_API_URL,code}}function cloudFirstRestoreSetup(){return new Promise(resolve=>{const code=prompt('请输入旧手机保存的48位恢复码。无需填写服务器地址。');if(!code){resolve(false);return}const value=code.trim();if(!/^[a-f0-9]{48}$/i.test(value)){alert('恢复码格式不正确，应为48位字符。');resolve(false);return}localStorage.setItem(CLOUD_URL_KEY,CLOUD_API_URL);localStorage.setItem(CLOUD_CODE_KEY,value);if($('cloudBackupCode'))$('cloudBackupCode').value=value;resolve(true)})}
+-function cloudPickModal(title,message,buttons){return new Promise(resolve=>{const overlay=document.createElement('div');overlay.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:22px;box-sizing:border-box';const panel=document.createElement('div');panel.style.cssText='width:100%;max-width:520px;background:#fff;border-radius:18px;padding:22px;box-sizing:border-box;color:#17211e;box-shadow:0 12px 40px rgba(0,0,0,.24);font-size:16px';const h=document.createElement('div');h.textContent=title;h.style.cssText='font-size:21px;font-weight:700;margin-bottom:12px';const p=document.createElement('div');p.textContent=message;p.style.cssText='white-space:pre-line;line-height:1.6;color:#53615b;margin-bottom:20px';const actions=document.createElement('div');actions.style.cssText='display:flex;flex-direction:column;gap:12px';function close(value){overlay.remove();resolve(value)}buttons.forEach(b=>{const el=document.createElement('button');el.type='button';el.textContent=b.text;el.style.cssText='width:100%;min-height:54px;border:0;border-radius:12px;padding:12px 16px;font-size:17px;font-weight:600;color:#fff;background:'+(b.color||'#16856d')+';text-align:center';el.addEventListener('click',()=>close(b.value));actions.appendChild(el)});panel.append(h,p,actions);overlay.appendChild(panel);document.body.appendChild(overlay)})}
++function cloudPickModal(title,message,buttons){return new Promise(resolve=>{const overlay=document.createElement('div');overlay.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:22px;box-sizing:border-box';const panel=document.createElement('div');panel.className='cloud-dialog-panel';panel.style.cssText='width:100%;max-width:520px;background:#fff;border-radius:18px;padding:22px;box-sizing:border-box;color:#17211e;box-shadow:0 12px 40px rgba(0,0,0,.24);font-size:16px';const h=document.createElement('div');h.textContent=title;h.style.cssText='font-size:21px;font-weight:700;margin-bottom:12px';const p=document.createElement('div');p.textContent=message;p.style.cssText='white-space:pre-line;line-height:1.6;color:#53615b;margin-bottom:20px';const actions=document.createElement('div');actions.style.cssText='display:flex;flex-direction:column;gap:12px';function close(value){overlay.remove();resolve(value)}buttons.forEach(b=>{const el=document.createElement('button');el.type='button';el.textContent=b.text;el.style.cssText='width:100%;min-height:54px;border:0;border-radius:12px;padding:12px 16px;font-size:17px;font-weight:600;color:#fff;background:'+(b.color||'#16856d')+';text-align:center';el.addEventListener('click',()=>close(b.value));actions.appendChild(el)});panel.append(h,p,actions);overlay.appendChild(panel);document.body.appendChild(overlay)})}
+ 
+ function cloudApplyRestoreSummary(){
+  const dlg=$('cloudRestoreDialog');if(!dlg)return;
+@@ -393,61 +533,130 @@
+ }
+ 
+ 
+-async function cloudBackupChooser(rows,cfg){while(true){const result=await new Promise(resolve=>{const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:100001;background:rgba(0,0,0,.58);display:flex;align-items:center;justify-content:center;padding:18px;box-sizing:border-box';const p=document.createElement('div');p.style.cssText='width:100%;max-width:520px;max-height:86vh;overflow:auto;background:#fff;border-radius:20px;padding:20px;box-sizing:border-box;color:#17211e';const h=document.createElement('div');h.textContent='选择云端备份';h.style.cssText='font-size:22px;font-weight:800;margin-bottom:8px';const sub=document.createElement('div');sub.textContent='点备份名称进行恢复；点右侧删除图标删除记录。';sub.style.cssText='color:#65736c;font-size:14px;margin-bottom:14px';const list=document.createElement('div');list.className='cloud-backup-list';function close(v){o.remove();resolve(v)}rows.forEach((r,i)=>{const row=document.createElement('div');row.className='cloud-backup-row';const b=document.createElement('button');b.type='button';b.className='cloud-backup-pick';b.style.cssText='border:0;border-radius:12px;background:#16856d;color:#fff;width:100%';const n=document.createElement('span');n.className='backup-name';n.textContent=r.name||'未命名备份';const t=document.createElement('span');t.className='backup-time';const d=r.createdAt?new Date(r.createdAt):null;t.textContent=d&&!Number.isNaN(d.getTime())?d.toLocaleString('zh-CN',{hour12:false}):'时间未知';b.append(n,t);b.onclick=()=>close({backupId:r.id});row.append(b);const del=document.createElement('button');del.type='button';del.className='cloud-backup-delete';del.textContent='×';if(r.id==='legacy'){del.disabled=true;del.style.opacity='.35'}else del.onclick=()=>close({deleteId:r.id,name:r.name||'未命名备份'});row.append(del);list.append(row)});const c=document.createElement('button');c.textContent='取消';c.style.cssText='width:100%;min-height:48px;margin-top:14px;border:0;border-radius:12px;background:#7d8983;color:#fff;font-size:16px;font-weight:700';c.onclick=()=>close(null);p.append(h,sub,list,c);o.append(p);document.body.append(o)});if(!result)return null;if(result.backupId!==undefined)return result;if(result.deleteId!==undefined){if(!confirm('确定永久删除这条云端备份吗？\n'+result.name+'\n删除后无法恢复。'))continue;try{const r=await fetch(cfg.url+'/backups/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:cfg.code,id:result.deleteId})});const j=await r.json();if(!r.ok||!(j.success||j.ok))throw new Error(j.message||j.error||'删除失败');const lr=await fetch(cfg.url+'/backups',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:cfg.code})});const lj=await lr.json();if(!lr.ok||!(lj.success||lj.ok))throw new Error(lj.message||lj.error||'刷新列表失败');rows=Array.isArray(lj.backups)?lj.backups:[];if(!rows.length){alert('备份已删除，目前没有可恢复的备份。');return null}}catch(e){alert('删除备份失败：'+(e.message||e))}}}}
+-
+-async function cloudBackupNow(){let cfg;try{cfg=cloudGetConfig()}catch(e){alert(e.message);return}try{const rr=await fetch(cfg.url+'/recovery/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({recoveryCode:cfg.code})});const ra=await rr.json();if(!rr.ok||!ra.success)throw new Error(ra.message||'恢复码登记失败')}catch(e){alert('恢复码登记失败：'+(e.message||e));return}const defaultName=new Date().toLocaleDateString('zh-CN',{year:'numeric',month:'2-digit'})+'考勤备份';let name=prompt('请为本次云备份命名：',defaultName);if(name===null)return;name=name.trim();if(!name||name.length>40){alert('备份名称不能为空且不能超过40个字符');return}let replaceId=null;try{const lr=await fetch(cfg.url+'/backups',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:cfg.code})});const lo=await lr.json();if(!lr.ok||!(lo.ok||lo.success))throw new Error(lo.message||lo.error||'读取现有备份记录失败');const rows=Array.isArray(lo.backups)?lo.backups:[];if(rows.length>=5){const options=rows.map((r,i)=>({text:'替换：'+(r.name||'未命名备份')+' · '+(r.createdAt?new Date(r.createdAt).toLocaleString('zh-CN',{hour12:false}):'时间未知'),value:String(i),color:'#c47a24'}));options.push({text:'取消，不进行备份',value:'cancel',color:'#78827e'});const picked=await cloudPickModal('备份已满（5/5）','请选择一条旧备份，由本次新备份替换。未选中的四条会保留：',options);if(picked==='cancel'||picked===null)return;const selected=rows[Number(picked)];if(!selected||selected.id==='legacy'){alert('这条旧版备份暂不支持替换，请先保留它并联系维护人员。');return}if(!confirm('确定用本次新备份替换这条记录吗？\n'+(selected.name||'未命名备份')+'\n'+(selected.createdAt||'')+'\n其他四条备份不会改变。'))return;replaceId=selected.id}}catch(e){alert('读取备份列表失败，已取消本次备份：'+(e.message||e));return}if(!confirm('即将把本机考勤数据加密后上传云端。继续吗？'))return;try{const snapshot={format:'kaoqin-cloud-backup-v1',createdAt:new Date().toISOString(),appVersion:'1.7.70',storage:{}};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&!k.startsWith('jigong_cloud_'))snapshot.storage[k]=localStorage.getItem(k)}const encryptedData=await cloudEncrypt(snapshot,cfg.code);const body={code:cfg.code,encryptedData,name};if(replaceId!==null)body.replaceId=replaceId;const res=await fetch(cfg.url+'/backup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const out=await res.json();if(!res.ok||!(out.ok||out.success))throw new Error(out.message||out.error||'云端备份失败');localStorage.setItem(CLOUD_TIME_KEY,String(Date.now()));cloudStatusRefresh();alert('云备份成功！\n备份名称：'+name)}catch(e){alert('备份失败：'+(e.message||e))}}
++async function cloudBackupChooser(rows,cfg){while(true){const result=await new Promise(resolve=>{const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:100001;background:rgba(0,0,0,.58);display:flex;align-items:center;justify-content:center;padding:18px;box-sizing:border-box';const p=document.createElement('div');p.style.cssText='width:100%;max-width:520px;max-height:86vh;overflow:auto;background:#fff;border-radius:20px;padding:20px;box-sizing:border-box;color:#17211e';const h=document.createElement('div');h.textContent='选择云端备份';h.style.cssText='font-size:22px;font-weight:800;margin-bottom:8px';const sub=document.createElement('div');sub.textContent='点备份名称进行恢复；点右侧删除图标删除记录。';sub.style.cssText='color:#65736c;font-size:14px;margin-bottom:14px';const list=document.createElement('div');list.className='cloud-backup-list';function close(v){o.remove();resolve(v)}rows.forEach((r,i)=>{const row=document.createElement('div');row.className='cloud-backup-row';const b=document.createElement('button');b.type='button';b.className='cloud-backup-pick';b.style.cssText='border:0;border-radius:12px;background:#16856d;color:#fff;width:100%';const n=document.createElement('span');n.className='backup-name';n.textContent=r.name||'未命名备份';const t=document.createElement('span');t.className='backup-time';const d=r.createdAt?new Date(r.createdAt):null;t.textContent=d&&!Number.isNaN(d.getTime())?d.toLocaleString('zh-CN',{hour12:false}):'时间未知';b.append(n,t);b.onclick=()=>close({backupId:r.id});row.append(b);const del=document.createElement('button');del.type='button';del.className='cloud-backup-delete';del.textContent='×';del.setAttribute('aria-label','删除云备份 '+(r.name||'未命名备份'));if(r.id==='legacy'){del.disabled=true;del.style.opacity='.35'}else del.onclick=()=>close({deleteId:r.id,name:r.name||'未命名备份'});row.append(del);list.append(row)});const c=document.createElement('button');c.textContent='取消';c.style.cssText='width:100%;min-height:48px;margin-top:14px;border:0;border-radius:12px;background:#7d8983;color:#fff;font-size:16px;font-weight:700';c.onclick=()=>close(null);p.append(h,sub,list,c);o.append(p);document.body.append(o)});if(!result)return null;if(result.backupId!==undefined)return result;if(result.deleteId!==undefined){if(!confirm('确定永久删除这条云端备份吗？\n'+result.name+'\n删除后无法恢复。'))continue;try{const r=await fetch(cfg.url+'/backups/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:cfg.code,id:result.deleteId})});const j=await r.json();if(!r.ok||!(j.success||j.ok))throw new Error(j.message||j.error||'删除失败');const lr=await fetch(cfg.url+'/backups',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:cfg.code})});const lj=await lr.json();if(!lr.ok||!(lj.success||lj.ok))throw new Error(lj.message||lj.error||'刷新列表失败');rows=Array.isArray(lj.backups)?lj.backups:[];if(!rows.length){alert('备份已删除，目前没有可恢复的备份。');return null}}catch(e){alert('删除备份失败：'+(e.message||e))}}}}
++
++async function performCloudBackup(){let cfg;try{cfg=cloudGetConfig()}catch(e){alert(e.message);return}try{const rr=await fetch(cfg.url+'/recovery/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({recoveryCode:cfg.code})});const ra=await rr.json();if(!rr.ok||!ra.success)throw new Error(ra.message||'恢复码登记失败')}catch(e){alert('恢复码登记失败：'+(e.message||e));return}const defaultName=new Date().toLocaleDateString('zh-CN',{year:'numeric',month:'2-digit'})+'考勤备份';let name=prompt('请为本次云备份命名：',defaultName);if(name===null)return;name=name.trim();if(!name||name.length>40){alert('备份名称不能为空且不能超过40个字符');return}let replaceId=null;try{const lr=await fetch(cfg.url+'/backups',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:cfg.code})});const lo=await lr.json();if(!lr.ok||!(lo.ok||lo.success))throw new Error(lo.message||lo.error||'读取现有备份记录失败');const rows=Array.isArray(lo.backups)?lo.backups:[];if(rows.length>=5){const options=rows.map((r,i)=>({text:'替换：'+(r.name||'未命名备份')+' · '+(r.createdAt?new Date(r.createdAt).toLocaleString('zh-CN',{hour12:false}):'时间未知'),value:String(i),color:'#c47a24'}));options.push({text:'取消，不进行备份',value:'cancel',color:'#78827e'});const picked=await cloudPickModal('备份已满（5/5）','请选择一条旧备份，由本次新备份替换。未选中的四条会保留：',options);if(picked==='cancel'||picked===null)return;const selected=rows[Number(picked)];if(!selected||selected.id==='legacy'){alert('这条旧版备份暂不支持替换，请先保留它并联系维护人员。');return}if(!confirm('确定用本次新备份替换这条记录吗？\n'+(selected.name||'未命名备份')+'\n'+(selected.createdAt||'')+'\n其他四条备份不会改变。'))return;replaceId=selected.id}}catch(e){alert('读取备份列表失败，已取消本次备份：'+(e.message||e));return}if(!confirm('即将把本机考勤数据加密后上传云端。继续吗？'))return;try{const snapshot={format:'kaoqin-cloud-backup-v1',createdAt:new Date().toISOString(),appVersion:'1.7.108',storage:{}};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&!k.startsWith('jigong_cloud_'))snapshot.storage[k]=localStorage.getItem(k)}const encryptedData=await cloudEncrypt(snapshot,cfg.code);const body={code:cfg.code,encryptedData,name};if(replaceId!==null)body.replaceId=replaceId;const res=await fetch(cfg.url+'/backup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const out=await res.json();if(!res.ok||!(out.ok||out.success))throw new Error(out.message||out.error||'云端备份失败');localStorage.setItem(CLOUD_TIME_KEY,String(Date.now()));cloudStatusRefresh();alert('云备份成功！\n备份名称：'+name)}catch(e){alert('备份失败：'+(e.message||e))}}
+ let pendingCloudRestoreSnapshot=null;
+ function closeCloudRestoreDialog(){pendingCloudRestoreSnapshot=null;$('cloudRestoreDialog').style.display='none'}
+-async function confirmCloudRestore(){
+- if(!pendingCloudRestoreSnapshot)return;
+- const snapshot=pendingCloudRestoreSnapshot;
+- try{
+-   if(!snapshot.storage||typeof snapshot.storage!=='object')throw new Error('备份数据格式不正确');
+-   const multiKey=MULTI;
+-   const currentNormal=people.filter(p=>!p.deleted).map(p=>JSON.parse(JSON.stringify(p)));
+-   let multiData={};
+-   try{multiData=JSON.parse(snapshot.storage[multiKey]||'{}')}catch(e){multiData={}}
+-   if(!multiData||typeof multiData!=='object')multiData={};
+-   const backupPeople=Array.isArray(multiData.people)?multiData.people:[];
+-   const restored=new Map();
+-   backupPeople.forEach(p=>{if(p&&p.id!==undefined&&p.id!==null)restored.set(String(p.id),JSON.parse(JSON.stringify(p)))});
+-   // The pre-restore normal roster always wins, including inactive (active=false) members.
+-   currentNormal.forEach(p=>{
+-     p.deleted=false;
+-     delete p.deletedAt;
+-     delete p.deletedReminder48h;
+-     restored.set(String(p.id),p);
+-   });
+-   multiData.people=Array.from(restored.values());
+-   snapshot.storage[multiKey]=JSON.stringify(multiData);
+-   // Restore all backed-up app data, preserving cloud connection settings on this device.
+-   const keepCloud={};
+-   for(let i=0;i<localStorage.length;i++){
+-     const k=localStorage.key(i);
+-     if(k&&k.startsWith('jigong_cloud_'))keepCloud[k]=localStorage.getItem(k);
+-   }
+-   for(let i=localStorage.length-1;i>=0;i--){
+-     const k=localStorage.key(i);
+-     if(k&&!k.startsWith('jigong_cloud_'))localStorage.removeItem(k);
+-   }
+-   for(const [k,v] of Object.entries(snapshot.storage)){
+-     if(typeof v==='string'&&!k.startsWith('jigong_cloud_'))localStorage.setItem(k,v);
+-   }
+-   for(const [k,v] of Object.entries(keepCloud))localStorage.setItem(k,v);
+-   // Apply restored storage to live JavaScript state immediately; WebView reload alone is unreliable.
+-   people=Array.isArray(multiData.people)?multiData.people:[];
+-   settings=read(SK,{wage:0});
+-   eventLog=read(EVENTS,[]);
+-   if(typeof activeId!=='undefined'&&!people.some(p=>p.id===activeId))activeId=people.find(p=>!p.deleted)?.id||people[0]?.id||null;
+-   closeCloudRestoreDialog();
+-   alert('云端数据已写入本机，程序即将重新加载并应用恢复结果。');
+-   location.reload();
+- }catch(e){
+-   closeCloudRestoreDialog();
+-   alert('恢复未执行：'+(e.message||e));
+- }
+-}
+-async function cloudRestoreNow(){localStorage.setItem(CLOUD_URL_KEY,CLOUD_API_URL);let savedCode=localStorage.getItem(CLOUD_CODE_KEY)||($("cloudBackupCode")?.value||"").trim();if(!savedCode){const ok=await cloudFirstRestoreSetup();if(!ok)return;savedCode=localStorage.getItem(CLOUD_CODE_KEY)||""}let cfg;try{cfg=cloudGetConfig()}catch(e){alert(e.message);return}try{const vr=await fetch(cfg.url+'/recovery/verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({recoveryCode:cfg.code})});const va=await vr.json();if(!vr.ok||!va.success)throw new Error(va.message||'恢复码验证失败')}catch(e){alert('恢复码验证失败：'+(e.message||e));return}const choice=await cloudPickModal('选择恢复方式','请选择如何处理本机现有考勤数据。',[{text:'备份当前数据（推荐）',value:'backup',color:'#16856d'},{text:'直接覆盖恢复（不备份本机）',value:'overwrite',color:'#c7473d'},{text:'取消',value:'cancel',color:'#78827e'}]);if(choice==='cancel'||!choice)return;if(choice==='overwrite'&&!confirm('警告：直接覆盖后，本机当前考勤数据将被云端数据替换，且不会先备份本机数据。确定继续吗？'))return;if(choice==='backup'){let name=prompt('请为恢复前的本机备份命名：',new Date().toLocaleDateString('zh-CN',{year:'numeric',month:'2-digit'})+'恢复前备份');if(name===null)return;name=name.trim();if(!name||name.length>40){alert('备份名称不能为空且不能超过40个字符');return}try{const snapshot={format:'kaoqin-cloud-backup-v1',createdAt:new Date().toISOString(),appVersion:'1.7.70',storage:{}};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&!k.startsWith('jigong_cloud_'))snapshot.storage[k]=localStorage.getItem(k)}const encryptedData=await cloudEncrypt(snapshot,cfg.code);const br=await fetch(cfg.url+'/backup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:cfg.code,encryptedData,name})});const bo=await br.json();if(!br.ok||!(bo.ok||bo.success))throw new Error(bo.message||bo.error||'当前数据备份失败');localStorage.setItem(CLOUD_TIME_KEY,String(Date.now()));cloudStatusRefresh()}catch(e){alert('当前数据备份失败，已停止恢复：'+(e.message||e));return}}try{let rows=[],legacyData=null;const lr=await fetch(cfg.url+'/backups',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:cfg.code})});let lo={};try{lo=await lr.json()}catch(e){}if(lr.ok&&(lo.ok||lo.success)&&Array.isArray(lo.backups)){rows=lo.backups.slice(0,5)}else if(lr.status===404||String(lo.error||lo.message||'').includes('NOT_FOUND')){const rr=await fetch(cfg.url+'/restore',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:cfg.code})});let ro={};try{ro=await rr.json()}catch(e){}if(!rr.ok||!(ro.ok||ro.success))throw new Error(ro.message||ro.error||'旧版云端备份接口也无法读取，请检查云存档地址');legacyData=ro;rows=[{id:'__legacy__',name:'原有云端备份',createdAt:null}]}else{throw new Error(lo.message||lo.error||'云端历史备份读取失败')}if(!rows.length)throw new Error('没有可恢复的云端备份');const picked=await cloudBackupChooser(rows,cfg);if(picked===null)return;const selected=rows.find(r=>String(r.id)===String(picked.backupId));if(!selected){alert('所选云端备份已不存在，请刷新列表后重试。');return}let ro;if(selected.id==='__legacy__'){ro=legacyData}else{const rr=await fetch(cfg.url+'/restore',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:cfg.code,id:selected.id})});ro=await rr.json();if(!rr.ok||!(ro.ok||ro.success))throw new Error(ro.message||ro.error||'读取所选备份失败')}const encrypted=ro.encryptedData||ro.data;if(typeof encrypted!=='string')throw new Error('云端返回的数据格式不正确');const snapshot=await cloudDecrypt(encrypted,cfg.code);if(!snapshot||snapshot.format!=='kaoqin-cloud-backup-v1'||!snapshot.storage)throw new Error('备份内容校验失败');pendingCloudRestoreSnapshot=snapshot;const rawTime=snapshot.createdAt||selected.createdAt;let backupTime='云端未提供备份时间';if(rawTime){const d=new Date(rawTime);if(!Number.isNaN(d.getTime()))backupTime=d.toLocaleString('zh-CN',{hour12:false})}$('cloudRestoreTime').textContent='备份名称：'+(selected.name||'原有云端备份')+'\n备份时间：'+backupTime;cloudApplyRestoreSummary();$('cloudRestoreDialog').style.display='flex'}catch(e){alert('读取云端备份失败：'+(e.message||e))}}
++function backupJson(storage, key, fallback, validate) {
++  if (!Object.prototype.hasOwnProperty.call(storage, key)) return fallback;
++  if (typeof storage[key] !== 'string') throw new Error('备份数据格式不正确');
++  let value;
++  try {
++    value = JSON.parse(storage[key]);
++  } catch {
++    throw new Error('备份包含无法读取的记录');
++  }
++  if (!validate(value)) throw new Error('备份数据格式不正确');
++  return value;
++}
++
++function prepareCloudRestore(snapshot) {
++  const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
++  const objectList = value => Array.isArray(value) && value.every(object);
++  const isRoster = value => object(value) && objectList(value.people) && value.people.every(member =>
++    (typeof member.id === 'string' || typeof member.id === 'number') && String(member.id) !== '' &&
++    ['records', 'payments', 'history'].every(key => member[key] == null || objectList(member[key])) &&
++    (member.history || []).every(entry =>
++      ['records', 'payments'].every(key => entry[key] == null || objectList(entry[key]))
++    )
++  );
++  if (!object(snapshot) || snapshot.format !== 'kaoqin-cloud-backup-v1' || !object(snapshot.storage)) {
++    throw new Error('备份数据格式不正确');
++  }
++
++  const storage = snapshot.storage;
++  const restoredSettings = backupJson(storage, SK, {wage: 0}, object);
++  backupJson(storage, EVENTS, [], objectList);
++  let roster = backupJson(storage, MULTI, null, isRoster);
++  if (roster === null) {
++    const records = backupJson(storage, RK, null, objectList);
++    const payments = backupJson(storage, PK, null, objectList);
++    if (records === null && payments === null) throw new Error('备份缺少考勤数据');
++    const hasHistory = records?.length || payments?.length;
++    roster = {people: hasHistory ? [{
++      id: uid(), name: '成员1', wage: Number(restoredSettings.wage) || 0,
++      active: true, records: records || [], payments: payments || [], history: [], cycle: 1
++    }] : []};
++  }
++  const restored = new Map(roster.people.map(member => [String(member.id), member]));
++  // Preserve the established precedence for local active and inactive members.
++  for (const member of people) {
++    if (member.deleted) continue;
++    const localMember = {...member, deleted: false};
++    delete localMember.deletedAt;
++    delete localMember.deletedReminder48h;
++    restored.set(String(member.id), localMember);
++  }
++  const result = new Map(Object.entries(storage).filter(([key, value]) =>
++    key.startsWith('jigong_') && !key.startsWith('jigong_cloud_') && typeof value === 'string'
++  ));
++  result.set(MULTI, JSON.stringify({...roster, people: Array.from(restored.values())}));
++  return result;
++}
++
++function writeRestoredStorage(values, storage = localStorage) {
++  const before = new Map();
++  for (let i = 0; i < storage.length; i++) {
++    const key = storage.key(i);
++    if (key?.startsWith('jigong_') && !key.startsWith('jigong_cloud_')) before.set(key, storage.getItem(key));
++  }
++  const touched = [];
++  try {
++    for (const [key, value] of values) {
++      if (before.get(key) === value) continue;
++      storage.setItem(key, value);
++      touched.push(key);
++    }
++    for (const key of before.keys()) {
++      if (values.has(key)) continue;
++      storage.removeItem(key);
++      touched.push(key);
++    }
++  } catch (error) {
++    // Remove replacement values first to free space for the original entries.
++    try {
++      for (const key of touched) storage.removeItem(key);
++      for (const key of touched) if (before.has(key)) storage.setItem(key, before.get(key));
++    } catch {
++      throw new Error('无法还原本机存储，请勿继续操作，先从其他备份核对数据');
++    }
++    if (error?.name === 'QuotaExceededError') throw new Error('本机存储空间不足，原有数据已保留');
++    throw error;
++  }
++}
++
++function confirmCloudRestore() {
++  if (!pendingCloudRestoreSnapshot) return;
++  try {
++    const values = prepareCloudRestore(pendingCloudRestoreSnapshot);
++    writeRestoredStorage(values);
++  } catch (error) {
++    alert('恢复失败：' + (error.message || error));
++    return;
++  }
++  closeCloudRestoreDialog();
++  alert('恢复成功，即将重新加载考勤数据。');
++  location.reload();
++}
++
++let cloudOperationPending = false;
++async function runCloudOperation(action) {
++  if (cloudOperationPending) return;
++  cloudOperationPending = true;
++  const buttons = [$('cloudBackupAction'), $('cloudRestoreAction')];
++  for (const button of buttons) button.disabled = true;
++  try {
++    await action();
++  } finally {
++    cloudOperationPending = false;
++    for (const button of buttons) button.disabled = false;
++  }
++}
++function cloudBackupNow() { return runCloudOperation(performCloudBackup); }
++function cloudRestoreNow() { return runCloudOperation(performCloudRestore); }
++
++async function performCloudRestore(){localStorage.setItem(CLOUD_URL_KEY,CLOUD_API_URL);let savedCode=localStorage.getItem(CLOUD_CODE_KEY)||($("cloudBackupCode")?.value||"").trim();if(!savedCode){const ok=await cloudFirstRestoreSetup();if(!ok)return;savedCode=localStorage.getItem(CLOUD_CODE_KEY)||""}let cfg;try{cfg=cloudGetConfig()}catch(e){alert(e.message);return}try{const vr=await fetch(cfg.url+'/recovery/verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({recoveryCode:cfg.code})});const va=await vr.json();if(!vr.ok||!va.success)throw new Error(va.message||'恢复码验证失败')}catch(e){alert('恢复码验证失败：'+(e.message||e));return}const choice=await cloudPickModal('选择恢复方式','请选择如何处理本机现有考勤数据。',[{text:'备份当前数据（推荐）',value:'backup',color:'#16856d'},{text:'直接恢复（不先备份）',value:'overwrite',color:'#c7473d'},{text:'取消',value:'cancel',color:'#78827e'}]);if(choice==='cancel'||!choice)return;if(choice==='overwrite'&&!confirm('本机未删除成员的记录会优先保留，其他资料会按备份恢复。本次不会先备份本机数据，确定继续吗？'))return;if(choice==='backup'){let name=prompt('请为恢复前的本机备份命名：',new Date().toLocaleDateString('zh-CN',{year:'numeric',month:'2-digit'})+'恢复前备份');if(name===null)return;name=name.trim();if(!name||name.length>40){alert('备份名称不能为空且不能超过40个字符');return}try{const snapshot={format:'kaoqin-cloud-backup-v1',createdAt:new Date().toISOString(),appVersion:'1.7.108',storage:{}};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&!k.startsWith('jigong_cloud_'))snapshot.storage[k]=localStorage.getItem(k)}const encryptedData=await cloudEncrypt(snapshot,cfg.code);const br=await fetch(cfg.url+'/backup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:cfg.code,encryptedData,name})});const bo=await br.json();if(!br.ok||!(bo.ok||bo.success))throw new Error(bo.message||bo.error||'当前数据备份失败');localStorage.setItem(CLOUD_TIME_KEY,String(Date.now()));cloudStatusRefresh()}catch(e){alert('当前数据备份失败，已停止恢复：'+(e.message||e));return}}try{let rows=[],legacyData=null;const lr=await fetch(cfg.url+'/backups',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:cfg.code})});let lo={};try{lo=await lr.json()}catch(e){}if(lr.ok&&(lo.ok||lo.success)&&Array.isArray(lo.backups)){rows=lo.backups.slice(0,5)}else if(lr.status===404||String(lo.error||lo.message||'').includes('NOT_FOUND')){const rr=await fetch(cfg.url+'/restore',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:cfg.code})});let ro={};try{ro=await rr.json()}catch(e){}if(!rr.ok||!(ro.ok||ro.success))throw new Error(ro.message||ro.error||'旧版云端备份接口也无法读取，请检查云存档地址');legacyData=ro;rows=[{id:'__legacy__',name:'原有云端备份',createdAt:null}]}else{throw new Error(lo.message||lo.error||'云端历史备份读取失败')}if(!rows.length)throw new Error('没有可恢复的云端备份');const picked=await cloudBackupChooser(rows,cfg);if(picked===null)return;const selected=rows.find(r=>String(r.id)===String(picked.backupId));if(!selected){alert('所选云端备份已不存在，请刷新列表后重试。');return}let ro;if(selected.id==='__legacy__'){ro=legacyData}else{const rr=await fetch(cfg.url+'/restore',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:cfg.code,id:selected.id})});ro=await rr.json();if(!rr.ok||!(ro.ok||ro.success))throw new Error(ro.message||ro.error||'读取所选备份失败')}const encrypted=ro.encryptedData||ro.data;if(typeof encrypted!=='string')throw new Error('云端返回的数据格式不正确');const snapshot=await cloudDecrypt(encrypted,cfg.code);if(!snapshot||snapshot.format!=='kaoqin-cloud-backup-v1'||!snapshot.storage)throw new Error('备份内容校验失败');pendingCloudRestoreSnapshot=snapshot;const rawTime=snapshot.createdAt||selected.createdAt;let backupTime='云端未提供备份时间';if(rawTime){const d=new Date(rawTime);if(!Number.isNaN(d.getTime()))backupTime=d.toLocaleString('zh-CN',{hour12:false})}$('cloudRestoreTime').textContent='备份名称：'+(selected.name||'原有云端备份')+'\n备份时间：'+backupTime;cloudApplyRestoreSummary();$('cloudRestoreDialog').style.display='flex'}catch(e){alert('读取云端备份失败：'+(e.message||e))}}
+ function migrate(){let saved=read(MULTI,null);if(saved&&Array.isArray(saved.people)){people=saved.people.map(p=>{if(p.id==='self'||p.isSelf===true){const q={...p,id:uid(),name:(p.name&&p.name!=='本人')?p.name:'成员1'};delete q.isSelf;return q}return p});persist();return}let oldR=read(RK,[]),oldP=read(PK,[]),oldS=read(SK,{wage:0});people=(oldR.length||oldP.length)?[{id:uid(),name:'成员1',wage:Number(oldS.wage)||0,active:true,records:oldR.map(r=>({...r,hours:r.hours??null})),payments:oldP,history:[],cycle:1}]:[];persist()}
+ function persist(){localStorage.setItem(MULTI,JSON.stringify({people}));localStorage.setItem(SK,JSON.stringify(settings));localStorage.setItem(EVENTS,JSON.stringify(eventLog))}function recordManagementEvent(type,p,extra={}){eventLog.push({id:uid(),type,name:p?.name||'未知人员',personId:p?.id||'',date:new Date().toISOString(),...extra});}
+ function upsertDeletionLifecycle(type,p,date=new Date().toISOString()){if(!p)return;const lifecycle=['删除人员','恢复删除人员','永久删除人员'];let rows=eventLog.filter(e=>e.personId===p.id&&lifecycle.includes(e.type));let keep=rows.sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')))[0];if(!keep){keep={id:uid(),personId:p.id};eventLog.push(keep)}Object.assign(keep,{type,name:p.name||'未知人员',date});eventLog=eventLog.filter(e=>e===keep||!(e.personId===p.id&&lifecycle.includes(e.type)));p.events=p.events||[];let old=p.events.filter(e=>['删除','恢复','永久删除'].includes(e.type));let latest=old.sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')))[0];if(!latest){latest={type:type==='删除人员'?'删除':type==='恢复删除人员'?'恢复':'永久删除',date};p.events.push(latest)}else Object.assign(latest,{type:type==='删除人员'?'删除':type==='恢复删除人员'?'恢复':'永久删除',date});p.events=p.events.filter(e=>e===latest||!['删除','恢复','永久删除'].includes(e.type));}function person(){return people.find(p=>p.id===activeId)}function currentRecords(p=person()){return p?.records||[]}function currentPayments(p=person()){return p?.payments||[]}function normalHoursOf(r){if(!r)return 0;if(r.kind==='work')return Math.max(0,Number(r.hours??(Number(r.days)===.5?4:8))||0);if(r.kind==='half')return Math.max(0,Number(r.hours??4)||0);return 0}function daysOf(r){return hourlyHoursOf(r)/8}function attendanceText(days){let h=Math.max(0,Math.round((Number(days)||0)*8*100)/100),d=Math.floor(h/8),rest=Math.round((h-d*8)*100)/100;return d+'天'+(rest?String(rest)+'小时':'')}function monthKey(d){return String(d||iso(new Date())).slice(0,7)}function wageFor(p,key=monthKey(iso(view))){p.monthWages=p.monthWages||{};return Number(p.monthWages[key]??0)}function hourlyFor(p){return Math.max(0,Number(p.hourlyWage)||0)}function hourlyHoursOf(r){let h=0;if(r.kind==='overtime')h=Number(r.hours)||0;else if(r.kind==='work'||r.kind==='half')h=normalHoursOf(r)+(Number(r.overtimeHours)||0);return Math.max(0,h)}function amountOfFor(r,p){let hourlyRate=hourlyFor(p),daily=hourlyRate>0?0:wageFor(p,monthKey(r.date))*(normalHoursOf(r)/8),hourly=hourlyHoursOf(r)*hourlyRate;return Math.round((daily+hourly+Math.max(0,Number(r.extra)||0))*100)/100}function totals(p=person(),key=monthKey(iso(view))){let rs=(p?.records||[]).filter(r=>monthKey(r.date)===key),ps=(p?.payments||[]).filter(x=>monthKey(x.date)===key),days=rs.reduce((s,r)=>s+daysOf(r),0),total=rs.reduce((s,r)=>s+amountOfFor(r,p),0),paid=ps.reduce((s,x)=>s+Number(x.amount||0),0);return{days,total,paid,due:total-paid}}
+@@ -457,13 +666,13 @@
+  let q=$('searchPeople').value.trim().toLowerCase();
+  let list=people.filter(p=>{if(p.deleted)return false;const matches=String(p.name||'').toLowerCase().includes(q);return q?matches:(showInactive?p.active===false:p.active!==false)});
+  const searchRow=$('searchConfirmRow');if(searchRow){searchRow.style.display=q?'flex':'none';$('searchResultHint').textContent=list.length?'找到 '+list.length+' 人':'没有找到该人员';}
+- $('peopleCount').textContent=people.filter(p=>!p.deleted&&p.active!==false).length+' / 50人';
++ $('peopleCount').textContent=showInactive ? people.filter(p=>!p.deleted&&p.active===false).length+' 人' : activePeopleCount()+' / 50 人';
+  $('inactiveToggle').textContent=showInactive?'返回正常人员':'查看停用人员';
+  $('inactiveToggle').style.display=showInactive?'none':'inline-block';
+  $('inactiveBackBtn').style.display=showInactive?'inline-block':'none';
+  $('appSettingsBtn').style.display=showInactive?'none':'inline-block';
+  $('inactiveSwipeHint').style.display=showInactive?'block':'none';
+- $('mainTitle').textContent=showInactive?'停用人员':'考勤';
++ $('mainTitle').textContent=showInactive?'停用人员':'考勤助手';
+  $('homeActions').style.display=showInactive?'none':'flex';
+  $('homeHelp').style.display=showInactive?'none':'block';
+  $('peopleCount').parentElement.querySelector('b').textContent=showInactive?'停用人员':'人员名单';
+@@ -479,7 +688,7 @@
+   let gestures='ontouchstart="swipeStart(event)" ontouchend="swipeEnd(event,this)"';
+   let isInactive=p.active===false;let actions=isInactive?`<div class="swipe-actions"><button class="swipe-restore" onclick="restoreInactivePerson('${p.id}')">恢复</button></div>`:(`<div class="swipe-actions"><button class="swipe-disable" onclick="disablePerson('${p.id}')">停用</button></div><div class="swipe-delete-left"><button class="swipe-delete" onclick="deleteAnyPerson('${p.id}')">删除</button></div>`);
+   return `<div class="personwrap ${isInactive?'inactive':'active'}" ${gestures}>${row}${actions}</div>`;
+- }).join('')||(q?'<div class="empty">没有找到该人员，请点击上方「确定」返回人员列表</div>':'<div class="empty">没有找到人员</div>');
++ }).join('')||(q?'<div class="empty">未找到匹配人员，可换个关键词或清除搜索</div>':'<div class="empty">没有找到人员</div>');
+ }
+ function changePeoplePage(delta){let q=$('searchPeople').value.trim();if(q)return;let count=people.filter(p=>!p.deleted&&(showInactive?p.active===false:p.active!==false)).length;let pages=Math.max(1,Math.ceil(count/7));peoplePage=Math.max(0,Math.min(pages-1,peoplePage+delta));renderPeople();}
+ 
+@@ -488,21 +697,69 @@
+ function disablePerson(id){let p=people.find(x=>x.id===id);if(!p)return;if(!confirm('确定将「'+p.name+'」移入停用名单吗？原有考勤和工资记录会完整保留。'))return;p.active=false;recordManagementEvent('停用人员',p);persist();renderPeople()}
+ function swipeStart(e){swipeX=e.changedTouches[0].clientX}
+ function swipeEnd(e,el){let dx=e.changedTouches[0].clientX-swipeX;if(Math.abs(dx)<45)return;const isInactive=el.classList.contains('inactive'),opened=el.classList.contains('revealed'),openedDelete=el.classList.contains('delete-revealed');if(opened&&dx>0){el.classList.remove('revealed','delete-revealed');return}if(openedDelete&&dx<0){el.classList.remove('revealed','delete-revealed');return}if(opened||openedDelete)return;if(dx<0){el.classList.add('revealed');return}if(!isInactive&&dx>0&&el.querySelector('.swipe-delete-left'))el.classList.add('delete-revealed');}
+-function restoreInactivePerson(id){let p=people.find(x=>x.id===id);if(!p)return;if(people.some(x=>x.id!==id&&x.active!==false&&x.name===p.name)){alert('已有同名正常人员，请先修改其中一个姓名再恢复。');return}p.active=true;recordManagementEvent('恢复人员',p);persist();renderPeople()}
++function restoreInactivePerson(id){let p=people.find(x=>x.id===id&&!x.deleted&&x.active===false);if(!p||!canActivatePerson())return;if(people.some(x=>x.id!==id&&!x.deleted&&x.active!==false&&x.name===p.name)){alert('已有同名正常人员，请先修改其中一个姓名再恢复。');return}p.active=true;recordManagementEvent('恢复人员',p);persist();renderPeople()}
+ 
+ let pendingDeleteId=null;
+ function resolveDanger(ok){$('dangerConfirm').style.display='none';if(!ok){pendingDeleteId=null;return}let id=pendingDeleteId;pendingDeleteId=null;let p=people.find(x=>x.id===id);if(!p)return;p.deleted=true;p.active=false;p.deletedAt=new Date().toISOString();p.deletedReminder48h=false;upsertDeletionLifecycle('删除人员',p,p.deletedAt);persist();renderPeople()}
+ function deleteAnyPerson(id){let p=people.find(x=>x.id===id);if(!p)return;pendingDeleteId=id;$('dangerConfirmText').innerHTML='<span style="color:#777!important">确定删除“'+esc(p.name)+'”吗？删除后该人员会保留90天，期间可以在<span style="color:#16845f!important;font-weight:700!important">历史记录</span>中恢复；满90天后系统自动永久删除。</span>';$('dangerConfirm').style.display='flex'}
+ function toggleInactiveList(){showInactive=!showInactive;renderPeople()}
+-function addPerson(){if(showInactive){showInactive=false;renderPeople()}let active=people.filter(p=>!p.deleted&&p.active!==false).length;if(active>=50){alert('最多只能添加50名成员');return}let name=prompt('请输入人员姓名');if(!name||!name.trim())return;name=name.trim();if(people.some(p=>p.name===name&&p.active!==false)){alert('这个姓名已经存在');return}let wage=0;const p={id:uid(),name,wage,monthWages:{},active:true,records:[],payments:[],history:[],events:[],addedAt:new Date().toISOString(),cycle:1};people.push(p);recordManagementEvent('添加人员',p);persist();renderPeople()}
++function activePeopleCount(){return people.filter(p=>!p.deleted&&p.active!==false).length}
++function canActivatePerson(){if(activePeopleCount()<50)return true;alert('在职人员已达 50 人，请先停用一位成员');return false}
++function addPerson(){if(showInactive){showInactive=false;renderPeople()}if(!canActivatePerson())return;let name=prompt('请输入人员姓名');if(!name||!name.trim())return;name=name.trim();if(people.some(p=>!p.deleted&&p.name===name&&p.active!==false)){alert('这个姓名已经存在');return}let wage=0;const p={id:uid(),name,wage,monthWages:{},active:true,records:[],payments:[],history:[],events:[],addedAt:new Date().toISOString(),cycle:1};people.push(p);recordManagementEvent('添加人员',p);persist();renderPeople()}
+ function openPerson(id){personReturnToInactive=showInactive;activeId=id;view=new Date();renderPerson();show('personScreen')};function goHome(){closeScreen('personScreen');activeId=null;showInactive=personReturnToInactive;personReturnToInactive=false;$('searchPeople').value='';renderPeople()}
+ function openMonthPicker(){const y=$('monthPickerYear'),m=$('monthPickerMonth');const currentYear=view.getFullYear();y.innerHTML='';for(let year=Math.max(2000,currentYear-20);year<=Math.max(new Date().getFullYear()+10,currentYear+10);year++){const o=document.createElement('option');o.value=year;o.textContent=year+'年';if(year===currentYear)o.selected=true;y.appendChild(o)}m.innerHTML='';for(let month=1;month<=12;month++){const o=document.createElement('option');o.value=month;o.textContent=month+'月';if(month===view.getMonth()+1)o.selected=true;m.appendChild(o)}$('monthPicker').classList.add('show')}
+ function closeMonthPicker(){$('monthPicker').classList.remove('show')}
+ function confirmMonthPicker(){const year=Number($('monthPickerYear').value),month=Number($('monthPickerMonth').value);if(!year||month<1||month>12)return;view=new Date(year,month-1,1);selectedCalendarDates.clear();closeMonthPicker();renderPerson()}
+ function changeMonth(n){view=new Date(view.getFullYear(),view.getMonth()+n,1);selectedCalendarDates.clear();renderPerson()}
+ function monthHourTotals(p,key){let rs=(p?.records||[]).filter(r=>monthKey(r.date)===key);let work=rs.reduce((sum,r)=>sum+normalHoursOf(r),0);let overtime=rs.reduce((sum,r)=>sum+((r.kind==='work'||r.kind==='half')?(Number(r.overtimeHours)||0):(r.kind==='overtime'?(Number(r.hours)||0):0)),0);return{work,overtime,total:work+overtime}}
+-function renderPersonBase(){let p=person();if(!p)return;let key=monthKey(iso(view));let mh=monthHourTotals(p,key);$('sWorkHours').textContent=mh.work+' 小时';$('sOvertimeHours').textContent=mh.overtime+' 小时';$('sMonthHours').textContent=mh.total+' 小时';$('personTitle').textContent=p.name;$('personNameLabel').textContent=p.name;$('cycleLabel').textContent=key+'工资';let t=totals(p,key);$('sDays').textContent=attendanceText(t.days);$('sTotal').textContent=money(t.total);$('sPaid').textContent=money(t.paid);$('sDue').textContent=money(t.due);renderCalendar()}
+-function renderCalendarMonthly(){let p=person();if(!p)return;let y=view.getFullYear(),m=view.getMonth(),first=new Date(y,m,1).getDay(),count=new Date(y,m+1,0).getDate(),today=iso(new Date());$('monthTitle').textContent=y+'年'+(m+1)+'月';let html='';for(let i=0;i<first;i++)html+='<div class="day blank"></div>';for(let d=1;d<=count;d++){let date=iso(new Date(y,m,d)),r=allRecordsFor(p).find(x=>x.date===date),kind=r?(r.kind||''):'';let label=kindText(kind),lines='';if(r){if(kind==='overtime'&&r.hours!=null)lines+=`<span class="dayhours">加班 ${esc(r.hours)}</span>`;if(kind==='work'&&Number(r.overtimeHours)>0)lines+=`<span class="dayhours">加班 ${esc(r.overtimeHours)}</span>`}let note=r?.note?`<span class="daynote">${esc(r.note)}</span>`:'';let dayLabel=(kind==='work'||kind==='half')?'上班 '+normalHoursOf(r)+'h':label;let chosen=selectedCalendarDates.has(date);html+=`<button class="day ${kind} ${date===today?'today':''} ${chosen?'selected':''}" onclick="calendarDayClick('${date}')"><span class="num">${d}${calendarMultiSelect&&chosen?' ✓':''}</span>${dayLabel?`<span class="tag">${dayLabel}</span>`:''}${lines}${note}</button>`}$('calendar').innerHTML=html;$('multiSelectBtn').textContent=calendarMultiSelect?'退出多选':'多选日期';$('batchAllBtn').style.display=calendarMultiSelect?'inline-block':'none';if(calendarMultiSelect){let y=view.getFullYear(),m=view.getMonth(),count=new Date(y,m+1,0).getDate(),all=true;for(let d=1;d<=count;d++)if(!selectedCalendarDates.has(iso(new Date(y,m,d)))){all=false;break}$('batchAllBtn').textContent=all?'取消全选':'全选本月'}$('batchNextBtn').style.display=calendarMultiSelect&&selectedCalendarDates.size>0?'inline-block':'none';$('batchDeleteBtn').style.display=calendarMultiSelect&&selectedCalendarDates.size>0?'inline-block':'none';$('calendarHint').textContent=calendarMultiSelect?'已选择 '+selectedCalendarDates.size+' 天；点击日期可选中或取消':'点击日期，编辑当天考勤和工时'}
++function renderPersonBase(){let p=person();if(!p)return;let key=monthKey(iso(view));let mh=monthHourTotals(p,key);$('sWorkHours').textContent=mh.work+' 小时';$('sOvertimeHours').textContent=mh.overtime+' 小时';$('sMonthHours').textContent=mh.total+' 小时';$('personTitle').textContent='个人考勤';$('personNameLabel').textContent=p.name;$('cycleLabel').textContent=key+'工资';let t=totals(p,key);$('sDays').textContent=attendanceText(t.days);$('sTotal').textContent=money(t.total);$('sPaid').textContent=money(t.paid);$('sDue').textContent=money(t.due);renderCalendar()}
++function renderCalendarMonthly() {
++  const member = person();
++  if (!member) return;
++  const year = view.getFullYear(), month = view.getMonth();
++  const first = new Date(year, month, 1).getDay();
++  const days = new Date(year, month + 1, 0).getDate();
++  const today = iso(new Date());
++  const records = new Map(allRecordsFor(member).map(record => [record.date, record]));
++  $('monthTitle').textContent = year + '年' + (month + 1) + '月';
++
++  const cells = Array(first).fill('<div class="day blank" aria-hidden="true"></div>');
++  for (let day = 1; day <= days; day++) {
++    const date = iso(new Date(year, month, day));
++    const record = records.get(date);
++    const work = record?.kind === 'work' || record?.kind === 'half';
++    const label = work ? '上班' : kindText(record?.kind);
++    const active = date === today;
++    const chosen = selectedCalendarDates.has(date);
++    const hours = work ? normalHoursOf(record) : null;
++    const overtime = record?.kind === 'overtime' ? record.hours : record?.overtimeHours;
++    const detail = [date, label || '未记录'];
++    if (hours !== null) detail.push(hours + ' 小时');
++    if (Number(overtime) > 0) detail.push('加班 ' + overtime + ' 小时');
++    if (record?.note) detail.push('有备注');
++    const kind = label ? (work ? 'work' : record.kind) : '';
++
++    cells.push(
++      `<button type="button" class="day ${kind} ${active ? 'today' : ''} ${chosen ? 'selected' : ''}" onclick="calendarDayClick('${date}')" aria-label="${esc(detail.join('，'))}"${active ? ' aria-current="date"' : ''}${calendarMultiSelect ? ' aria-pressed="' + chosen + '"' : ''}>` +
++      `<span class="num">${day}${calendarMultiSelect && chosen ? ' ✓' : ''}</span>` +
++      (label ? `<span class="tag">${label}</span>` : '') +
++      (hours === null ? '' : `<span class="dayhours">${esc(hours)}h</span>`) +
++      (Number(overtime) > 0 ? `<span class="dayhours">+${esc(overtime)}h</span>` : '') +
++      (record?.note ? '<span class="daynote">备注</span>' : '') + '</button>'
++    );
++  }
++  $('calendar').innerHTML = cells.join('');
++  const selectionCount = selectedCalendarDates.size;
++  $('multiSelectBtn').textContent = calendarMultiSelect ? '退出多选' : '多选日期';
++  $('multiSelectBtn').setAttribute('aria-pressed', String(calendarMultiSelect));
++  $('batchAllBtn').style.display = calendarMultiSelect ? 'inline-block' : 'none';
++  $('batchAllBtn').textContent = selectionCount === days ? '取消全选' : '全选本月';
++  $('batchNextBtn').style.display = calendarMultiSelect && selectionCount ? 'inline-block' : 'none';
++  $('batchDeleteBtn').style.display = calendarMultiSelect && selectionCount ? 'inline-block' : 'none';
++  $('calendarHint').textContent = calendarMultiSelect
++    ? '已选择 ' + selectionCount + ' 天；点击日期可以取消或继续选择'
++    : '点日期查看或编辑工时和备注';
++}
+ 
+ function exitCalendarMultiSelect(){if(!calendarMultiSelect)return;calendarMultiSelect=false;selectedCalendarDates.clear();renderCalendar()}
+ document.addEventListener('click',function(e){if(!calendarMultiSelect)return;const t=e.target;if(t.closest('#multiSelectBtn,#batchAllBtn,#batchNextBtn,#batchDeleteBtn,.day'))return;exitCalendarMultiSelect()},true);
+@@ -522,18 +779,18 @@
+ function openDayOriginal(date){let p=person();if(!p)return;selectedDate=date;let r=allRecordsFor(p).find(x=>x.date===date);$('editDateTitle').textContent=date;selectedKind=r?.kind||'';selectedHours=r?.hours??(r?.kind==='work'?(p.lastWorkHours??8):(p.lastWorkHours??8));overtimeHours=r?(r.overtimeHours==null?null:Number(r.overtimeHours)):(p.lastOvertimeHours??null);overtimeOpen=overtimeHours!=null&&overtimeHours>0;$('eNote').value=r?.note||'';renderKindChoices();renderHours();show('editor')}
+ function renderKindChoices(){document.querySelectorAll('#editor .choice[data-kind]').forEach(b=>b.classList.toggle('active',b.dataset.kind===selectedKind));let isWork=selectedKind==='work';$('workHoursPanel').style.display=isWork?'block':'none';$('legacyOvertimePanel').style.display=selectedKind==='overtime'?'block':'none';$('overtimeToggle').classList.toggle('show',isWork&&selectedHours!=null);$('overtimeToggle').textContent=overtimeOpen?'收起加班':'＋ 添加加班';$('overtimeBox').classList.toggle('show',isWork&&overtimeOpen)}
+ function chooseKind(k){let prev=selectedKind;selectedKind=k;if(k!=='work'){overtimeHours=null;overtimeOpen=false;selectedHours=null}else if(prev!=='work'){let p=person();selectedHours=p?.lastWorkHours??8;overtimeHours=p?.lastOvertimeHours??null;overtimeOpen=overtimeHours!=null&&overtimeHours>0}renderKindChoices();renderHours()}
+-function stepper(value,type){let label=type==='work'||type==='batchWork'?'上班工时':'加班时长';let minus=type==='batchWork'?"batchAdjustHours(-0.5,'batchWork')":type==='batchOvertime'?"batchAdjustHours(-0.5,'batchOvertime')":type==='work'?"adjustHours(-0.5,'work')":type==='legacy'?"adjustHours(-0.5,'legacy')":"adjustHours(-0.5,'overtime')";let plus=type==='batchWork'?"batchAdjustHours(0.5,'batchWork')":type==='batchOvertime'?"batchAdjustHours(0.5,'batchOvertime')":type==='work'?"adjustHours(0.5,'work')":type==='legacy'?"adjustHours(0.5,'legacy')":"adjustHours(0.5,'overtime')";return `<div class="hourstepper"><button class="minus" onclick="${minus}" aria-label="减少${label}">−</button><div><strong>${value==null?'未设置':esc(value)+' 小时'}</strong><small>${label}</small></div><button onclick="${plus}" aria-label="增加${label}">＋</button></div>`}function renderHours(){$('hoursGrid').innerHTML=stepper(selectedHours,'work');$('overtimeGrid').innerHTML=stepper(overtimeHours,'overtime');$('legacyOvertimeGrid').innerHTML=stepper(selectedHours,'legacy')}function adjustHours(delta,type){let p=person();if(type==='work'||type==='legacy'){let v=selectedHours==null?(delta>0?(type==='work'?(p?.lastWorkHours??8):0.5):0):Number(selectedHours)+delta;selectedHours=Math.max(0,Math.min(24,Math.round(v*2)/2));if(p&&type==='work'){p.lastWorkHours=selectedHours;persist()}}else{let v=overtimeHours==null?(delta>0?0.5:0):Number(overtimeHours)+delta;overtimeHours=Math.max(0,Math.min(24,Math.round(v*2)/2));if(p){p.lastOvertimeHours=overtimeHours;persist()}}renderHours();renderKindChoices()}function chooseHours(h){selectedHours=h;renderKindChoices();renderHours()}function toggleOvertime(){overtimeOpen=!overtimeOpen;renderKindChoices()}function chooseOvertime(h){overtimeHours=h;renderKindChoices();renderHours()}
++function stepper(value,type){let label=type==='work'||type==='batchWork'?'上班工时':'加班时长';let minus=type==='batchWork'?"batchAdjustHours(-0.5,'batchWork')":type==='batchOvertime'?"batchAdjustHours(-0.5,'batchOvertime')":type==='work'?"adjustHours(-0.5,'work')":type==='legacy'?"adjustHours(-0.5,'legacy')":"adjustHours(-0.5,'overtime')";let plus=type==='batchWork'?"batchAdjustHours(0.5,'batchWork')":type==='batchOvertime'?"batchAdjustHours(0.5,'batchOvertime')":type==='work'?"adjustHours(0.5,'work')":type==='legacy'?"adjustHours(0.5,'legacy')":"adjustHours(0.5,'overtime')";return `<div class="hourstepper"><button class="minus" onclick="${minus}" aria-label="减少${label}">−</button><div><strong>${value==null?'未设置':esc(value)+' 小时'}</strong><small>${label}</small></div><button onclick="${plus}" aria-label="增加${label}">＋</button></div>`}function renderHours(){$('hoursGrid').innerHTML=stepper(selectedHours,'work');$('overtimeGrid').innerHTML=stepper(overtimeHours,'overtime');$('legacyOvertimeGrid').innerHTML=stepper(selectedHours,'legacy')}function adjustHours(delta,type){let p=person();if(type==='work'||type==='legacy'){let v=selectedHours==null?(delta>0?(type==='work'?(p?.lastWorkHours??8):0.5):0):Number(selectedHours)+delta;selectedHours=Math.max(0,Math.min(24,Math.round(v*2)/2));}else{let v=overtimeHours==null?(delta>0?0.5:0):Number(overtimeHours)+delta;overtimeHours=Math.max(0,Math.min(24,Math.round(v*2)/2));}renderHours();renderKindChoices()}function chooseHours(h){selectedHours=h;renderKindChoices();renderHours()}function toggleOvertime(){overtimeOpen=!overtimeOpen;renderKindChoices()}function chooseOvertime(h){overtimeHours=h;renderKindChoices();renderHours()}
+ function saveDay(){let p=person();if(!p)return;let old=p.records.find(x=>x.date===selectedDate)||{};let kind=selectedKind;if(kind==='half'){kind='work';selectedHours=4}if(kind==='work'){p.lastWorkHours=selectedHours??(p.lastWorkHours??8);if(overtimeHours!==null&&overtimeHours!==undefined)p.lastOvertimeHours=overtimeHours;}let r={...old,date:selectedDate,kind,days:kind==='work'?1:0,hours:kind==='work'?selectedHours:kind==='overtime'?selectedHours:null,overtimeHours:kind==='work'?(overtimeHours==null?null:Number(overtimeHours)):null,note:$('eNote').value.trim()};let i=p.records.findIndex(x=>x.date===selectedDate);if(i>=0)p.records[i]=r;else p.records.push(r);p.records.sort((a,b)=>a.date.localeCompare(b.date));persist();renderPerson();closeScreen('editor')}
+ function deleteDay(){let p=person(),i=p.records.findIndex(x=>x.date===selectedDate);if(i<0){closeScreen('editor');return}if(confirm('确定删除 '+selectedDate+' 的考勤记录吗？')){p.records.splice(i,1);persist();renderPerson();closeScreen('editor')}}
+ function openPayments(){let p=person(),key=monthKey(iso(view)),t=totals(p,key);$('pTotal').textContent=money(t.total);$('pPaid').textContent=money(t.paid);$('pDate').value=monthKey(iso(view))===monthKey(iso(new Date()))?iso(new Date()):monthKey(iso(view))+'-01';let ps=p.payments.filter(x=>monthKey(x.date)===key).sort((a,b)=>b.date.localeCompare(a.date));$('paymentList').innerHTML=ps.length?ps.map(x=>`<div class="payrow"><button class="payrow-main" onclick="showPaymentDetail('${esc(x.id)}')"><div><b>${esc(x.date)}</b><div class="muted">${esc(x.note||'工资发放')} · ${esc(x.method||'发放方式未记录')}</div></div><div><b>${money(x.amount)}</b><span class="muted">查看 ›</span></div></button><div class="payrow-actions"><button class="light smallbtn" onclick="editPayment('${esc(x.id)}')">修改</button><button class="red smallbtn" onclick="removePayment('${esc(x.id)}')">删除</button></div></div>`).join(''):'<div class="empty">本月还没有工资发放记录</div>';show('payments')}
+ let editingPaymentId=null;function cancelPaymentEdit(){editingPaymentId=null;$('pAmount').value='';$('pNote').value='';$('pMethod').value='现金';$('paymentSaveBtn').textContent='保存发放记录';$('paymentCancelBtn').style.display='none'}function editPayment(id){let p=person(),x=(p?.payments||[]).find(v=>v.id===id);if(!x)return;editingPaymentId=id;$('pAmount').value=x.amount;$('pDate').value=x.date;$('pMethod').value=x.method||'现金';$('pNote').value=x.note||'';$('paymentSaveBtn').textContent='保存修改';$('paymentCancelBtn').style.display='inline-block';$('pAmount').scrollIntoView({behavior:'smooth',block:'center'})}function syncPaymentSnapshots(p,id,updated,remove=false){for(const h of (p.history||[])){if(!Array.isArray(h.payments))continue;if(remove)h.payments=h.payments.filter(v=>v.id!==id);else h.payments=h.payments.map(v=>v.id===id?{...v,...updated}:v)}}function syncPaymentManagementEvent(p,x,remove=false){eventLog=Array.isArray(eventLog)?eventLog:[];let i=eventLog.findIndex(e=>e.type==='工资发放'&&e.personId===p.id&&(e.paymentId===x.id||(!e.paymentId&&((e.paymentDate&&e.paymentDate===x.date)||(!e.paymentDate&&String(e.date||'').slice(0,10)===x.date))&&Number(e.amount)===Number(x.amount)&&(e.method||'')===(x.method||'')&&(e.note||'')===(x.note||''))));if(remove){if(i>=0)eventLog.splice(i,1);return}const data={type:'工资发放',name:p.name,personId:p.id,paymentId:x.id,paymentDate:x.date,amount:x.amount,method:x.method||'',note:x.note||''};if(i>=0)Object.assign(eventLog[i],data);else eventLog.push({id:uid(),...data,date:x.paidAt||new Date().toISOString()})}
+-function addPayment(){let p=person(),amount=Number($('pAmount').value),date=$('pDate').value;if(!editingPaymentId&&monthKey(date)!==monthKey(iso(view))){alert('发放日期必须属于当前查看月份');return}if(!(amount>0)||!date){alert('请填写正确的金额和日期');return}p.payments=p.payments||[];const updated={amount,date,note:$('pNote').value.trim(),method:$('pMethod')?.value||''};if(editingPaymentId){let x=p.payments.find(v=>v.id===editingPaymentId);if(!x){alert('这笔工资记录已不存在，请刷新后重试');cancelPaymentEdit();return}Object.assign(x,updated);syncPaymentSnapshots(p,editingPaymentId,updated,false);syncPaymentManagementEvent(p,x,false)}else{const paidAt=new Date().toISOString(),x={id:uid(),...updated,paidAt};p.payments.push(x);recordManagementEvent('工资发放',p,{paymentId:x.id,paymentDate:updated.date,amount:updated.amount,method:updated.method,note:updated.note})}cancelPaymentEdit();persist();renderPerson();openPayments()}
++function addPayment(){let p=person(),amount=Number($('pAmount').value),date=$('pDate').value;if(!p)return;if(!Number.isFinite(amount)||amount<=0||!date){alert('请输入大于 0 的金额，并选择发放日期');return}if(!editingPaymentId&&monthKey(date)!==monthKey(iso(view))){alert('发放日期必须在当前查看的月份');return}p.payments=p.payments||[];const updated={amount,date,note:$('pNote').value.trim(),method:$('pMethod')?.value||''};if(editingPaymentId){let x=p.payments.find(v=>v.id===editingPaymentId);if(!x){alert('这笔工资记录已不存在，请刷新后重试');cancelPaymentEdit();return}Object.assign(x,updated);syncPaymentSnapshots(p,editingPaymentId,updated,false);syncPaymentManagementEvent(p,x,false)}else{const paidAt=new Date().toISOString(),x={id:uid(),...updated,paidAt};p.payments.push(x);recordManagementEvent('工资发放',p,{paymentId:x.id,paymentDate:updated.date,amount:updated.amount,method:updated.method,note:updated.note})}cancelPaymentEdit();persist();renderPerson();openPayments()}
+ function showPaymentDetail(id){const p=person(),x=(p?.payments||[]).find(v=>v.id===id);if(!x)return;let time='时间未记录';if(x.paidAt){const d=new Date(x.paidAt);if(!Number.isNaN(d.getTime()))time=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+':'+String(d.getSeconds()).padStart(2,'0')}alert('工资发放详情\n\n发放日期：'+x.date+'\n发放时间：'+time+'\n发放金额：'+money(x.amount)+'\n发放方式：'+(x.method||'未记录')+'\n备注：'+(x.note||'无'));}
+ function removePayment(id){let p=person();if(!p)return;if(confirm('确定删除这笔工资发放记录吗？删除后当前周期明细、工资历史记录和相关统计会同步更新。')){const x=(p.payments||[]).find(v=>v.id===id);if(x)syncPaymentManagementEvent(p,x,true);p.payments=(p.payments||[]).filter(x=>x.id!==id);syncPaymentSnapshots(p,id,null,true);if(editingPaymentId===id)cancelPaymentEdit();persist();renderPerson();openPayments()}}
+ function openPersonSettings(){let p=person(),key=monthKey(iso(view));$('personEditName').value=p.name;$('personEditWage').value=wageFor(p,key);$('personEditHourly').value=hourlyFor(p);$('wageMonthTitle').textContent=key+'日薪设置';$('togglePersonBtn').textContent=p.active===false?'恢复此人':'停用此人';show('personSettings')}
+-function savePersonSettings(){let p=person(),name=$('personEditName').value.trim(),wageText=$('personEditWage').value.trim(),hourlyText=$('personEditHourly').value.trim(),wage=wageText===''?0:Number(wageText),hourly=hourlyText===''?0:Number(hourlyText);if(!name||wage<0||!Number.isFinite(wage)||hourly<0||!Number.isFinite(hourly)){alert('请填写正确的姓名、日薪和时薪');return}if(people.some(x=>x.id!==p.id&&x.name===name&&x.active!==false)){alert('这个姓名已被使用');return}const oldName=p.name,oldWage=Number(p.monthWages?.[monthKey(iso(view))]??0),oldHourly=Number(p.hourlyWage)||0;p.name=name;p.monthWages=p.monthWages||{};p.monthWages[monthKey(iso(view))]=wage;p.hourlyWage=hourly;if(oldName!==name||oldWage!==wage||oldHourly!==hourly)recordManagementEvent('修改人员信息',p,{detail:oldName!==name?'姓名：'+oldName+' → '+name:'工资设置已修改'});persist();renderPerson();renderPeople();closeScreen('personSettings')}
++function savePersonSettings(){let p=person(),name=$('personEditName').value.trim(),wageText=$('personEditWage').value.trim(),hourlyText=$('personEditHourly').value.trim(),wage=wageText===''?0:Number(wageText),hourly=hourlyText===''?0:Number(hourlyText);if(!name||wage<0||!Number.isFinite(wage)||hourly<0||!Number.isFinite(hourly)){alert('请填写正确的姓名、日薪和时薪');return}if(!p.deleted&&p.active!==false&&people.some(x=>x.id!==p.id&&!x.deleted&&x.name===name&&x.active!==false)){alert('这个姓名已被使用');return}const oldName=p.name,oldWage=Number(p.monthWages?.[monthKey(iso(view))]??0),oldHourly=Number(p.hourlyWage)||0;p.name=name;p.monthWages=p.monthWages||{};p.monthWages[monthKey(iso(view))]=wage;p.hourlyWage=hourly;if(oldName!==name||oldWage!==wage||oldHourly!==hourly)recordManagementEvent('修改人员信息',p,{detail:oldName!==name?'姓名：'+oldName+' → '+name:'工资设置已修改'});persist();renderPerson();renderPeople();closeScreen('personSettings')}
+ function clearPersonCycle(){let p=person(),key=monthKey(iso(view));p.monthWages=p.monthWages||{};p.monthWages[key]=0;persist();renderPerson();closeScreen('personSettings')}
+-function togglePersonActive(){let p=person();if(p.deleted){alert('已删除人员请在历史记录中使用“恢复人员”按钮。');return}p.active=p.active===false?true:false;p.events=p.events||[];p.events.push({type:p.active===false?'停用':'恢复',date:new Date().toISOString()});recordManagementEvent(p.active===false?'停用人员':'恢复人员',p);persist();closeScreen('personSettings');goHome()}
++function togglePersonActive(){let p=person();if(!p)return;if(p.deleted){alert('已删除人员请在历史记录中使用“恢复人员”按钮。');return}if(p.active===false){if(!canActivatePerson())return;if(people.some(x=>x.id!==p.id&&!x.deleted&&x.active!==false&&x.name===p.name)){alert('已有同名在职人员，请改名后再恢复');return}}p.active=p.active===false;p.events=p.events||[];p.events.push({type:p.active===false?'停用':'恢复',date:new Date().toISOString()});recordManagementEvent(p.active===false?'停用人员':'恢复人员',p);persist();closeScreen('personSettings');goHome()}
+ let historyDate=new Date(),historySelectedPerson=null,historyEntryMode="attendance",personEventsPage=1;
+ function fiveYearStart(){let d=new Date();d.setFullYear(d.getFullYear()-5);return iso(d)}
+ function openHomeHistory(){activeId=null;openHistory(null)}
+@@ -903,6 +1160,30 @@
+  document.addEventListener('visibilitychange',check,true);
+  window.addEventListener('pageshow',check,true);
+  check();
++}
++
++function openGlobalHistoryEvent(id) {
++  const event = globalEvents().find(item => String(item.id) === id);
++  if (!event) return;
++  if (event.type === '永久删除人员') return showAutoDeletedDetail95(event.id);
++  if (event.type === '删除人员') return showDeletedRetentionEventDetail86(event.id);
++  if (event.type === '工资发放') return showGlobalPaymentDetail72(event.id);
++  if (!isGlobalEventInteractive71(event)) return;
++  markGlobalEventRead71(event.id);
++  renderGlobalEventHistory();
++  if (['导出汇总', '导出考勤', '导出工资'].includes(event.type)) {
++    openExportHistoryDetail(event.id);
++    return;
++  }
++  const member = people.find(item => item.id === event.personId);
++  const when = formatServerBeijingTime72(event.date || event.paymentDate || '');
++  alert('添加成员详情\n\n成员：' + (event.name || member?.name || '未知人员') + '\n添加时间：' + when);
++}
++
++function activateHistoryEvent(event) {
++  if (event.key !== 'Enter' && event.key !== ' ') return;
++  event.preventDefault();
++  event.currentTarget.click();
+ }
+ 
+ function renderGlobalEventHistory(){
+@@ -943,16 +1224,7 @@
+         ?label+(extra?'（<span class="deleted-retention-person-compact">'+esc(extra)+'</span>）':'')
+         :esc(content);
+       const rowClickable=interactive||retentionClickable||autoPurged;
+-      const action=autoPurged
+-        ?'showAutoDeletedDetail95(\''+esc(e.id)+'\')'
+-        :retentionClickable
+-        ?'showDeletedRetentionEventDetail86(\''+esc(e.id)+'\')'
+-        :e.type==='工资发放'
+-        ?'showGlobalPaymentDetail72(\''+esc(e.id)+'\')'
+-        :(e.type==='导出汇总'||e.type==='导出考勤'||e.type==='导出工资')
+-          ?'markGlobalEventRead71(\''+esc(e.id)+'\');renderGlobalEventHistory();openExportHistoryDetail(\''+esc(e.id)+'\')'
+-          :'markGlobalEventRead71(\''+esc(e.id)+'\');renderGlobalEventHistory();alert(\'添加成员详情\\n\\n成员：'+esc(who)+'\\n添加时间：'+esc(when)+'\')';
+-      return '<div data-history-event-id="'+esc(e.id)+'" class="history-event history-event-compact '+(interactive?'history-event-interactive':'history-event-static')+(retentionClickable?' history-event-retention-clickable':'')+'" '+(rowClickable?'onclick="'+action+'" role="button" tabindex="0"':'')+'><span class="history-event-compact-time">'+esc(when)+'</span><span class="history-event-compact-label">'+contentHtml+(isUnread?'<i class="history-unread-tag">未读</i>':'')+'</span>'+(rowClickable?'<span class="history-event-compact-arrow">›</span>':'')+'</div>';
++      return '<div data-history-event-id="'+esc(e.id)+'" class="history-event history-event-compact '+(interactive?'history-event-interactive':'history-event-static')+(retentionClickable?' history-event-retention-clickable':'')+'" '+(rowClickable?'onclick="openGlobalHistoryEvent(this.dataset.historyEventId)" onkeydown="activateHistoryEvent(event)" role="button" tabindex="0"':'')+'><span class="history-event-compact-time">'+esc(when)+'</span><span class="history-event-compact-label">'+contentHtml+(isUnread?'<i class="history-unread-tag">未读</i>':'')+'</span>'+(rowClickable?'<span class="history-event-compact-arrow">›</span>':'')+'</div>';
+     }).join('');
+   }
+   function pager(kind,totalPages){
+@@ -978,7 +1250,7 @@
+     historyRoot.innerHTML='<div id="historySearchHost101"></div><div id="historySearchResults101"></div>';
+     searchHost=document.getElementById('historySearchHost101');
+     resultsHost=document.getElementById('historySearchResults101');
+-    searchHost.innerHTML='<div class="history-unread-jump-wrap"><button type="button" class="history-unread-jump" onclick="jumpToNextUnreadHistoryEvent84()" '+(unread?'':'disabled')+'>未读 '+unread+' 条</button><button type="button" class="history-clear-top" onclick="clearGlobalUnread71()" '+(unread?'':'disabled')+'>清除</button></div>'+historySearchMarkup88();
++    searchHost.innerHTML='<div class="history-unread-jump-wrap"><button type="button" class="history-unread-jump" onclick="jumpToNextUnreadHistoryEvent84()" '+(unread?'':'disabled')+'>未读 '+unread+' 条</button><button type="button" class="history-clear-top" onclick="clearGlobalUnread71()" '+(unread?'':'disabled')+'>标为已读</button></div>'+historySearchMarkup88();
+   }else{
+     const unreadButton=searchHost.querySelector('.history-unread-jump');
+     if(unreadButton){unreadButton.textContent='未读 '+unread+' 条';unreadButton.disabled=!unread}
+@@ -1002,7 +1274,7 @@
+   overlay.addEventListener('click',e=>{if(e.target===overlay)overlay.remove()});document.body.appendChild(overlay);refreshDeletedCountdowns();
+ }
+ 
+-function restoreDeletedPerson(id){const p=people.find(x=>x.id===id&&x.deleted);if(!p)return;if(people.some(x=>x.id!==id&&!x.deleted&&x.active!==false&&x.name===p.name)){alert('已有同名在职人员，请先修改其中一个姓名再恢复。');return}p.deleted=false;p.active=true;delete p.deletedReminder48h;upsertDeletionLifecycle('恢复删除人员',p,new Date().toISOString());persist();renderHistoryList();renderPeople();alert('已恢复到首页在职人员名单。')}
++function restoreDeletedPerson(id){const p=people.find(x=>x.id===id&&x.deleted);if(!p||!canActivatePerson())return;if(people.some(x=>x.id!==id&&!x.deleted&&x.active!==false&&x.name===p.name)){alert('已有同名在职人员，请先修改其中一个姓名再恢复。');return}p.deleted=false;p.active=true;delete p.deletedReminder48h;upsertDeletionLifecycle('恢复删除人员',p,new Date().toISOString());persist();renderHistoryList();renderPeople();alert('已恢复到首页在职人员名单。')}
+ function permanentlyDeletePerson(){alert('删除人员后保留90天，期间可以随时恢复；满90天后系统自动永久删除。')}
+ function showHistoryDayNote(date){const p=people.find(x=>x.id===historySelectedPerson);if(!p)return;const r=allRecordsFor(p).find(x=>x.date===date);if(!r?.note)return;alert(date+' 备注：\n'+r.note)}
+ function viewHistoryDetail(id){let p=person(),h=(p?.history||[]).find(x=>x.id===id);if(!h)return;let el=$('historyDetail_'+id);if(!el)return;if(el.style.display==='block'){el.style.display='none';return}let rs=h.records||[],ps=h.payments||[];el.innerHTML=`<div class="sectiontitle">考勤明细</div>${rs.length?rs.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(r=>{let hh=recordHours(r);return `<div class="summaryline"><span>${esc(r.date)} · ${esc(kindText(r.kind))}</span><b>${hh.total?hh.work+'h上班 + '+hh.over+'h加班': '—'} </b></div>${r.note?`<div class="muted">备注：${esc(r.note)}</div>`:''}`}).join(''):'<div class="empty">无考勤记录</div>'}<div class="sectiontitle">工资发放</div>${ps.length?ps.map(x=>`<div class="summaryline"><span>${esc(x.date)} · ${esc(x.note||'工资发放')}</span><b>${money(x.amount)}</b></div>`).join(''):'<div class="empty">无发放记录</div>'}`;el.style.display='block'}
+@@ -1014,7 +1286,7 @@
+ function exportSelection(){return people.filter(p=>exportChosenIds.has(p.id))}
+ function isExportGroup(){return exportSelection().length>1}
+ function exportGroupLabel(){const selected=exportSelection();if(selected.length&&selected.every(p=>p.active!==false))return '所选在职人员';if(selected.length&&selected.every(p=>p.active===false))return '所选停用人员';return '所选人员'}
+-function updateExportHint(){const selected=exportSelection();$('exportHint').textContent='本次将导出已勾选的 '+selected.length+' 名人員考勤；可展开人员类别全选，也可单独勾选。详细考勤图片按逐月独立日历展示；逐日读取日历记录，没有记录的日期标记为“未记录”。'}
++function updateExportHint(){const selected=exportSelection();$('exportHint').textContent='已选 '+selected.length+' 人。按人、按月导出，只为有记录的月份生成图片。图片中的空白日期标为“未记录”。'}
+ function setExportType(type){exportType='detail';$('exportDetailBtn').classList.add('active')}
+ function setExportFormat(format){exportFormat='png';$('exportPngBtn').classList.add('active')}
+ function initExportYearSelectors(){const now=new Date().getFullYear();['exportStartYear','exportEndYear'].forEach(id=>{const el=$(id);if(!el)return;const current=$(id==='exportStartYear'?'exportStart':'exportEnd').value;const y=current?Number(current.slice(0,4)):now;el.innerHTML='';for(let n=now-10;n<=now+1;n++){const o=document.createElement('option');o.value=String(n);o.textContent=n+'年';el.appendChild(o)}el.value=String(y>=now-10&&y<=now+1?y:now)})}
+@@ -1102,7 +1374,20 @@
+  const c=document.createElement('canvas');c.width=W*2;c.height=height*2;const g=c.getContext('2d');g.scale(2,2);
+  const round=(x,y,w,h,r,color)=>{g.fillStyle=color;g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();g.fill()};
+  const txt=(t,x,y,size=23,color='#17231f',weight='500',align='left')=>{size+=1;if(weight==='400')weight='500';else if(weight==='500')weight='600';else if(weight==='600')weight='700';g.font=weight+' '+size+'px system-ui,-apple-system,"Noto Sans SC",sans-serif';g.fillStyle=color;g.textAlign=align;g.textBaseline='middle';g.fillText(String(t??''),x,y)};
+- const wrap=(t,x,y,maxWidth,maxLines=2)=>{let line='',lines=[];for(const ch of String(t||'')){if(g.measureText(line+ch).width>maxWidth&&line){lines.push(line);line=ch}else line+=ch}if(line)lines.push(line);lines.slice(0,maxLines).forEach((v,i)=>txt(v,x,y+i*17,14,'#53665c','400','left'))};
++ const drawNote = (note, x, y, width) => {
++   g.font = '500 15px system-ui,-apple-system,"Noto Sans SC",sans-serif';
++   const value = String(note).replace(/\s+/g, ' ').trim();
++   if (g.measureText(value).width <= width) {
++     txt(value, x, y, 14, '#53665c', '400');
++     return;
++   }
++   let visible = '';
++   for (const character of value) {
++     if (g.measureText(visible + character + '…').width > width) break;
++     visible += character;
++   }
++   txt(visible + '…', x, y, 14, '#53665c', '400');
++ };
+  g.fillStyle='#f3f6f4';g.fillRect(0,0,W,height);round(margin,18,inner,height-36,25,'#ffffff');
+  let y=38;
+  for(const item of peopleData){
+@@ -1123,17 +1408,17 @@
+     round(x,cy,cellW,cellH,9,bg);txt(day,x+10,cy+23,25,'#17231f','700');
+     if(!r){txt('未记录',x+cellW/2,cy+78,17,'#9aa59e','400','center')}
+     else{
+-     const label=kindText(kind)||'考勤';const color=kind==='leave'?'#b43d32':kind==='rest'?'#65736b':kind==='overtime'?'#315dba':'#176b54';
++     const label=kind==='half'?'上班':kindText(kind)||'考勤';const color=kind==='leave'?'#b43d32':kind==='rest'?'#65736b':kind==='overtime'?'#315dba':'#176b54';
+      txt(label,x+cellW/2,cy+54,19,color,'700','center');
+      if(kind==='work'||kind==='half'){txt('上班 '+normalHoursOf(r)+'h',x+cellW/2,cy+85,17,'#34483d','600','center');if(Number(r.overtimeHours)>0)txt('加班 '+Number(r.overtimeHours)+'h',x+cellW/2,cy+109,16,'#c94b3b','700','center')}
+      else if(kind==='overtime')txt('加班 '+(Number(r.hours)||0)+'h',x+cellW/2,cy+85,17,'#315dba','600','center');
+      else if(kind==='rest'||kind==='leave')txt(kindText(kind),x+cellW/2,cy+85,17,color,'600','center');
+-     if(r.note)wrap(r.note,x+8,cy+130,cellW-16,1);
++     if(r.note)drawNote(r.note,x+8,cy+130,cellW-16);
+     }
+    }
+    y+=6*(cellH+gap)+12;
+   }
+-  round(margin,y,inner,42,10,'#edf4ef');txt('图例：正常出勤 · 迟到/异常 · 缺勤/请假 · 休息',margin+14,y+21,17,'#176b54','600');y+=20;
++  round(margin,y,inner,42,10,'#edf4ef');txt('图例：上班 · 加班 · 请假 · 休息 · 未记录',margin+14,y+21,17,'#176b54','600');y+=20;
+  }
+  return c.toDataURL('image/png').split(',')[1];
+ }
+@@ -1185,7 +1470,7 @@
+ 
+ let historyViewMode=settings.historyViewMode||settings.viewMode||'month';
+ function saveAppFontScale(v){settings.appFontScale=['small','normal','large','xlarge'].includes(v)?v:'normal';applyAppFontScale();persist()}
+-function applyAppFontScale(){const scales={small:0.9,normal:1,large:1.1,xlarge:1.2};document.documentElement.style.setProperty('--app-font-scale',scales[settings.appFontScale||'normal'])}
++function applyAppFontScale(){const scales={small:0.92,normal:1,large:1.13,xlarge:1.25};document.documentElement.style.setProperty('--app-font-scale',scales[settings.appFontScale]??1)}
+ function renderPerson(){let p=person();if(!p)return;let panel=document.querySelector('#personScreen .content > .panel');if(panel){panel.querySelectorAll('.stats,.twostats,.sum').forEach(el=>el.style.display='');}renderPersonBase();$('cycleLabel').textContent=monthKey(iso(view))+'工资';let btns=document.querySelectorAll('#personScreen .monthbar button');if(btns.length>=2){btns[0].textContent='‹ 上月';btns[1].textContent='下月 ›'}}
+ 
+ function saveViewMode(v){historyViewMode=['year','month','week'].includes(v)?v:'month';settings.historyViewMode=historyViewMode;delete settings.viewMode;persist();if($('history').classList.contains('show'))renderHistoryList()}
+@@ -1203,12 +1488,12 @@
+ function renderCalendar(){let old=$('personModeContent');if(old)old.remove();$('calendar').style.display='grid';let weekHead=document.querySelector('#personScreen .week');if(weekHead)weekHead.style.display='grid';$('multiSelectBtn').parentElement.style.display='flex';$('calendarHint').style.display='block';renderCalendarMonthly()}
+ const oldTotals=totals;totals=function(p=person(),key=monthKey(iso(view))){let rs=allRecordsFor(p).filter(r=>monthKey(r.date)===key),ps=(p?.payments||[]).filter(x=>monthKey(x.date)===key),days=rs.reduce((a,r)=>a+daysOf(r),0),total=rs.reduce((a,r)=>a+amountOfFor(r,p),0),paid=ps.reduce((a,x)=>a+Number(x.amount||0),0);return{days,total,paid,due:total-paid}};
+ const oldMonthHourTotals=monthHourTotals;monthHourTotals=function(p,key){const d=monthlyAttendanceStats(p,key);return{work:d.work,overtime:d.over,total:d.total}};
+-function openDay(date){let p=person();if(!p)return;let all=allRecordsFor(p),r=all.find(x=>x.date===date);if(r&&!p.records.some(x=>x.date===date)){p.records.push({...r})}openDayOriginal(date)}
++function openDay(date){openDayOriginal(date)}
+ function removeArchivedDate(p,date){for(let h of (p.history||[])){if(Array.isArray(h.records))h.records=h.records.filter(r=>r.date!==date)}}
+ function cancelBatchEditor(){closeScreen('batchEditor');selectedCalendarDates.clear();renderCalendar()}
+ function batchApplySelected(){let p=person(),dates=[...selectedCalendarDates].sort();if(!p||!dates.length){alert('请先选择日期');return}if(!batchKind){alert('请先选择考勤状态');return}if(!confirm('确定将 '+dates.length+' 天统一设置为「'+kindText(batchKind)+'」吗？已有日期的考勤状态和工时会被覆盖；未填写统一备注时保留原备注。'))return;let note=$('batchNote').value.trim();for(const date of dates){let old=allRecordsFor(p).find(r=>r.date===date)||{};removeArchivedDate(p,date);let r={...old,date,kind:batchKind,days:batchKind==='work'?1:0,hours:batchKind==='work'?batchHours:null,overtimeHours:batchKind==='work'?(batchOvertime==null?null:Number(batchOvertime)):null,note:note||old.note||''};p.records=p.records.filter(x=>x.date!==date);p.records.push(r)}if(batchKind==='work'){p.lastWorkHours=batchHours;if(batchOvertime!=null)p.lastOvertimeHours=batchOvertime}p.records.sort((a,b)=>a.date.localeCompare(b.date));persist();closeScreen('batchEditor');calendarMultiSelect=false;selectedCalendarDates.clear();renderPerson()}
+ function batchDeleteSelected(){let p=person(),dates=[...selectedCalendarDates];if(!p||!dates.length){alert('请先选择日期');return}let existing=dates.filter(d=>allRecordsFor(p).some(r=>r.date===d));if(!existing.length){alert('选中的日期没有考勤记录');return}if(!confirm('确定删除选中日期中的 '+existing.length+' 条考勤记录吗？此操作不可撤销。'))return;for(let d of dates)removeArchivedDate(p,d);p.records=p.records.filter(r=>!dates.includes(r.date));persist();calendarMultiSelect=false;selectedCalendarDates.clear();renderPerson()}
+-function saveDay(){let p=person();if(!p)return;let old=allRecordsFor(p).find(x=>x.date===selectedDate)||{};let kind=selectedKind;if(kind==='half'){kind='work';selectedHours=4}if(kind==='work'){p.lastWorkHours=selectedHours??(p.lastWorkHours??8);if(overtimeHours!==null&&overtimeHours!==undefined)p.lastOvertimeHours=overtimeHours;}let r={...old,date:selectedDate,kind,days:kind==='work'?1:0,hours:kind==='work'?selectedHours:kind==='overtime'?selectedHours:null,overtimeHours:kind==='work'?(overtimeHours==null?null:Number(overtimeHours)):null,note:$('eNote').value.trim()};removeArchivedDate(p,selectedDate);let i=p.records.findIndex(x=>x.date===selectedDate);if(i>=0)p.records[i]=r;else p.records.push(r);p.records.sort((a,b)=>a.date.localeCompare(b.date));persist();renderPerson();closeScreen('editor')}
++function saveDay(){let p=person();if(!p)return;if(!selectedKind){alert('请先选择考勤状态');return}let old=allRecordsFor(p).find(x=>x.date===selectedDate)||{};let kind=selectedKind;if(kind==='half'){kind='work';selectedHours=4}if(kind==='work'){p.lastWorkHours=selectedHours??(p.lastWorkHours??8);if(overtimeHours!==null&&overtimeHours!==undefined)p.lastOvertimeHours=overtimeHours;}let r={...old,date:selectedDate,kind,days:kind==='work'?1:0,hours:kind==='work'?selectedHours:kind==='overtime'?selectedHours:null,overtimeHours:kind==='work'?(overtimeHours==null?null:Number(overtimeHours)):null,note:$('eNote').value.trim()};removeArchivedDate(p,selectedDate);let i=p.records.findIndex(x=>x.date===selectedDate);if(i>=0)p.records[i]=r;else p.records.push(r);p.records.sort((a,b)=>a.date.localeCompare(b.date));persist();renderPerson();closeScreen('editor')}
+ function deleteDay(){let p=person();if(!p)return;if(!allRecordsFor(p).some(x=>x.date===selectedDate)){closeScreen('editor');return}if(confirm('确定删除 '+selectedDate+' 的考勤记录吗？')){p.records=p.records.filter(x=>x.date!==selectedDate);removeArchivedDate(p,selectedDate);persist();renderPerson();closeScreen('editor')}}
+ 
+ migrate();delete settings.reminder;delete settings.viewMode;purgeExpiredDeletedPeople();applyAppFontScale();renderPeople();restoreImageShareTask();document.addEventListener('visibilitychange',()=>{if(!document.hidden){purgeExpiredDeletedPeople();if($('history').classList.contains('show')&&!historySelectedPerson)renderHistoryList()}});
+--- a/app/build.gradle
++++ b/app/build.gradle
+@@ -8,7 +8,7 @@
+         applicationId 'com.example.jigong'
+         minSdk 23
+         targetSdk 34
+-        versionCode 117
+-        versionName '1.7.107'
++        versionCode 118
++        versionName '1.7.108'
+     }
+ }
