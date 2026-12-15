@@ -246,8 +246,36 @@ jobs:
           Path("/tmp/kaoqin-inline.js").write_text("\n".join(blocks),encoding="utf-8")
           PY
           node --check /tmp/kaoqin-inline.js 2>&1 || { echo '--- JavaScript syntax context ---'; nl -ba /tmp/kaoqin-inline.js | tail -80; exit 1; }
+      - name: Use a separate Android app ID for the installable build
+        if: github.ref_name == 'fix/kaoqin-1.7.108-readability'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - "$PROJECT_DIR" <<'PY'
+          from pathlib import Path
+          import sys
+
+          project = Path(sys.argv[1])
+          original = "com.example.jigong"
+          variant = "com.example.jigong.standalone"
+
+          def replace(relative, old, new, count):
+              path = project / relative
+              content = path.read_text(encoding="utf-8")
+              if content.count(old) != count:
+                  raise SystemExit(f"Unexpected occurrence count in {relative}: {old}")
+              path.write_text(content.replace(old, new), encoding="utf-8")
+
+          replace("app/build.gradle", f"applicationId '{original}'",
+                  f"applicationId '{variant}'", 1)
+          replace("app/src/main/AndroidManifest.xml", f'android:authorities="{original}.share"',
+                  f'android:authorities="{variant}.share"', 1)
+          replace("app/src/main/AndroidManifest.xml", 'android:label="考勤"',
+                  'android:label="考勤助手新版"', 1)
+          replace("app/src/main/java/com/example/jigong/MainActivity.java",
+                  f"content://{original}.share/", f"content://{variant}.share/", 3)
+          PY
       - name: Decode and verify signing key
-        if: github.ref_name != 'fix/kaoqin-1.7.108-readability'
         shell: bash
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
@@ -262,7 +290,6 @@ jobs:
           keytool -list -keystore "$RUNNER_TEMP/kaoqin-release.jks" -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null
           echo "KEYSTORE_FILE=$RUNNER_TEMP/kaoqin-release.jks" >> "$GITHUB_ENV"
       - name: Configure release signing
-        if: github.ref_name != 'fix/kaoqin-1.7.108-readability'
         shell: bash
         env:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
@@ -293,17 +320,13 @@ jobs:
         with:
           gradle-version: '8.2'
       - name: Build signed release APK
-        if: github.ref_name != 'fix/kaoqin-1.7.108-readability'
         env:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
         run: gradle --no-daemon -p "$PROJECT_DIR" assembleRelease
-      - name: Build unsigned APK for original signing
-        if: github.ref_name == 'fix/kaoqin-1.7.108-readability'
-        run: gradle --no-daemon -p "$PROJECT_DIR" assembleRelease
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: KaoQin-1.7.108-${{ github.ref_name == 'fix/kaoqin-1.7.108-readability' && 'unsigned' || 'release' }}-apk
+          name: KaoQin-1.7.108-${{ github.ref_name == 'fix/kaoqin-1.7.108-readability' && 'installable' || 'release' }}-apk
           path: '**/build/outputs/apk/release/*.apk'
           if-no-files-found: error
