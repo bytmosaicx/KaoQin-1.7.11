@@ -2,7 +2,7 @@ name: Build KaoQin APK
 
 on:
   push:
-    branches: [main, master]
+    branches: [main, master, fix/kaoqin-1.7.108-readability]
     paths:
       - 'KaoQin_*.zip'
       - '.github/workflows/build-apk.yml'
@@ -46,6 +46,7 @@ on:
       - 'scripts/patch_1_7_103.py'
       - 'scripts/patch_1_7_106.py'
       - 'scripts/patch_1_7_107.py'
+      - 'scripts/kaoqin-1.7.108.patch'
       - 'scripts/patch_1_7_102.py'
   workflow_dispatch:
 
@@ -165,14 +166,18 @@ jobs:
         run: python3 scripts/patch_1_7_106.py "$PROJECT_DIR"
       - name: Apply 1.7.107 history page re-entry state reset
         run: python3 scripts/patch_1_7_107.py "$PROJECT_DIR"
+      - name: Apply 1.7.108 readability and attendance fixes
+        run: patch --batch --forward --fuzz=0 --directory "$PROJECT_DIR" -p1 < scripts/kaoqin-1.7.108.patch
       - name: Verify version, features and JavaScript
         shell: bash
         run: |
           set -euxo pipefail
-          grep -q "versionName '1.7.107'" "$PROJECT_DIR/app/build.gradle"
-          grep -q "versionCode 117" "$PROJECT_DIR/app/build.gradle"
+          grep -q "versionName '1.7.108'" "$PROJECT_DIR/app/build.gradle"
+          grep -q "versionCode 118" "$PROJECT_DIR/app/build.gradle"
           ! grep -q 'data-manual-delete-after' "$PROJECT_DIR/app/src/main/assets/index.html"
           ! grep -q '满1个月后可删' "$PROJECT_DIR/app/src/main/assets/index.html"
+          grep -q 'app-readability-108' "$PROJECT_DIR/app/src/main/assets/index.html"
+          grep -q 'function writeRestoredStorage' "$PROJECT_DIR/app/src/main/assets/index.html"
           grep -q 'deleted-retention-modal-177' "$PROJECT_DIR/app/src/main/assets/index.html"
           grep -q '全部操作事件' "$PROJECT_DIR/app/src/main/assets/index.html"
           grep -q 'history-independent-pages-174' "$PROJECT_DIR/app/src/main/assets/index.html"
@@ -242,6 +247,7 @@ jobs:
           PY
           node --check /tmp/kaoqin-inline.js 2>&1 || { echo '--- JavaScript syntax context ---'; nl -ba /tmp/kaoqin-inline.js | tail -80; exit 1; }
       - name: Decode and verify signing key
+        if: github.ref_name != 'fix/kaoqin-1.7.108-readability'
         shell: bash
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
@@ -256,6 +262,7 @@ jobs:
           keytool -list -keystore "$RUNNER_TEMP/kaoqin-release.jks" -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null
           echo "KEYSTORE_FILE=$RUNNER_TEMP/kaoqin-release.jks" >> "$GITHUB_ENV"
       - name: Configure release signing
+        if: github.ref_name != 'fix/kaoqin-1.7.108-readability'
         shell: bash
         env:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
@@ -286,13 +293,17 @@ jobs:
         with:
           gradle-version: '8.2'
       - name: Build signed release APK
+        if: github.ref_name != 'fix/kaoqin-1.7.108-readability'
         env:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
         run: gradle --no-daemon -p "$PROJECT_DIR" assembleRelease
-      - name: Upload signed APK
+      - name: Build unsigned APK for original signing
+        if: github.ref_name == 'fix/kaoqin-1.7.108-readability'
+        run: gradle --no-daemon -p "$PROJECT_DIR" assembleRelease
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: KaoQin-1.7.107-release-apk
+          name: KaoQin-1.7.108-${{ github.ref_name == 'fix/kaoqin-1.7.108-readability' && 'unsigned' || 'release' }}-apk
           path: '**/build/outputs/apk/release/*.apk'
           if-no-files-found: error
